@@ -1,0 +1,60 @@
+{
+  "settings": {
+    "ayanamsa": "LAHIRI",
+    "calculationType": "drik",
+    "trueNodes": true
+  },
+  "cases": [
+    {
+      "date": "2024-01-01",
+      "durations": {
+        "gregorianYear": 365.2425,
+        "meanLunarYear": 354.36707,
+        "meanSiderealYear": 365.256364,
+        "meanTropicalYear": 365.24219,
+        "savanaYear": 359.9984143516049,
+        "trueLunarYear": 353.8534912583418,
+        "trueSiderealYear": 365.25377381499857,
+        "trueTropicalYear": 365.24658433673903
+      },
+      "id": "trichy_2024",
+      "julianDay": 2460311.0,
+      "place": "Trichy,10.49,78.41,5.5",
+      "time": "12:00:00"
+    },
+    {
+      "date": "1869-10-02",
+      "durations": {
+        "gregorianYear": 365.2425,
+        "meanLunarYear": 354.36707,
+        "meanSiderealYear": 365.256364,
+        "meanTropicalYear": 365.24219,
+        "savanaYear": 359.998981481418,
+        "trueLunarYear": 354.46405178355053,
+        "trueSiderealYear": 365.2588612376712,
+        "trueTropicalYear": 365.24149297131225
+      },
+      "id": "gandhi",
+      "julianDay": 2403972.8229166665,
+      "place": "Porbandar,21.39,69.49,5.5",
+      "time": "07:45:00"
+    },
+    {
+      "date": "1996-12-07",
+      "durations": {
+        "gregorianYear": 365.2425,
+        "meanLunarYear": 354.36707,
+        "meanSiderealYear": 365.256364,
+        "meanTropicalYear": 365.24219,
+        "savanaYear": 359.9979861113243,
+        "trueLunarYear": 353.97923010680825,
+        "trueSiderealYear": 365.25465096812695,
+        "trueTropicalYear": 365.24991248967126
+      },
+      "id": "chennai_1996",
+      "julianDay": 2450424.9402777776,
+      "place": "Chennai,India,13.0878,80.2785,5.5",
+      "time": "10:34:00"
+    }
+  ]
+}

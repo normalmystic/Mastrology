@@ -1,0 +1,44 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Mastrology}",
+            "name": "Debug MastrologyCLI",
+            "target": "MastrologyCLI",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug MastrologyCLI"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Mastrology}",
+            "name": "Release MastrologyCLI",
+            "target": "MastrologyCLI",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release MastrologyCLI"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Mastrology}",
+            "name": "Debug JHoraParityCheck",
+            "target": "JHoraParityCheck",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug JHoraParityCheck"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Mastrology}",
+            "name": "Release JHoraParityCheck",
+            "target": "JHoraParityCheck",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release JHoraParityCheck"
+        }
+    ]
+}

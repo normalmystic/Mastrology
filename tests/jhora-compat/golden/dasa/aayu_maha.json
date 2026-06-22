@@ -1,0 +1,115 @@
+{
+  "dasaId": "aayu_maha",
+  "date": "2024-01-01",
+  "domain": "graha",
+  "entrypoint": "get_dhasa_antardhasa",
+  "module": "aayu",
+  "place": "Trichy,10.49,78.41,5.5",
+  "rows": [
+    {
+      "durationYears": 10.83,
+      "lords": [
+        "0"
+      ],
+      "start": [
+        2024,
+        1,
+        1,
+        12.0
+      ]
+    },
+    {
+      "durationYears": 10.6,
+      "lords": [
+        "2"
+      ],
+      "start": [
+        2034,
+        10,
+        29,
+        10.309746623039246
+      ]
+    },
+    {
+      "durationYears": 11.44,
+      "lords": [
+        "L"
+      ],
+      "start": [
+        2045,
+        6,
+        5,
+        17.693804137408733
+      ]
+    },
+    {
+      "durationYears": 11.52,
+      "lords": [
+        "4"
+      ],
+      "start": [
+        2056,
+        11,
+        14,
+        11.026802871376276
+      ]
+    },
+    {
+      "durationYears": 6.97,
+      "lords": [
+        "6"
+      ],
+      "start": [
+        2068,
+        5,
+        21,
+        20.465099349617958
+      ]
+    },
+    {
+      "durationYears": 17.92,
+      "lords": [
+        "1"
+      ],
+      "start": [
+        2075,
+        5,
+        11,
+        15.635784409940243
+      ]
+    },
+    {
+      "durationYears": 7.17,
+      "lords": [
+        "3"
+      ],
+      "start": [
+        2093,
+        4,
+        10,
+        14.181259587407112
+      ]
+    },
+    {
+      "durationYears": 9.7,
+      "lords": [
+        "5"
+      ],
+      "start": [
+        2100,
+        6,
+        13,
+        20.484800040721893
+      ]
+    }
+  ],
+  "settings": {
+    "ayanamsa": "LAHIRI",
+    "calculationType": "drik",
+    "options": {
+      "dhasa_level_index": "1"
+    },
+    "trueNodes": true
+  },
+  "time": "12:00:00"
+}

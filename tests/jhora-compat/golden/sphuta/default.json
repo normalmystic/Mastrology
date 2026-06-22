@@ -1,0 +1,127 @@
+{
+  "calls": [
+    {
+      "name": "tri_sphuta",
+      "ok": true,
+      "value": [
+        4,
+        11.810654303235879
+      ]
+    },
+    {
+      "name": "chatur_sphuta",
+      "ok": true,
+      "value": [
+        0,
+        27.940547644373567
+      ]
+    },
+    {
+      "name": "pancha_sphuta",
+      "ok": true,
+      "value": [
+        0,
+        24.801465279927868
+      ]
+    },
+    {
+      "name": "prana_sphuta",
+      "ok": true,
+      "value": [
+        9,
+        20.003635708467755
+      ]
+    },
+    {
+      "name": "deha_sphuta",
+      "ok": true,
+      "value": [
+        0,
+        13.563162498283646
+      ]
+    },
+    {
+      "name": "mrityu_sphuta",
+      "ok": true,
+      "value": [
+        11,
+        20.650964370469183
+      ]
+    },
+    {
+      "name": "sookshma_tri_sphuta",
+      "ok": true,
+      "value": [
+        9,
+        24.217762577220583
+      ]
+    },
+    {
+      "name": "beeja_sphuta",
+      "ok": true,
+      "value": [
+        4,
+        6.281618481297073
+      ]
+    },
+    {
+      "name": "kshetra_sphuta",
+      "ok": true,
+      "value": [
+        0,
+        29.728816393474744
+      ]
+    },
+    {
+      "name": "tithi_sphuta",
+      "ok": true,
+      "value": [
+        7,
+        28.877625702766835
+      ]
+    },
+    {
+      "name": "yoga_sphuta",
+      "ok": true,
+      "value": [
+        1,
+        1.1374123850422393
+      ]
+    },
+    {
+      "name": "yogi_sphuta",
+      "ok": true,
+      "value": [
+        4,
+        4.470745718375554
+      ]
+    },
+    {
+      "name": "avayogi_sphuta",
+      "ok": true,
+      "value": [
+        10,
+        11.13741238504224
+      ]
+    },
+    {
+      "name": "rahu_tithi_sphuta",
+      "ok": true,
+      "value": [
+        3,
+        10.731024294416613
+      ]
+    }
+  ],
+  "date": "2024-01-01",
+  "feature": "sphuta",
+  "julianDay": 2460311.0,
+  "place": "Trichy,10.49,78.41,5.5",
+  "settings": {
+    "ayanamsa": "LAHIRI",
+    "calculationType": "drik",
+    "options": {},
+    "trueNodes": true
+  },
+  "time": "12:00:00"
+}

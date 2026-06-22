@@ -1,0 +1,104 @@
+{
+  "dasaId": "ashtaka_varga_pinda_maha",
+  "date": "2024-01-01",
+  "domain": "graha",
+  "entrypoint": "get_ashtaka_varga_dhasa_bhukthi",
+  "module": "ashtaka_varga",
+  "place": "Trichy,10.49,78.41,5.5",
+  "rows": [
+    {
+      "durationYears": 23.5,
+      "lords": [
+        "0"
+      ],
+      "start": [
+        2024,
+        1,
+        1,
+        12.0
+      ]
+    },
+    {
+      "durationYears": 23.3,
+      "lords": [
+        "4"
+      ],
+      "start": [
+        2047,
+        7,
+        13,
+        16.954624939709902
+      ]
+    },
+    {
+      "durationYears": 22.6,
+      "lords": [
+        "3"
+      ],
+      "start": [
+        2070,
+        11,
+        2,
+        1.5192058347165585
+      ]
+    },
+    {
+      "durationYears": 16.1,
+      "lords": [
+        "1"
+      ],
+      "start": [
+        2093,
+        6,
+        20,
+        20.91365458443761
+      ]
+    },
+    {
+      "durationYears": 13.1,
+      "lords": [
+        "2"
+      ],
+      "start": [
+        2109,
+        8,
+        10,
+        0.9968259707093239
+      ]
+    },
+    {
+      "durationYears": 13.1,
+      "lords": [
+        "6"
+      ],
+      "start": [
+        2122,
+        9,
+        19,
+        5.814402725547552
+      ]
+    },
+    {
+      "durationYears": 8.2,
+      "lords": [
+        "5"
+      ],
+      "start": [
+        2135,
+        10,
+        29,
+        10.63197948038578
+      ]
+    }
+  ],
+  "settings": {
+    "ayanamsa": "LAHIRI",
+    "calculationType": "drik",
+    "options": {
+      "dhasa_level_index": "1",
+      "dhasa_method": "PINDA_PLANET"
+    },
+    "trueNodes": true
+  },
+  "time": "12:00:00"
+}

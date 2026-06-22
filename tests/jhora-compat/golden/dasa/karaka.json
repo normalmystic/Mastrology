@@ -1,0 +1,851 @@
+{
+  "dasaId": "karaka",
+  "date": "2024-01-01",
+  "domain": "graha",
+  "entrypoint": "get_dhasa_antardhasa",
+  "module": "karaka",
+  "place": "Trichy,10.49,78.41,5.5",
+  "rows": [
+    {
+      "durationYears": 1.412,
+      "lords": [
+        "('atma_karaka', 3)",
+        "('amatya_karaka', 0)"
+      ],
+      "start": [
+        2024,
+        1,
+        1,
+        12.0
+      ]
+    },
+    {
+      "durationYears": 0.784,
+      "lords": [
+        "('atma_karaka', 3)",
+        "('bhratri_karaka', 1)"
+      ],
+      "start": [
+        2025,
+        5,
+        31,
+        3.657277498394251
+      ]
+    },
+    {
+      "durationYears": 0.157,
+      "lords": [
+        "('atma_karaka', 3)",
+        "('maitri_karaka', 4)"
+      ],
+      "start": [
+        2026,
+        3,
+        13,
+        15.022431660443544
+      ]
+    },
+    {
+      "durationYears": 1.725,
+      "lords": [
+        "('atma_karaka', 3)",
+        "('pitri_karaka', 6)"
+      ],
+      "start": [
+        2026,
+        5,
+        9,
+        22.09546249732375
+      ]
+    },
+    {
+      "durationYears": 1.255,
+      "lords": [
+        "('atma_karaka', 3)",
+        "('putra_karaka', 5)"
+      ],
+      "start": [
+        2028,
+        1,
+        30,
+        3.8988016583025455
+      ]
+    },
+    {
+      "durationYears": 1.412,
+      "lords": [
+        "('atma_karaka', 3)",
+        "('jnaati_karaka', 2)"
+      ],
+      "start": [
+        2029,
+        5,
+        2,
+        12.48304831981659
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('atma_karaka', 3)",
+        "('data_karaka', 7)"
+      ],
+      "start": [
+        2030,
+        9,
+        30,
+        4.14032581821084
+      ]
+    },
+    {
+      "durationYears": 1.255,
+      "lords": [
+        "('atma_karaka', 3)",
+        "('atma_karaka', 3)"
+      ],
+      "start": [
+        2030,
+        9,
+        30,
+        4.14032581821084
+      ]
+    },
+    {
+      "durationYears": 0.882,
+      "lords": [
+        "('amatya_karaka', 0)",
+        "('bhratri_karaka', 1)"
+      ],
+      "start": [
+        2032,
+        1,
+        1,
+        12.724572479724884
+      ]
+    },
+    {
+      "durationYears": 0.176,
+      "lords": [
+        "('amatya_karaka', 0)",
+        "('maitri_karaka', 4)"
+      ],
+      "start": [
+        2032,
+        11,
+        18,
+        19.510370917618275
+      ]
+    },
+    {
+      "durationYears": 1.941,
+      "lords": [
+        "('amatya_karaka', 0)",
+        "('pitri_karaka', 6)"
+      ],
+      "start": [
+        2033,
+        1,
+        22,
+        6.4675306007266045
+      ]
+    },
+    {
+      "durationYears": 1.412,
+      "lords": [
+        "('amatya_karaka', 0)",
+        "('putra_karaka', 5)"
+      ],
+      "start": [
+        2035,
+        1,
+        1,
+        6.9962871596217155
+      ]
+    },
+    {
+      "durationYears": 1.588,
+      "lords": [
+        "('amatya_karaka', 0)",
+        "('jnaati_karaka', 2)"
+      ],
+      "start": [
+        2036,
+        5,
+        30,
+        22.653564658015966
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('amatya_karaka', 0)",
+        "('data_karaka', 7)"
+      ],
+      "start": [
+        2038,
+        1,
+        1,
+        1.268001839518547
+      ]
+    },
+    {
+      "durationYears": 1.412,
+      "lords": [
+        "('amatya_karaka', 0)",
+        "('atma_karaka', 3)"
+      ],
+      "start": [
+        2038,
+        1,
+        1,
+        1.268001839518547
+      ]
+    },
+    {
+      "durationYears": 1.588,
+      "lords": [
+        "('amatya_karaka', 0)",
+        "('amatya_karaka', 0)"
+      ],
+      "start": [
+        2039,
+        5,
+        31,
+        16.925279337912798
+      ]
+    },
+    {
+      "durationYears": 0.098,
+      "lords": [
+        "('bhratri_karaka', 1)",
+        "('maitri_karaka', 4)"
+      ],
+      "start": [
+        2040,
+        12,
+        31,
+        19.53971651941538
+      ]
+    },
+    {
+      "durationYears": 1.078,
+      "lords": [
+        "('bhratri_karaka', 1)",
+        "('pitri_karaka', 6)"
+      ],
+      "start": [
+        2041,
+        2,
+        5,
+        14.960360795259476
+      ]
+    },
+    {
+      "durationYears": 0.784,
+      "lords": [
+        "('bhratri_karaka', 1)",
+        "('putra_karaka', 5)"
+      ],
+      "start": [
+        2042,
+        3,
+        6,
+        12.58744777366519
+      ]
+    },
+    {
+      "durationYears": 0.882,
+      "lords": [
+        "('bhratri_karaka', 1)",
+        "('jnaati_karaka', 2)"
+      ],
+      "start": [
+        2042,
+        12,
+        17,
+        23.952601935714483
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('bhratri_karaka', 1)",
+        "('data_karaka', 7)"
+      ],
+      "start": [
+        2043,
+        11,
+        5,
+        6.738400373607874
+      ]
+    },
+    {
+      "durationYears": 0.784,
+      "lords": [
+        "('bhratri_karaka', 1)",
+        "('atma_karaka', 3)"
+      ],
+      "start": [
+        2043,
+        11,
+        5,
+        6.738400373607874
+      ]
+    },
+    {
+      "durationYears": 0.882,
+      "lords": [
+        "('bhratri_karaka', 1)",
+        "('amatya_karaka', 0)"
+      ],
+      "start": [
+        2044,
+        8,
+        17,
+        18.103554535657167
+      ]
+    },
+    {
+      "durationYears": 0.49,
+      "lords": [
+        "('bhratri_karaka', 1)",
+        "('bhratri_karaka', 1)"
+      ],
+      "start": [
+        2045,
+        7,
+        6,
+        0.8893529735505581
+      ]
+    },
+    {
+      "durationYears": 0.216,
+      "lords": [
+        "('maitri_karaka', 4)",
+        "('pitri_karaka', 6)"
+      ],
+      "start": [
+        2046,
+        1,
+        1,
+        1.992574319243431
+      ]
+    },
+    {
+      "durationYears": 0.157,
+      "lords": [
+        "('maitri_karaka', 4)",
+        "('putra_karaka', 5)"
+      ],
+      "start": [
+        2046,
+        3,
+        20,
+        20.717991717159748
+      ]
+    },
+    {
+      "durationYears": 0.176,
+      "lords": [
+        "('maitri_karaka', 4)",
+        "('jnaati_karaka', 2)"
+      ],
+      "start": [
+        2046,
+        5,
+        17,
+        3.791022554039955
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('maitri_karaka', 4)",
+        "('data_karaka', 7)"
+      ],
+      "start": [
+        2046,
+        7,
+        20,
+        14.748182237148285
+      ]
+    },
+    {
+      "durationYears": 0.157,
+      "lords": [
+        "('maitri_karaka', 4)",
+        "('atma_karaka', 3)"
+      ],
+      "start": [
+        2046,
+        7,
+        20,
+        14.748182237148285
+      ]
+    },
+    {
+      "durationYears": 0.176,
+      "lords": [
+        "('maitri_karaka', 4)",
+        "('amatya_karaka', 0)"
+      ],
+      "start": [
+        2046,
+        9,
+        15,
+        21.821213074028492
+      ]
+    },
+    {
+      "durationYears": 0.098,
+      "lords": [
+        "('maitri_karaka', 4)",
+        "('bhratri_karaka', 1)"
+      ],
+      "start": [
+        2046,
+        11,
+        19,
+        8.778372757136822
+      ]
+    },
+    {
+      "durationYears": 0.02,
+      "lords": [
+        "('maitri_karaka', 4)",
+        "('maitri_karaka', 4)"
+      ],
+      "start": [
+        2046,
+        12,
+        25,
+        4.199017032980919
+      ]
+    },
+    {
+      "durationYears": 1.725,
+      "lords": [
+        "('pitri_karaka', 6)",
+        "('putra_karaka', 5)"
+      ],
+      "start": [
+        2047,
+        1,
+        1,
+        8.083145879209042
+      ]
+    },
+    {
+      "durationYears": 1.941,
+      "lords": [
+        "('pitri_karaka', 6)",
+        "('jnaati_karaka', 2)"
+      ],
+      "start": [
+        2048,
+        9,
+        22,
+        13.886485040187836
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('pitri_karaka', 6)",
+        "('data_karaka', 7)"
+      ],
+      "start": [
+        2050,
+        9,
+        1,
+        14.415241599082947
+      ]
+    },
+    {
+      "durationYears": 1.725,
+      "lords": [
+        "('pitri_karaka', 6)",
+        "('atma_karaka', 3)"
+      ],
+      "start": [
+        2050,
+        9,
+        1,
+        14.415241599082947
+      ]
+    },
+    {
+      "durationYears": 1.941,
+      "lords": [
+        "('pitri_karaka', 6)",
+        "('amatya_karaka', 0)"
+      ],
+      "start": [
+        2052,
+        5,
+        23,
+        20.21858076006174
+      ]
+    },
+    {
+      "durationYears": 1.078,
+      "lords": [
+        "('pitri_karaka', 6)",
+        "('bhratri_karaka', 1)"
+      ],
+      "start": [
+        2054,
+        5,
+        2,
+        20.747337318956852
+      ]
+    },
+    {
+      "durationYears": 0.216,
+      "lords": [
+        "('pitri_karaka', 6)",
+        "('maitri_karaka', 4)"
+      ],
+      "start": [
+        2055,
+        5,
+        31,
+        18.374424297362566
+      ]
+    },
+    {
+      "durationYears": 2.373,
+      "lords": [
+        "('pitri_karaka', 6)",
+        "('pitri_karaka', 6)"
+      ],
+      "start": [
+        2055,
+        8,
+        18,
+        13.099841695278883
+      ]
+    },
+    {
+      "durationYears": 1.412,
+      "lords": [
+        "('putra_karaka', 5)",
+        "('jnaati_karaka', 2)"
+      ],
+      "start": [
+        2058,
+        1,
+        1,
+        3.079433038830757
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('putra_karaka', 5)",
+        "('data_karaka', 7)"
+      ],
+      "start": [
+        2059,
+        5,
+        31,
+        18.736710537225008
+      ]
+    },
+    {
+      "durationYears": 1.255,
+      "lords": [
+        "('putra_karaka', 5)",
+        "('atma_karaka', 3)"
+      ],
+      "start": [
+        2059,
+        5,
+        31,
+        18.736710537225008
+      ]
+    },
+    {
+      "durationYears": 1.412,
+      "lords": [
+        "('putra_karaka', 5)",
+        "('amatya_karaka', 0)"
+      ],
+      "start": [
+        2060,
+        9,
+        1,
+        3.320957198739052
+      ]
+    },
+    {
+      "durationYears": 0.784,
+      "lords": [
+        "('putra_karaka', 5)",
+        "('bhratri_karaka', 1)"
+      ],
+      "start": [
+        2062,
+        1,
+        29,
+        18.978234697133303
+      ]
+    },
+    {
+      "durationYears": 0.157,
+      "lords": [
+        "('putra_karaka', 5)",
+        "('maitri_karaka', 4)"
+      ],
+      "start": [
+        2062,
+        11,
+        12,
+        6.343388859182596
+      ]
+    },
+    {
+      "durationYears": 1.725,
+      "lords": [
+        "('putra_karaka', 5)",
+        "('pitri_karaka', 6)"
+      ],
+      "start": [
+        2063,
+        1,
+        8,
+        13.416419696062803
+      ]
+    },
+    {
+      "durationYears": 1.255,
+      "lords": [
+        "('putra_karaka', 5)",
+        "('putra_karaka', 5)"
+      ],
+      "start": [
+        2064,
+        9,
+        29,
+        19.219758857041597
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('jnaati_karaka', 2)",
+        "('data_karaka', 7)"
+      ],
+      "start": [
+        2066,
+        1,
+        1,
+        3.804005518555641
+      ]
+    },
+    {
+      "durationYears": 1.412,
+      "lords": [
+        "('jnaati_karaka', 2)",
+        "('atma_karaka', 3)"
+      ],
+      "start": [
+        2066,
+        1,
+        1,
+        3.804005518555641
+      ]
+    },
+    {
+      "durationYears": 1.588,
+      "lords": [
+        "('jnaati_karaka', 2)",
+        "('amatya_karaka', 0)"
+      ],
+      "start": [
+        2067,
+        5,
+        31,
+        19.461283016949892
+      ]
+    },
+    {
+      "durationYears": 0.882,
+      "lords": [
+        "('jnaati_karaka', 2)",
+        "('bhratri_karaka', 1)"
+      ],
+      "start": [
+        2068,
+        12,
+        31,
+        22.075720198452473
+      ]
+    },
+    {
+      "durationYears": 0.176,
+      "lords": [
+        "('jnaati_karaka', 2)",
+        "('maitri_karaka', 4)"
+      ],
+      "start": [
+        2069,
+        11,
+        19,
+        4.861518636345863
+      ]
+    },
+    {
+      "durationYears": 1.941,
+      "lords": [
+        "('jnaati_karaka', 2)",
+        "('pitri_karaka', 6)"
+      ],
+      "start": [
+        2070,
+        1,
+        22,
+        15.818678319454193
+      ]
+    },
+    {
+      "durationYears": 1.412,
+      "lords": [
+        "('jnaati_karaka', 2)",
+        "('putra_karaka', 5)"
+      ],
+      "start": [
+        2072,
+        1,
+        1,
+        16.347434878349304
+      ]
+    },
+    {
+      "durationYears": 1.588,
+      "lords": [
+        "('jnaati_karaka', 2)",
+        "('jnaati_karaka', 2)"
+      ],
+      "start": [
+        2073,
+        5,
+        31,
+        8.004712376743555
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('data_karaka', 7)",
+        "('atma_karaka', 3)"
+      ],
+      "start": [
+        2075,
+        1,
+        1,
+        10.619149558246136
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('data_karaka', 7)",
+        "('amatya_karaka', 0)"
+      ],
+      "start": [
+        2075,
+        1,
+        1,
+        10.619149558246136
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('data_karaka', 7)",
+        "('bhratri_karaka', 1)"
+      ],
+      "start": [
+        2075,
+        1,
+        1,
+        10.619149558246136
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('data_karaka', 7)",
+        "('maitri_karaka', 4)"
+      ],
+      "start": [
+        2075,
+        1,
+        1,
+        10.619149558246136
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('data_karaka', 7)",
+        "('pitri_karaka', 6)"
+      ],
+      "start": [
+        2075,
+        1,
+        1,
+        10.619149558246136
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('data_karaka', 7)",
+        "('putra_karaka', 5)"
+      ],
+      "start": [
+        2075,
+        1,
+        1,
+        10.619149558246136
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('data_karaka', 7)",
+        "('jnaati_karaka', 2)"
+      ],
+      "start": [
+        2075,
+        1,
+        1,
+        10.619149558246136
+      ]
+    },
+    {
+      "durationYears": 0.0,
+      "lords": [
+        "('data_karaka', 7)",
+        "('data_karaka', 7)"
+      ],
+      "start": [
+        2075,
+        1,
+        1,
+        10.619149558246136
+      ]
+    }
+  ],
+  "settings": {
+    "ayanamsa": "LAHIRI",
+    "calculationType": "drik",
+    "options": {
+      "show_karaka_as_pair": "2"
+    },
+    "trueNodes": true
+  },
+  "time": "12:00:00"
+}

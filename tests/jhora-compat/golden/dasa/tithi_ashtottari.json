@@ -1,0 +1,848 @@
+{
+  "dasaId": "tithi_ashtottari",
+  "date": "2024-01-01",
+  "domain": "graha",
+  "entrypoint": "get_dhasa_bhukthi",
+  "module": "tithi_ashtottari",
+  "place": "Trichy,10.49,78.41,5.5",
+  "rows": [
+    {
+      "durationYears": null,
+      "lords": [
+        "4",
+        "7"
+      ],
+      "start": [
+        2006,
+        10,
+        19,
+        15.987547092139721
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "4",
+        "5"
+      ],
+      "start": [
+        2008,
+        11,
+        28,
+        18.178753718733788
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "4",
+        "0"
+      ],
+      "start": [
+        2012,
+        8,
+        9,
+        4.01336532086134
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "4",
+        "1"
+      ],
+      "start": [
+        2013,
+        8,
+        29,
+        17.108968634158373
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "4",
+        "2"
+      ],
+      "start": [
+        2016,
+        4,
+        19,
+        13.847976922988892
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "4",
+        "3"
+      ],
+      "start": [
+        2017,
+        9,
+        15,
+        15.30878134444356
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "4",
+        "6"
+      ],
+      "start": [
+        2020,
+        9,
+        12,
+        0.4129907302558422
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "4",
+        "4"
+      ],
+      "start": [
+        2022,
+        6,
+        16,
+        14.238996248692274
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "7",
+        "5"
+      ],
+      "start": [
+        2025,
+        10,
+        19,
+        11.70840673148632
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "7",
+        "0"
+      ],
+      "start": [
+        2028,
+        2,
+        18,
+        17.91974037140608
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "7",
+        "1"
+      ],
+      "start": [
+        2028,
+        10,
+        19,
+        5.980121411383152
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "7",
+        "2"
+      ],
+      "start": [
+        2030,
+        6,
+        20,
+        0.13107401132583618
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "7",
+        "3"
+      ],
+      "start": [
+        2031,
+        5,
+        10,
+        16.2115820646286
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "7",
+        "6"
+      ],
+      "start": [
+        2033,
+        3,
+        30,
+        14.382661677896976
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "7",
+        "4"
+      ],
+      "start": [
+        2034,
+        5,
+        10,
+        10.483296744525433
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "7",
+        "7"
+      ],
+      "start": [
+        2036,
+        6,
+        19,
+        12.6745033711195
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "5",
+        "0"
+      ],
+      "start": [
+        2037,
+        10,
+        19,
+        12.795265451073647
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "5",
+        "1"
+      ],
+      "start": [
+        2038,
+        12,
+        19,
+        15.900932271033525
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "5",
+        "2"
+      ],
+      "start": [
+        2041,
+        11,
+        18,
+        23.665099315345287
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "5",
+        "3"
+      ],
+      "start": [
+        2043,
+        6,
+        10,
+        3.805988408625126
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "5",
+        "6"
+      ],
+      "start": [
+        2046,
+        9,
+        29,
+        12.605377726256847
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "5",
+        "4"
+      ],
+      "start": [
+        2048,
+        9,
+        8,
+        17.781489092856646
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "5",
+        "7"
+      ],
+      "start": [
+        2052,
+        5,
+        20,
+        3.6161006838083267
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "5",
+        "5"
+      ],
+      "start": [
+        2054,
+        9,
+        19,
+        9.827434323728085
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "0",
+        "1"
+      ],
+      "start": [
+        2058,
+        10,
+        19,
+        20.697268210351467
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "0",
+        "2"
+      ],
+      "start": [
+        2059,
+        8,
+        20,
+        5.772744510322809
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "0",
+        "3"
+      ],
+      "start": [
+        2060,
+        1,
+        29,
+        13.812998536974192
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "0",
+        "6"
+      ],
+      "start": [
+        2061,
+        1,
+        8,
+        12.89853834360838
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "0",
+        "4"
+      ],
+      "start": [
+        2061,
+        7,
+        30,
+        10.948855876922607
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "0",
+        "7"
+      ],
+      "start": [
+        2062,
+        8,
+        20,
+        0.04445919021964073
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "0",
+        "5"
+      ],
+      "start": [
+        2063,
+        4,
+        20,
+        12.104840230196714
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "0",
+        "0"
+      ],
+      "start": [
+        2064,
+        6,
+        19,
+        15.210507050156593
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "1",
+        "2"
+      ],
+      "start": [
+        2064,
+        10,
+        19,
+        9.24069757014513
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "1",
+        "3"
+      ],
+      "start": [
+        2065,
+        11,
+        29,
+        5.341332636773586
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "1",
+        "6"
+      ],
+      "start": [
+        2068,
+        4,
+        9,
+        15.055182158946991
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "1",
+        "4"
+      ],
+      "start": [
+        2069,
+        8,
+        29,
+        22.18097599223256
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "1",
+        "7"
+      ],
+      "start": [
+        2072,
+        4,
+        19,
+        18.91998428106308
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "1",
+        "5"
+      ],
+      "start": [
+        2073,
+        12,
+        19,
+        13.070936881005764
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "1",
+        "0"
+      ],
+      "start": [
+        2076,
+        11,
+        18,
+        20.835103936493397
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "1",
+        "1"
+      ],
+      "start": [
+        2077,
+        9,
+        19,
+        5.910580236464739
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "2",
+        "3"
+      ],
+      "start": [
+        2079,
+        10,
+        20,
+        4.599270969629288
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "2",
+        "6"
+      ],
+      "start": [
+        2081,
+        1,
+        22,
+        3.3799907080829144
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "2",
+        "4"
+      ],
+      "start": [
+        2081,
+        10,
+        19,
+        16.78041408956051
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "2",
+        "7"
+      ],
+      "start": [
+        2083,
+        3,
+        17,
+        18.241218511015177
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "2",
+        "5"
+      ],
+      "start": [
+        2084,
+        2,
+        5,
+        10.321726564317942
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "2",
+        "0"
+      ],
+      "start": [
+        2085,
+        8,
+        26,
+        14.46261565759778
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "2",
+        "1"
+      ],
+      "start": [
+        2086,
+        2,
+        4,
+        22.502869684249163
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "2",
+        "2"
+      ],
+      "start": [
+        2087,
+        3,
+        17,
+        18.60350475087762
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "3",
+        "6"
+      ],
+      "start": [
+        2087,
+        10,
+        20,
+        5.323843449354172
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "3",
+        "4"
+      ],
+      "start": [
+        2089,
+        5,
+        17,
+        3.799743130803108
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "3",
+        "7"
+      ],
+      "start": [
+        2092,
+        5,
+        13,
+        12.90395251661539
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "3",
+        "5"
+      ],
+      "start": [
+        2094,
+        4,
+        3,
+        11.075032129883766
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "3",
+        "0"
+      ],
+      "start": [
+        2097,
+        7,
+        23,
+        19.874421447515488
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "3",
+        "1"
+      ],
+      "start": [
+        2098,
+        7,
+        3,
+        18.959961254149675
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "3",
+        "2"
+      ],
+      "start": [
+        2100,
+        11,
+        13,
+        4.673810765147209
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "3",
+        "3"
+      ],
+      "start": [
+        2102,
+        2,
+        16,
+        3.454530503600836
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "6",
+        "4"
+      ],
+      "start": [
+        2104,
+        10,
+        20,
+        12.86355996876955
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "6",
+        "7"
+      ],
+      "start": [
+        2106,
+        7,
+        25,
+        2.689565487205982
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "6",
+        "5"
+      ],
+      "start": [
+        2107,
+        9,
+        3,
+        22.79020055383444
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "6",
+        "0"
+      ],
+      "start": [
+        2109,
+        8,
+        14,
+        3.9663119204342365
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "6",
+        "1"
+      ],
+      "start": [
+        2110,
+        3,
+        5,
+        2.0166294537484646
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "6",
+        "2"
+      ],
+      "start": [
+        2111,
+        7,
+        25,
+        9.142423287034035
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "6",
+        "3"
+      ],
+      "start": [
+        2112,
+        4,
+        20,
+        22.54284666851163
+      ]
+    },
+    {
+      "durationYears": null,
+      "lords": [
+        "6",
+        "6"
+      ],
+      "start": [
+        2113,
+        11,
+        16,
+        21.018746349960566
+      ]
+    }
+  ],
+  "settings": {
+    "ayanamsa": "LAHIRI",
+    "calculationType": "drik",
+    "trueNodes": true
+  },
+  "time": "12:00:00"
+}
