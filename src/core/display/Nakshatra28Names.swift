@@ -52,7 +52,7 @@ public final class Nakshatra28Names {
             case .PoorvaBhadra : return "பூரட்டாதி"
             case .UttaraBhadra : return "உத்திரட்டாதி"
             case .Revati : return "ரேவதி"
-            default : return "---"
+            case .Unknown : return "---"
         };
     }
 
@@ -88,7 +88,7 @@ public final class Nakshatra28Names {
             case .PoorvaBhadra : return "பூரட்டா"
             case .UttaraBhadra : return "உத்திரட்"
             case .Revati : return "ரேவதி"
-            default : return "---"
+            case .Unknown : return "---"
         };
     }
 
@@ -124,7 +124,7 @@ public final class Nakshatra28Names {
             case .PoorvaBhadra : return "P.Bhadra"
             case .UttaraBhadra : return "U.Bhadra"
             case .Revati : return "Revati"
-            default : return "---"
+            case .Unknown : return "---"
         };
     }
 
@@ -160,7 +160,7 @@ public final class Nakshatra28Names {
             case .PoorvaBhadra : return "P.Bhadra"
             case .UttaraBhadra : return "U.Bhadra"
             case .Revati : return "Revati"
-            default : return "--"
+            case .Unknown : return "--"
         };
     }
 }

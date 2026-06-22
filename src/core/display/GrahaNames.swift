@@ -31,7 +31,7 @@ public struct GrahaNames {
             case .uranus : return "யுரேனஸ்" // "Uranus";
             case .neptune : return "நெப்டியூன்" // "Neptune";
             case .pluto : return "புலூடோ" // "Pluto";
-            default : return "---"
+            case .unknown : return "---"
         };
     }
 
@@ -52,7 +52,7 @@ public struct GrahaNames {
             case .uranus : return "யுரே" // "Uranus";
             case .neptune : return "நெப்" // "Neptune";
             case .pluto : return "புலூ" // "Pluto";
-            default : return "---"
+            case .unknown : return "---"
         };
     }
 
@@ -73,7 +73,7 @@ public struct GrahaNames {
             case .uranus : return "Uranus"
             case .neptune : return "Neptune"
             case .pluto : return "Pluto"
-            default : return "---"
+            case .unknown : return "---"
         };
     }
 
@@ -94,7 +94,7 @@ public struct GrahaNames {
             case .uranus : return "Ur"
             case .neptune : return "Ne"
             case .pluto : return "Pl"
-            default : return "--"
+            case .unknown : return "--"
         };
     }
 }

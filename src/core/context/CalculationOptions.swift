@@ -1,4 +1,4 @@
-public class CalculationOptions {
+public class CalculationOptions: @unchecked Sendable {
     public var SunTimings = SunTimingsCalcOptions();
 
  // ----> Epmeris Options

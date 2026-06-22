@@ -1,7 +1,7 @@
 import Foundation
 import CSwissEphemeris
 
- public class SwissEphemeris : Ephemeris
+ public class SwissEphemeris: Ephemeris, @unchecked Sendable
  {
     typealias NakshatraLocation = (degrees: Int, nakshatra: Int, minutes: Int, seconds: Int)
     typealias HouseLocation = (degrees: Int, house: Int, minutes: Int, seconds: Int)
@@ -257,9 +257,20 @@ import CSwissEphemeris
         return houses
     }
 
+    public func houses(at date: Moment, startingAt firstCusp: Degree) -> [NumberedPosition] {
+        initialiseFor(date)
+        guard let eps = obliquity(at: date) else { return [] }
+
+        let ayanamsa = ayanamsa(at: date)
+        let targetAscendant = firstCusp.add(ayanamsa)
+        guard let armc = armc(forAscendant: targetAscendant, at: date, eps: eps) else { return [] }
+
+        return houses(at: date, armc: armc, eps: eps, ayanamsa: ayanamsa)
+    }
+
     public func ascendant(at date: Moment) -> Position {
- //GauquelinSector house system has 37 values, others has 13 values
- //let cusps = DoublePtr.allocate(capacity: 13)
+        //GauquelinSector house system has 37 values, others has 13 values
+        //let cusps = DoublePtr.allocate(capacity: 13)
         let cusps = DoublePtr.allocate(capacity: 37)
         let ascmc = DoublePtr.allocate(capacity: 10)
         defer {
@@ -1190,6 +1201,139 @@ import CSwissEphemeris
         var value = longitude.truncatingRemainder(dividingBy: 360)
         if value < 0 { value += 360 }
         return value
+    }
+
+    private func obliquity(at date: Moment) -> Double? {
+        let values = DoublePtr.allocate(capacity: 6)
+        let error = Int8Ptr.allocate(capacity: 256)
+        defer {
+            values.deallocate()
+            error.deallocate()
+        }
+
+        let jdUT = julianDayUT(date)
+        // `swe_calc` expects ephemeris time for `SE_ECL_NUT`; convert UT to ET
+        // using Swiss Ephemeris delta-T before asking for true obliquity/nutation.
+        let jdET = jdUT + swe_deltat_ex(jdUT, Int32(-1), error)
+        let retval = swe_calc(jdET, SE_ECL_NUT, Int32(0), values, error)
+        guard retval >= 0 else { return nil }
+        // For `SE_ECL_NUT`, Swiss Ephemeris returns obliquity in `values[0]`.
+        // `swe_houses_armc` needs this value together with ARMC.
+        return values[0]
+    }
+
+    private func armc(forAscendant ascendant: Degree, at date: Moment, eps: Double) -> Double? {
+        let houseSystem = Int32(HouseSystemToChar(ctx.houseSystem).asciiValue!)
+        let latitude = date.place.latitude.value
+
+        // Swiss Ephemeris cannot calculate houses directly from a desired cusp 1.
+        // It can calculate houses from ARMC, so this score measures how close an
+        // ARMC candidate gets us to the requested ascendant/cusp 1.
+        func matchScore(for armc: Double) -> Double? {
+            guard let candidate = tropicalAscendant(forARMC: armc, latitude: latitude, eps: eps, houseSystem: houseSystem) else {
+                return nil
+            }
+
+        // Use circular angular distance: 359.9° and 0.1° are only 0.2° apart.
+        // Lower score is a better match; 0 means exact.
+            return abs(signedAngularDistance(from: candidate, to: ascendant))
+        }
+
+        var bestARMC = 0.0
+        var bestMatch = Double.greatestFiniteMagnitude
+        var armc = 0.0
+
+        // First pass: scan the full 0°...360° ARMC circle in 1° steps. This gives
+        // a reliable coarse starting point for the local refinement below.
+        while armc < 360.0 {
+            if let candidateMatch = matchScore(for: armc), candidateMatch < bestMatch {
+                bestARMC = armc
+                bestMatch = candidateMatch
+            }
+            armc += 1.0
+        }
+
+        guard bestMatch.isFinite else { return nil }
+
+        var step = 0.5
+
+        // Second pass: hill-climb around the best coarse ARMC. If either side is
+        // better, move there; otherwise halve the step. Stop once the ascendant is
+        // effectively exact for degree arithmetic.
+        while step > 1e-9 && bestMatch > 1e-9 {
+            var improved = false
+            for candidate in [bestARMC - step, bestARMC + step] {
+                let normalizedCandidate = normalizedLongitude(candidate)
+                if let candidateMatch = matchScore(for: normalizedCandidate), candidateMatch < bestMatch {
+                    bestARMC = normalizedCandidate
+                    bestMatch = candidateMatch
+                    improved = true
+                }
+            }
+            if !improved {
+                step /= 2.0
+            }
+        }
+
+        return bestARMC
+    }
+
+    private func tropicalAscendant(forARMC armc: Double, latitude: Double, eps: Double, houseSystem: Int32) -> Degree? {
+        let cusps = DoublePtr.allocate(capacity: 37)
+        let ascmc = DoublePtr.allocate(capacity: 10)
+        defer {
+            cusps.deallocate()
+            ascmc.deallocate()
+        }
+
+        // `swe_houses_armc` fills `ascmc[0]` with the ascendant produced by this
+        // ARMC. During the search we only need that one value, not the cusp array.
+        let retval = swe_houses_armc(armc, latitude, eps, houseSystem, cusps, ascmc)
+        guard retval >= 0 else { return nil }
+        return Degree(ascmc[0])
+    }
+
+    private func houses(at date: Moment, armc: Double, eps: Double, ayanamsa: Double) -> [NumberedPosition] {
+        let cusps = DoublePtr.allocate(capacity: 37)
+        let ascmc = DoublePtr.allocate(capacity: 10)
+        defer {
+            cusps.deallocate()
+            ascmc.deallocate()
+        }
+
+        let houseSystem = Int32(HouseSystemToChar(ctx.houseSystem).asciiValue!)
+        // Once ARMC is solved, ask Swiss Ephemeris for the full house cusp set
+        // generated from that ARMC. This preserves the selected house system's real
+        // geometry instead of faking cusps with 30° offsets.
+        let retval = swe_houses_armc(armc, date.place.latitude.value, eps, houseSystem, cusps, ascmc)
+        guard retval >= 0 else { return [] }
+
+        var totalHouseCount: CountableClosedRange = 1...13
+        if ctx.houseSystem == .gauquelinSector {
+            totalHouseCount = 1...37
+        }
+
+        if ctx.houseSystem == .sripathi {
+            applySripathiCusps(cusps)
+        }
+
+        // `swe_houses_armc` returns tropical cusps. Convert back to this ephemeris's
+        // coordinate mode by subtracting ayanamsa when needed; for tropical ephemeris
+        // `ayanamsa` is 0.
+        return totalHouseCount.map { houseNumber in
+            var house = NumberedPosition(houseNumber, longitude: normalizedLongitude(cusps[houseNumber] - ayanamsa))
+            house.abbr = cuspNames[houseNumber]
+            return house
+        }
+    }
+
+    private func signedAngularDistance(from actual: Degree, to target: Degree) -> Double {
+        // Return the shortest signed distance on a 360° circle. This avoids treating
+        // points across the Aries boundary as far apart.
+        var distance = target.value - actual.value
+        if distance > 180.0 { distance -= 360.0 }
+        if distance < -180.0 { distance += 360.0 }
+        return distance
     }
 
     public init(config userConfig: EphemerisOptions?)

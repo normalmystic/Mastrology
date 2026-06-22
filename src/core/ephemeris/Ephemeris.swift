@@ -1,4 +1,4 @@
-public protocol Ephemeris {
+public protocol Ephemeris: Sendable {
  /// How wall-clock `Moment`s are converted to Julian Days. Defaults to the
  /// civil-time convention used by JHora
     var julianDayMode: JulianDayMode { get set }

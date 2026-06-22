@@ -3,7 +3,7 @@ import CSwissEphemeris
 
 /// Swiss Ephemeris adapter for KP charts that uses `KPAyanamsa` for sidereal
 /// offsets instead of Swiss Ephemeris's built-in Krishnamurti sidereal mode.
-public final class KPSwissEphemeris: SwissEphemeris {
+public final class KPSwissEphemeris: SwissEphemeris, @unchecked Sendable {
     public var variant: KPAyanamsa.Variant = .iau2006
     public var kind: KPAyanamsa.Kind = .true
     

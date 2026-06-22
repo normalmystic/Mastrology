@@ -1,4 +1,4 @@
-public protocol Context {
+public protocol Context: Sendable {
     var siderealEphemeris: Ephemeris {get}
     var tropicalEphemeris: Ephemeris {get}
 

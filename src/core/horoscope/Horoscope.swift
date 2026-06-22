@@ -1,4 +1,4 @@
-public struct Horoscope {
+public struct Horoscope: Sendable {
     public var name: String
     public var moment: Moment
     public var ctx: Context

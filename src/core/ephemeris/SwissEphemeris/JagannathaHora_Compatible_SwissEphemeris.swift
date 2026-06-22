@@ -1,7 +1,7 @@
 import Foundation
 import CSwissEphemeris
 
-public class JagannathaHora_Compatible_SwissEphemeris : SwissEphemeris {
+public class JagannathaHora_Compatible_SwissEphemeris: SwissEphemeris, @unchecked Sendable {
     
     public override func position(for planet: EphemerisBodyId, at date: Moment) -> Position {
         let pointer = DoublePtr.allocate(capacity: 6)
