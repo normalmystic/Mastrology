@@ -15,7 +15,7 @@ public struct TextReport: Sendable {
 
     public struct ImageAsset: Sendable, Equatable {
         public let fileName: String
-        public let alt: String
+        public let caption: String
         public let svg: String
 
         public var dataURI: String {
@@ -30,6 +30,7 @@ public struct TextReport: Sendable {
         case table(DataTable)
         case keyValues(DataSection)
         case image(Int)
+        case parallel(leading: ReportRenderableRef, trailing: ReportRenderableRef)
         case timeline(ReportTimeline)
     }
 
@@ -60,7 +61,7 @@ public struct TextReport: Sendable {
     public mutating func add(_ value: String) {
         guard !value.isEmpty else { return }
         if value.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("<svg") {
-            addSVG(value, alt: "Chart")
+            addSVG(value, caption: "Chart")
             return
         }
         blocks.append(.paragraph(value))
@@ -72,6 +73,10 @@ public struct TextReport: Sendable {
     public mutating func addPreformatted(_ value: String, language: String = "text") {
         guard !value.isEmpty else { return }
         blocks.append(.preformatted(language: language, text: value))
+    }
+
+    public mutating func add(_ renderable: some ReportRenderable) {
+        appendRegistered(renderable.register(in: &self))
     }
 
     public mutating func add(_ table: DataTable) {
@@ -90,11 +95,46 @@ public struct TextReport: Sendable {
         blocks.append(.timeline(timeline))
     }
 
-    public mutating func addSVG(_ svg: String, alt: String) {
+    public mutating func addSVG(_ svg: String, caption: String = "Chart") {
         guard !svg.isEmpty else { return }
-        let asset = ImageAsset(fileName: uniqueSVGFileName(for: alt), alt: alt, svg: svg)
+        let index = registerSVGAsset(svg: svg, caption: caption)
+        blocks.append(.image(index))
+    }
+
+    /// Renders two `ReportRenderable` items side by side in HTML; Markdown stacks them.
+    public mutating func addParallel<L: ReportRenderable, T: ReportRenderable>(
+        _ leading: L,
+        _ trailing: T
+    ) {
+        let leadingRef = leading.register(in: &self)
+        let trailingRef = trailing.register(in: &self)
+        blocks.append(.parallel(leading: leadingRef, trailing: trailingRef))
+    }
+
+    mutating func registerSVGAsset(svg: String, caption: String) -> Int {
+        let asset = ImageAsset(fileName: uniqueSVGFileName(for: caption), caption: caption, svg: svg)
         imageAssets.append(asset)
-        blocks.append(.image(imageAssets.count - 1))
+        return imageAssets.count - 1
+    }
+
+    private mutating func appendRegistered(_ ref: ReportRenderableRef) {
+        if let caption = ref.caption, !caption.isEmpty {
+            blocks.append(.heading(level: 3, text: caption))
+        }
+        switch ref.kind {
+        case .table(let table):
+            blocks.append(.table(table))
+        case .keyValues(let section):
+            blocks.append(.keyValues(section))
+        case .image(let index):
+            blocks.append(.image(index))
+        case .paragraph(let text):
+            blocks.append(.paragraph(text))
+        case .preformatted(let language, let text):
+            blocks.append(.preformatted(language: language, text: text))
+        case .timeline(let timeline):
+            blocks.append(.timeline(timeline))
+        }
     }
 
     public func rendered() -> String {
@@ -160,6 +200,11 @@ public struct TextReport: Sendable {
         case .image(let index):
             guard imageAssets.indices.contains(index) else { return "" }
             return imageMarkdown(imageAssets[index], imageMode: imageMode)
+        case .parallel(let leading, let trailing):
+            return [
+                leading.markdown(imageAssets: imageAssets, imageMode: imageMode, imageMarkdown: { imageMarkdown($0, imageMode: imageMode) }),
+                trailing.markdown(imageAssets: imageAssets, imageMode: imageMode, imageMarkdown: { imageMarkdown($0, imageMode: imageMode) }),
+            ].filter { !$0.isEmpty }.joined(separator: "\n\n")
         case .timeline(let timeline):
             return timeline.table.markdownRendered()
         }
@@ -175,11 +220,11 @@ public struct TextReport: Sendable {
             target = prefix.isEmpty ? asset.fileName : "\(prefix)/\(asset.fileName)"
         }
 
-        return "![\(Self.escapeMarkdown(asset.alt))](\(target))"
+        return "![\(Self.escapeMarkdown(asset.caption))](\(target))"
     }
 
-    private func uniqueSVGFileName(for alt: String) -> String {
-        let base = Self.slug(alt).isEmpty ? "chart" : Self.slug(alt)
+    private func uniqueSVGFileName(for caption: String) -> String {
+        let base = Self.slug(caption).isEmpty ? "chart" : Self.slug(caption)
         let existing = Set(imageAssets.map(\.fileName))
         var candidate = "\(base).svg"
         var suffix = 2

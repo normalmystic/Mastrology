@@ -125,7 +125,7 @@ struct ReportingTests {
         #expect(html.contains("<h1>Hari</h1>"))
         #expect(html.contains("<p class=\"report__subtitle\">Vedic Natal Horoscope · Generated"))
         #expect(html.contains("<h2>Vedic Body Calculations</h2>"))
-        #expect(html.contains("<table>"))
+        #expect(html.contains("<table class=\"data-table\">"))
         #expect(html.contains("<dl class=\"kv\">"))
         #expect(html.contains("<figure class=\"chart\">"))
  // Charts are inlined as live SVG, not embedded data URIs.
@@ -144,10 +144,28 @@ struct ReportingTests {
 
         #expect(html.contains("<body class=\"report report--print\">"))
         #expect(html.contains("@media print"))
+        #expect(html.contains("size: A4"))
         #expect(html.contains("page-break-inside: avoid"))
         #expect(html.contains("grayscale(100%)"))
  // The print theme avoids colour backgrounds/gradients.
         #expect(!html.contains("linear-gradient"))
+    }
+
+    @Test("HTML table columns honour DataTable width via colgroup")
+    func htmlTableColumnsHonourWidth() {
+        var table = DataTable(columns: [
+            .init("Name", width: 10),
+            .init("Longitude", width: 44, alignment: .right),
+        ])
+        table.addRow(["Sun", "324-38-55"])
+        var report = TextReport(title: "Widths")
+        report.add(table)
+
+        let html = report.html(mode: .visual)
+        #expect(html.contains("<table class=\"data-table\">"))
+        #expect(html.contains("<col style=\"width: 10ch; min-width: 10ch\">"))
+        #expect(html.contains("<col style=\"width: 44ch; min-width: 44ch\">"))
+        #expect(html.contains("table.data-table { width: max-content; min-width: 100%;"))
     }
 
     @Test("HTML escapes table and heading content")

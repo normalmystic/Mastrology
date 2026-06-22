@@ -1,14 +1,21 @@
 
 /// Sarvato Bhadra Chakra 9x9 SVG renderer.
-public struct SBCChartSVG {
+public struct SBCChartSVG: @unchecked Sendable {
     public var canvas: SBCCanvas
     public var width: Int
     public var height: Int
+    public var reportCaption: String?
 
-    public init(canvas: SBCCanvas, width: Int = 900, height: Int = 900) {
+    public init(
+        canvas: SBCCanvas,
+        width: Int = 900,
+        height: Int = 900,
+        reportCaption: String? = "Sarvato Bhadra Chakra chart"
+    ) {
         self.canvas = canvas
         self.width = width
         self.height = height
+        self.reportCaption = reportCaption
     }
 
     public func rendered() -> String {
@@ -256,5 +263,13 @@ public struct SBCChartSVG {
         case .Anuradha: return 80
         case .Unknown: return nil
         }
+    }
+}
+
+extension SBCChartSVG: ReportRenderable {
+    public func register(in report: inout TextReport) -> ReportRenderableRef {
+        let caption = resolvedImageCaption()
+        let index = report.registerSVGAsset(svg: rendered(), caption: caption)
+        return ReportRenderableRef(caption: reportCaption, kind: .image(index))
     }
 }

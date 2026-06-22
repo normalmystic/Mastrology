@@ -127,12 +127,14 @@ public struct ReportTimeline: Sendable {
 
     public let periods: [Period]
     public let legend: [LegendItem]
+    public var reportCaption: String?
  /// Tabular fallback rendered by Markdown and the print HTML theme.
     public let table: DataTable
 
-    public init(periods: [Period], legend: [LegendItem], table: DataTable) {
+    public init(periods: [Period], legend: [LegendItem], table: DataTable, reportCaption: String? = nil) {
         self.periods = periods
         self.legend = legend
+        self.reportCaption = reportCaption
         self.table = table
     }
 }

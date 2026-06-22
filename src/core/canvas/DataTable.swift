@@ -23,11 +23,19 @@ public struct DataTable: Sendable {
 
     public let columns: [Column]
     public var columnSpacing: Int
+    public var reportCaption: String?
     public private(set) var rows: [[String]] = []
 
-    public init(columns: [Column], columnSpacing: Int = 1) {
+    public init(columns: [Column], columnSpacing: Int = 1, reportCaption: String? = nil) {
         self.columns = columns
         self.columnSpacing = columnSpacing
+        self.reportCaption = reportCaption
+    }
+
+    public func reportCaption(_ caption: String) -> DataTable {
+        var table = self
+        table.reportCaption = caption
+        return table
     }
 
     public mutating func addRow(_ row: some DataTableRow) {

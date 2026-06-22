@@ -217,6 +217,64 @@ struct KPSubOccupationTests {
         #expect(cusps.allSatisfy { $0.occupiedSub != nil })
         #expect(cusps.allSatisfy { $0.occupiedSubSub != nil })
     }
+
+    @Test("KP number sets first cusp to matching sub start")
+    func kpNumberSetsFirstCusp() {
+        let kpNo = 42
+        let moment = Moment(2024, 1, 1, 12, 0, 0, Places.defaultPlace)
+        let ctx = KPContext()
+        let sub = KPSubMap().subs.first { $0.number == kpNo }
+        let ephemerisCusps = (ctx.siderealEphemeris as? SwissEphemeris)?
+            .houses(at: moment, startingAt: sub?.span.start ?? Degree(0))
+            .filter { (1...12).contains($0.number) }
+        let houses = KPNumber(moment: moment, ctx: ctx).gethousesFor(no: kpNo)
+        let h = KPCalc().generate(for: moment, kpNo: kpNo)
+        let cusp = KPLookup.cusp(1, in: h)
+        let tolerance = 1e-6
+
+        #expect(houses?.count == 12)
+        #expect(abs((houses?.first?.lowerBound.value ?? 0) - (sub?.span.start.value ?? 0)) < tolerance)
+        #expect(houses?[1].lowerBound.value == ephemerisCusps?[1].position.longitude.value)
+        #expect(abs((h.houses.first?.lowerBound.value ?? 0) - (sub?.span.start.value ?? 0)) < tolerance)
+        #expect(abs((cusp?.sidereal.longitude.value ?? 0) - (sub?.span.start.value ?? 0)) < tolerance)
+        #expect(cusp?.occupiedSub?.number == kpNo)
+    }
+
+    @Test("KP number houses resolve for all 249 numbers")
+    func kpNumberHousesResolveForAllNumbers() {
+        let moment = Moment(2024, 1, 1, 12, 0, 0, Places.defaultPlace)
+        let ctx = KPContext()
+        let subMap = KPSubMap()
+        let kpNumber = KPNumber(moment: moment, ctx: ctx, subMap: subMap)
+        let tolerance = 1e-6
+
+        #expect(subMap.subs.count == 249)
+        #expect(kpNumber.gethousesFor(no: 0) == nil)
+        #expect(kpNumber.gethousesFor(no: 250) == nil)
+
+        for sub in subMap.subs {
+            let houses = kpNumber.gethousesFor(no: sub.number)
+            let cusps = kpNumber.cuspPointsFor(no: sub.number)
+
+            #expect(houses?.count == 12)
+            #expect(cusps?.count == 12)
+            guard let houses, let cusps else { continue }
+
+            #expect(houses.map(\.houseNo) == Array(1...12))
+            #expect(cusps.map(\.code) == Array(1...12))
+            #expect(abs(houses[0].lowerBound.value - sub.span.start.value) < tolerance)
+            #expect(abs(cusps[0].sidereal.longitude.value - sub.span.start.value) < tolerance)
+            #expect(subMap.sub(for: cusps[0].sidereal.longitude)?.number == sub.number)
+
+            for index in houses.indices {
+                let nextIndex = FixNumber.withinRange_ExcludeUpper(index + 1, lower: 0, upper: houses.count)
+                #expect(abs(houses[index].upperBound.value - houses[nextIndex].lowerBound.value) < tolerance)
+                #expect(abs(cusps[index].sidereal.longitude.value - houses[index].lowerBound.value) < tolerance)
+                #expect(houses[index].lowerBound.value.isFinite)
+                #expect(houses[index].upperBound.value.isFinite)
+            }
+        }
+    }
 }
 
 @Suite("KP — ruling planets and significators")
@@ -243,12 +301,12 @@ struct KPRulingAndSignificatorTests {
         let h = calc.generate(for: Moment(2024, 1, 1, 12, 0, 0, Places.defaultPlace))
         let significators = calc.houseSignificators(in: h)
 
-        #expect(significators.count == 12)
-        #expect(significators.map(\.houseNo) == Array(1...12))
-        #expect(significators.allSatisfy { $0.signLord != .unknown })
-        #expect(significators.allSatisfy { $0.starLord != .unknown })
-        #expect(significators.allSatisfy { $0.subLord != .unknown })
-        #expect(significators.allSatisfy { $0.subSubLord != .unknown })
+        #expect(significators.houses.count == 12)
+        #expect(significators.houses.map(\.houseNo) == Array(1...12))
+        #expect(significators.houses.allSatisfy { $0.signLord != .unknown })
+        #expect(significators.houses.allSatisfy { $0.starLord != .unknown })
+        #expect(significators.houses.allSatisfy { $0.subLord != .unknown })
+        #expect(significators.houses.allSatisfy { $0.subSubLord != .unknown })
     }
 
     @Test("KPCalc computes planet significations from cusps and occupants")
@@ -257,13 +315,13 @@ struct KPRulingAndSignificatorTests {
         let h = calc.generate(for: Moment(2024, 1, 1, 12, 0, 0, Places.defaultPlace))
         let significations = calc.planetSignifications(in: h)
 
-        #expect(significations.count == 12)
-        #expect(!significations.map(\.graha).contains(.lagna))
-        #expect(significations.allSatisfy { $0.signLord != .unknown })
-        #expect(significations.allSatisfy { $0.starLord != .unknown })
-        #expect(significations.allSatisfy { $0.subLord != .unknown })
-        #expect(significations.allSatisfy { $0.subSubLord != .unknown })
-        #expect(significations.flatMap(\.all).allSatisfy { (1...12).contains($0) })
+        #expect(significations.planets.count == 12)
+        #expect(!significations.planets.map(\.graha).contains(.lagna))
+        #expect(significations.planets.allSatisfy { $0.signLord != .unknown })
+        #expect(significations.planets.allSatisfy { $0.starLord != .unknown })
+        #expect(significations.planets.allSatisfy { $0.subLord != .unknown })
+        #expect(significations.planets.allSatisfy { $0.subSubLord != .unknown })
+        #expect(significations.planets.flatMap(\.all).allSatisfy { (1...12).contains($0) })
     }
 }
 

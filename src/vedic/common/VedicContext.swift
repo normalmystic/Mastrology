@@ -39,7 +39,7 @@ public struct VedicContext : Context {
 
 }
 
-public class VedicCalculationOptions : CalculationOptions {
+public class VedicCalculationOptions: CalculationOptions, @unchecked Sendable {
     public enum CalculationBehavior: Sendable {
         case traditional
         case jhora

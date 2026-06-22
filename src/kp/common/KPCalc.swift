@@ -3,14 +3,20 @@ import Foundation
 public struct KPCalc : CalculationStrategy {
     let ctx = KPContext()
 
-    public func generate(for moment: Moment) -> Horoscope {
+    public func generate(for moment: Moment, kpNo: Int) -> Horoscope {
         var h = Horoscope(moment: moment, ctx: ctx)
         populateBodies(&h)
 
-        let calc = CalculateHousePos()
-        let houses = calc.siderealHouses(at: moment, with: ctx)
-        h.houses = houses
-        populateCusps(&h, using: calc)
+        let kpNumber = KPNumber(moment: moment, ctx: ctx)
+        if kpNo != -1, let kpCusps = kpNumber.cuspPointsFor(no: kpNo) {
+            h.houses = kpNumber.houses(from: kpCusps)
+            populateCusps(&h, using: kpCusps)
+        } else {
+            let calc = CalculateHousePos()
+            let houses = calc.siderealHouses(at: moment, with: ctx)
+            h.houses = houses
+            populateCusps(&h, using: calc)
+        }
 
         SetOccupiedSigns(h: &h, with: ctx.display)
         SetOccupiedNakshatra27(h: &h)
@@ -20,6 +26,10 @@ public struct KPCalc : CalculationStrategy {
         return h
     }
 
+    public func generate(for moment: Moment) -> Horoscope {
+        generate(for: moment, kpNo: -1)
+    }
+    
     func CalculateGrahaPos(_ id: GrahaId, at date:Moment, with  ctx: Context) -> any Graha {
         let tEph = ctx.tropicalEphemeris
         let sEph = ctx.siderealEphemeris
@@ -65,6 +75,10 @@ public struct KPCalc : CalculationStrategy {
 
     func populateCusps(_ h: inout Horoscope, using calc: CalculateHousePos) {
         let cusps = calc.cuspPoints(at: h.moment, with: h.ctx)
+        populateCusps(&h, using: cusps)
+    }
+
+    func populateCusps(_ h: inout Horoscope, using cusps: [ZodiacCuspPoint]) {
         for cusp in cusps {
             h.add(KPHouseCusp(cusp))
         }
@@ -81,12 +95,12 @@ public extension KPCalc {
         KPRulingPlanets(in: h)
     }
 
-    func houseSignificators(in h: Horoscope) -> [KPHouseSignificators] {
-        KPHouseSignificators.all(in: h)
+    func houseSignificators(in h: Horoscope) -> KPHouseSignificators {
+        KPHouseSignificators(in: h)
     }
 
-    func planetSignifications(in h: Horoscope) -> [KPPlanetSignifications] {
-        KPPlanetSignifications.all(in: h)
+    func planetSignifications(in h: Horoscope) -> KPPlanetSignifications {
+        KPPlanetSignifications(in: h)
     }
 
     func grahasInStar(of lord: GrahaId, in h: Horoscope) -> [GrahaId] {

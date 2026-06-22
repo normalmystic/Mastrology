@@ -72,6 +72,39 @@ public struct SVGDocument: Sendable {
         elements.append("<text \(attributes)>\(Self.escape(value))</text>")
     }
 
+    /// Renders one or more lines centred at `(x, y)`, splitting on newline characters.
+    public mutating func multilineText(
+        _ value: String,
+        x: Double,
+        y: Double,
+        anchor: String? = "middle",
+        fontSize: Int = 12,
+        lineSpacing: Double = 1.2
+    ) {
+        let lines = value
+            .split(separator: "\n", omittingEmptySubsequences: true)
+            .map(String.init)
+        guard !lines.isEmpty else { return }
+
+        if lines.count == 1 {
+            text(lines[0], x: x, y: y, anchor: anchor, dominantBaseline: "central", fontSize: fontSize)
+            return
+        }
+
+        let lineHeight = Double(fontSize) * lineSpacing
+        let startY = y - (Double(lines.count - 1) * lineHeight) / 2.0
+        for (index, line) in lines.enumerated() {
+            text(
+                line,
+                x: x,
+                y: startY + Double(index) * lineHeight,
+                anchor: anchor,
+                dominantBaseline: "central",
+                fontSize: fontSize
+            )
+        }
+    }
+
     public func rendered() -> String {
         let open = "<svg width='\(width)' height='\(height)' viewBox='0 0 \(width) \(height)' xmlns='http://www.w3.org/2000/svg'>"
         if let translate {

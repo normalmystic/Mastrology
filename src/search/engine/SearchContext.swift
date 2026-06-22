@@ -3,8 +3,8 @@
 // the active divisional scope, the effective orb, and convenience accessors so facts and
 // closeness scoring read positions consistently.
 //
-// Not Sendable: it wraps a `Horoscope`/`VedicChart` and is used transiently within a
-// single evaluation task. Facts themselves are Sendable value types.
+// Not Sendable: it wraps a `VedicChart` and is used transiently within a single
+// evaluation task. Facts themselves are Sendable value types.
 
 /// Which chart an operand resolves against.
 public enum ChartSource: String, Sendable, Equatable {
@@ -214,7 +214,7 @@ public struct SearchContext {
  /// The houses a body signifies (all four significator tiers), from the enriched KP chart.
     public func kpSignifiedHouses(of id: GrahaId, in source: ChartSource = .transit) -> [Int] {
         guard let h = chart(source)?.horoscope else { return [] }
-        return KPPlanetSignifications(graha: id, in: h)?.all ?? []
+        return KPSinglePlanetSignification(graha: id, in: h)?.all ?? []
     }
 
  /// Whether a body is among the KP ruling planets of the enriched KP chart.

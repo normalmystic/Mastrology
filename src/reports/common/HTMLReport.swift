@@ -101,6 +101,17 @@ extension TextReport {
         var index = slice.startIndex
 
         while index < slice.endIndex {
+            if case .parallel(let leading, let trailing) = blocks[index] {
+                parts.append(HTMLDocument.parallelRow(
+                    leading: leading,
+                    trailing: trailing,
+                    imageAssets: imageAssets,
+                    mode: mode
+                ))
+                index += 1
+                continue
+            }
+
             if case .image = blocks[index] {
                 var figures: [String] = []
                 while index < slice.endIndex, case .image(let assetIndex) = blocks[index] {
@@ -126,6 +137,8 @@ extension TextReport {
             switch block {
             case .table(let table):
                 return "\(table.rows.count) rows"
+            case .parallel(_, let trailing):
+                return sectionCount(for: trailing)
             case .timeline(let timeline):
                 return "\(timeline.table.rows.count) periods"
             case .keyValues(let section):
@@ -139,6 +152,23 @@ extension TextReport {
             }
         }
         return nil
+    }
+
+    private func sectionCount(for ref: ReportRenderableRef) -> String? {
+        switch ref.kind {
+        case .table(let table):
+            return "\(table.rows.count) rows"
+        case .timeline(let timeline):
+            return "\(timeline.table.rows.count) periods"
+        case .keyValues(let section):
+            let count = section.rows.reduce(0) { partial, row in
+                if case .item = row { return partial + 1 }
+                return partial
+            }
+            return "\(count) items"
+        default:
+            return nil
+        }
     }
 
     private func html(for block: Block, mode: HTMLReportMode) -> String {
@@ -155,6 +185,8 @@ extension TextReport {
         case .keyValues(let section):
             return section.htmlRendered()
         case .image:
+            return ""
+        case .parallel:
             return ""
         case .timeline(let timeline):
             return mode == .visual ? HTMLDocument.timeline(timeline) : timeline.table.htmlRendered()
@@ -281,16 +313,34 @@ enum HTMLDocument {
         return "en"
     }
 
+    static func parallelRow(
+        leading: ReportRenderableRef,
+        trailing: ReportRenderableRef,
+        imageAssets: [TextReport.ImageAsset],
+        mode: HTMLReportMode
+    ) -> String {
+        """
+        <div class="report-parallel">
+        <div class="report-parallel__leading">
+        \(leading.html(imageAssets: imageAssets, mode: mode))
+        </div>
+        <div class="report-parallel__trailing">
+        \(trailing.html(imageAssets: imageAssets, mode: mode))
+        </div>
+        </div>
+        """
+    }
+
     static func figure(_ asset: TextReport.ImageAsset) -> String {
         """
         <figure class="chart">
         \(asset.svg)
-        <figcaption>\(escape(asset.alt))</figcaption>
+        <figcaption>\(escape(asset.caption))</figcaption>
         </figure>
         """
     }
 
- /// Visual rendering for a dasa timeline (#7): proportional, colour-coded
+    /// Visual rendering for a dasa timeline (#7): proportional, colour-coded
  /// antardasa segments with alternating boundary end-dates, plus a legend.
     static func timeline(_ timeline: ReportTimeline) -> String {
         guard !timeline.periods.isEmpty else { return timeline.table.htmlRendered() }
@@ -433,6 +483,7 @@ enum HTMLDocument {
     }
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.6rem 0 1.2rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table.data-table { width: max-content; min-width: 100%; table-layout: auto; }
     th, td { text-align: left; padding: 0.4rem 0.6rem; vertical-align: top; }
     th { white-space: nowrap; }
     th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -444,6 +495,18 @@ enum HTMLDocument {
     figure.chart { margin: 0; text-align: center; }
     figure.chart svg { display: block; height: auto; max-width: 100%; }
     figure.chart figcaption { margin-top: 0.4rem; font-size: 0.8rem; }
+    .report-parallel {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+      align-items: start; margin: 0.8rem 0 1.4rem;
+    }
+    .report-parallel__leading,
+    .report-parallel__trailing { min-width: 0; }
+    .report-parallel__heading { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .report-parallel__trailing .table-wrap,
+    .report-parallel__trailing dl.kv { margin: 0; }
+    @media (max-width: 768px) {
+      .report-parallel { grid-template-columns: 1fr; }
+    }
     """
 
     private static let visualCSS = """
@@ -580,9 +643,14 @@ enum HTMLDocument {
       color: #000;
       padding: 0;
     }
-    .report--print .report__sheet { max-width: 900px; padding: 0 6mm; }
+    .report--print .report__sheet { max-width: min(100%, 210mm); margin: 0 auto; padding: 0 6mm; }
     .report--print .table-wrap { overflow-x: visible; }
+    .report--print table { table-layout: fixed; width: 100%; font-size: 0.72rem; }
+    .report--print table.data-table { table-layout: fixed; }
+    .report--print th { white-space: normal; word-break: break-word; }
+    .report--print th, .report--print td { padding: 0.25rem 0.35rem; }
     .report--print td { white-space: normal; overflow-wrap: anywhere; }
+    .report--print th.num, .report--print td.num { white-space: normal; }
     .report--print .report__header {
       padding: 0 0 0.6rem;
       border-bottom: 3px double #000;
@@ -606,8 +674,13 @@ enum HTMLDocument {
     }
     .report--print dl.kv dt::after { content: ""; }
     .report--print dl.kv dd { border-bottom: 1px dotted #999; }
-    .report--print figure.chart { border: 1px solid #000; padding: 0.5rem; }
-    .report--print figure.chart svg { filter: grayscale(100%); }
+    .report--print figure.chart { border: 1px solid #000; padding: 0.35rem; }
+    .report--print figure.chart svg { filter: grayscale(100%); max-width: 100%; height: auto; }
+    .report--print .report-parallel {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 0.5rem;
+      align-items: start;
+    }
     .report--print pre.report__pre { background: #fff; border: 1px solid #000; }
     .report--print .report__footer {
       margin-top: 1.2rem;
@@ -615,13 +688,13 @@ enum HTMLDocument {
       border-top: 1px solid #000;
       font-size: 0.78rem;
     }
-    @page { margin: 16mm; }
+    @page { size: A4; margin: 16mm; }
     @media print {
       body.report--print { padding: 0; }
-      .report--print .report__sheet { padding: 0; }
+      .report--print .report__sheet { max-width: none; width: 100%; padding: 0; }
       .report--print .table-wrap { overflow: visible; }
       h2, h3 { page-break-after: avoid; }
-      table, figure.chart, dl.kv { page-break-inside: avoid; }
+      table, figure.chart, dl.kv, .report-parallel { page-break-inside: avoid; }
       thead { display: table-header-group; }
     }
     """
@@ -629,6 +702,11 @@ enum HTMLDocument {
 
 extension DataTable {
     func htmlRendered() -> String {
+        let colgroup = columns.map { column in
+            let width = max(column.width, 1)
+            return "<col style=\"width: \(width)ch; min-width: \(width)ch\">"
+        }.joined()
+
         let head = columns.map { column in
             "<th scope=\"col\"\(column.alignment == .right ? " class=\"num\"" : "")>\(HTMLDocument.escape(column.title))</th>"
         }.joined()
@@ -644,7 +722,8 @@ extension DataTable {
 
         return """
         <div class="table-wrap">
-        <table>
+        <table class="data-table">
+        <colgroup>\(colgroup)</colgroup>
         <thead><tr>\(head)</tr></thead>
         <tbody>
         \(body)

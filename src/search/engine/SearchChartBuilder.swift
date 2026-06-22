@@ -8,10 +8,8 @@ import Foundation
 /// `let` and the cached `ctx` is never shared — the parallel scan creates one builder
 /// per task, so each task owns its own context. Swiss Ephemeris keeps its global state
 /// in thread-local storage (`TLS __thread`) and our wrapper re-initialises that state
-/// per thread, so concurrent per-task builders are safe without serialization. The
-/// `@unchecked Sendable` is needed only because `VedicContext`/`Ephemeris` are not
-/// `Sendable`; it is sound given the task-confined, read-only usage above.
-public final class SearchChartBuilder: @unchecked Sendable {
+/// per thread, so concurrent per-task builders are safe without serialization.
+public final class SearchChartBuilder: Sendable {
     public let requirements: ChartRequirements
  /// The system selected by options; a fact's `requiredSystem` overrides it.
     public let optionSystem: AstroSystem

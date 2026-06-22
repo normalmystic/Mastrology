@@ -34,8 +34,8 @@ public struct VedicHoroscopeReport {
         report.add(shortBioSection())
 
         report.addSection("Charts")
-        report.addSVG(rasiChartSVG(), alt: chartLabel(english: "Rasi chart", tamil: "ராசி கட்டம்"))
-        report.addSVG(navamsaChartSVG(), alt: chartLabel(english: "Navamsa chart", tamil: "நவாம்சம் கட்டம்"))
+        report.addSVG(rasiChartSVG(), caption: chartLabel(english: "Rasi chart", tamil: "ராசி கட்டம்"))
+        report.addSVG(navamsaChartSVG(), caption: chartLabel(english: "Navamsa chart", tamil: "நவாம்சம் கட்டம்"))
         report.addSection("Vedic Body Calculations")
         report.add(bodyTable())
         report.addSection("Chart Conditions")
@@ -49,7 +49,7 @@ public struct VedicHoroscopeReport {
         report.addSection("Panchang Info")
         report.add(panchangSection())
         report.addSection("Bhava Table")
-        report.addSVG(bhavaChartSVG(), alt: chartLabel(english: "Bhava chart", tamil: "பாவம் கட்டம்"))
+        report.addSVG(bhavaChartSVG(), caption: chartLabel(english: "Bhava chart", tamil: "பாவம் கட்டம்"))
         report.add(bhavaTable())
         dasa.append(to: &report)
         report.addSection("Divisional Charts")
@@ -57,7 +57,7 @@ public struct VedicHoroscopeReport {
         report.addSection("Ashtakavarga")
         report.add(ashtakavargaTable())
         report.add(ashtakavargaPindasTable())
-        report.addSVG(savChartSVG(), alt: "SAV chart")
+        report.addSVG(savChartSVG(), caption: "SAV chart")
         return report
     }
 

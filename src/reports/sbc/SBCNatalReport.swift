@@ -26,7 +26,7 @@ public struct SBCNatalReport {
         var report = TextReport(title: title, theme: .sbc)
         report.add(VedicHoroscopeReport(horoscope, display: display).shortBioSection())
         report.addSection("SBC Chart")
-        report.addSVG(chartSVG(), alt: "Sarvato Bhadra Chakra chart")
+        report.add(chart())
         report.addSection("Star Vedhas Info")
         report.add(starVedhaTable())
         report.addSection("Sign Vedhas Info")
@@ -58,8 +58,12 @@ public struct SBCNatalReport {
         try markdownReport().writeHTML(to: fileURL, mode: mode)
     }
 
+    public func chart() -> SBCChartSVG {
+        SBCChartSVG(canvas: canvas)
+    }
+
     public func chartSVG() -> String {
-        SBCChartSVG(canvas: canvas).rendered()
+        chart().rendered()
     }
 
     public func starVedhaTable() -> DataTable {

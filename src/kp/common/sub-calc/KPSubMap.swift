@@ -17,12 +17,22 @@ public struct KPSubMap: Sendable {
 
  /// The sub containing `longitude`, or `nil`. // from the reference KPSubList.getSubContaining
     public func sub(for longitude: Degree) -> KPSub? {
-        subs.first { $0.contains(longitude) }
+        if let startingSub = subs.first(where: { Self.sameLongitude($0.span.start, longitude) }) {
+            return startingSub
+        }
+        return subs.first { $0.contains(longitude) }
     }
 
  /// The sub-sub containing `longitude`, or `nil`. // from the reference KPSubSubList.getSubSubContaining
     public func subSub(for longitude: Degree) -> KPSubSub? {
-        subSubs.first { $0.contains(longitude) }
+        if let startingSubSub = subSubs.first(where: { Self.sameLongitude($0.span.start, longitude) }) {
+            return startingSubSub
+        }
+        return subSubs.first { $0.contains(longitude) }
+    }
+
+    private static func sameLongitude(_ lhs: Degree, _ rhs: Degree) -> Bool {
+        abs(lhs.value - rhs.value) <= 1e-9
     }
 
     private mutating func generate() {

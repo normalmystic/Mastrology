@@ -68,6 +68,20 @@ public enum KPLookup {
         }
     }
 
+    public static func grahasInSub(of lord: GrahaId, in h: Horoscope) -> [GrahaId] {
+        h.grahas.compactMap { graha in
+            guard isKPPlanet(graha.code) else { return nil }
+            return subLord(of: graha) == lord ? graha.code : nil
+        }
+    }
+
+    public static func grahasInSubSub(of lord: GrahaId, in h: Horoscope) -> [GrahaId] {
+        h.grahas.compactMap { graha in
+            guard isKPPlanet(graha.code) else { return nil }
+            return subSubLord(of: graha) == lord ? graha.code : nil
+        }
+    }
+
     public static func signLord(of body: any CelestialBody) -> GrahaId {
         let sign = body.sidereal.sign?.code ?? body.longi.toZodiacSignCode()
         return VedicLookup.SimpleLordOfZodiacHouse(sign)

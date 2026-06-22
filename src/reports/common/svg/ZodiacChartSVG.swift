@@ -5,12 +5,14 @@ public struct ZodiacChartSVG {
     public var height: Int
     public var displayStyle: DisplayContext.EHoroscopeChartDisplayStyle
     public var centerText: String
+    public var reportCaption: String?
     public var hideCenterText: Bool
     public var signItems: [Int: [String]]
 
     public init(
         signItems: [Int: [String]],
         centerText: String = "",
+        reportCaption: String? = nil,
         displayStyle: DisplayContext.EHoroscopeChartDisplayStyle = .SouthIndian,
         width: Int = 345,
         height: Int = 345,
@@ -18,16 +20,25 @@ public struct ZodiacChartSVG {
     ) {
         self.signItems = signItems
         self.centerText = centerText
+        self.reportCaption = reportCaption
         self.displayStyle = displayStyle
         self.width = width
         self.height = height
         self.hideCenterText = hideCenterText
     }
 
+    /// Appends a body display label to `sign` (1…12).
+    @discardableResult
+    public mutating func addBody(_ displayName: String, to sign: Int) -> Self {
+        signItems[sign, default: []].append(displayName)
+        return self
+    }
+
     public init(
         horoscope: Horoscope,
         display: DisplayContext,
         centerText: String = "",
+        reportCaption: String? = nil,
         displayStyle: DisplayContext.EHoroscopeChartDisplayStyle? = nil
     ) {
         var items: [Int: [String]] = [:]
@@ -38,6 +49,7 @@ public struct ZodiacChartSVG {
         self.init(
             signItems: items,
             centerText: centerText.isEmpty ? horoscope.name : centerText,
+            reportCaption: reportCaption,
             displayStyle: displayStyle ?? display.HoroscopeChartDisplayStyle
         )
     }
@@ -155,7 +167,7 @@ public struct ZodiacChartSVG {
 
     private func drawCenterText(on svg: inout SVGDocument, x: Double, y: Double) {
         guard !hideCenterText, !centerText.isEmpty else { return }
-        svg.text(centerText, x: x, y: y, anchor: "middle", dominantBaseline: "central", fontSize: 13)
+        svg.multilineText(centerText, x: x, y: y, fontSize: 13)
     }
 
     private func drawItems(_ items: [String], in rect: Rect, on svg: inout SVGDocument) {
@@ -230,5 +242,13 @@ public struct ZodiacChartSVG {
             self.width = width
             self.height = height
         }
+    }
+}
+
+extension ZodiacChartSVG: ReportRenderable {
+    public func register(in report: inout TextReport) -> ReportRenderableRef {
+        let caption = resolvedImageCaption(fallback: centerText.isEmpty ? "Chart" : centerText)
+        let index = report.registerSVGAsset(svg: rendered(), caption: caption)
+        return ReportRenderableRef(caption: reportCaption, kind: .image(index))
     }
 }
