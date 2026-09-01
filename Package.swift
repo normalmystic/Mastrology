@@ -202,6 +202,7 @@ let package = Package(
                 .copy("jhora-compat/golden/matchmaking"),
                 .copy("jhora-compat/golden/panchang"),
                 .copy("jhora-compat/golden/shadbala"),
+                .copy("jhora-compat/golden/gandhi"),
                 .copy("jhora-compat/golden/sphuta"),
                 .copy("jhora-compat/golden/tajaka"),
             ]

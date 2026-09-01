@@ -34,4 +34,26 @@ public extension VedicChart {
     func bhaavaMadhya(_ houseSystem: HouseSystem) -> [Double] {
         DetailedShadBala(horoscope).bhaavaMadhya(houseSystem)
     }
+
+    // MARK: - Ishta/Kashta Phala
+
+    /// BPHS (linear) Ishta/Kashta Phala for the seven grahas (Sun–Saturn).
+    /// Use this for general Parashara code paths.
+    func ishtaKashtaPhalaBPHS() -> [IshtaKashtaPhala] {
+        DetailedShadBala(horoscope).ishtaKashtaPhalaBPHS()
+    }
+
+    /// JHora-compatible (geometric mean) Ishta/Kashta Phala for the seven
+    /// grahas (Sun–Saturn).  Use this for JHora-specific code paths.
+    func ishtaKashtaPhalaJHora() -> [IshtaKashtaPhala] {
+        DetailedShadBala(horoscope).ishtaKashtaPhalaJHora()
+    }
+
+    // MARK: - Graha Avasthas
+
+    /// All four Avastha systems (Age, Alertness, Mood, Activity) for all
+    /// nine grahas (Sun–Ketu).
+    func grahaAvasthas() -> [GrahaId: GrahaAvasthaResult] {
+        DetailedShadBala(horoscope).grahaAvasthas()
+    }
 }

@@ -8,5 +8,6 @@ DerivedData/
 .netrc
 
 # Generated sample report output
-tools/ReportExamples/reports-output/
-/outputs
+outputs/
+tools/ReportExamples/ReportPrintExamples.swift
+/tools/ReportExamples/ReportPrintExamples.swift
