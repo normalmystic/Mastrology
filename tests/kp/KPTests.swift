@@ -157,6 +157,34 @@ struct KPSubMapTests {
         #expect(leo?.signLord == .sun)
     }
 
+    @Test("Shared boundaries belong to the next sub")
+    func sharedBoundariesBelongToNextSub() throws {
+        try #require(map.subs.count > 1)
+
+        let previous = map.subs[0]
+        let next = map.subs[1]
+        let boundary = next.span.start
+
+        #expect(abs(previous.span.end.value - boundary.value) < 1e-9)
+        #expect(!previous.contains(boundary))
+        #expect(next.contains(boundary))
+        #expect(map.sub(for: boundary)?.number == next.number)
+    }
+
+    @Test("Shared boundaries belong to the next sub-sub")
+    func sharedBoundariesBelongToNextSubSub() throws {
+        try #require(map.subSubs.count > 1)
+
+        let previous = map.subSubs[0]
+        let next = map.subSubs[1]
+        let boundary = next.span.start
+
+        #expect(abs(previous.span.end.value - boundary.value) < 1e-9)
+        #expect(!previous.contains(boundary))
+        #expect(next.contains(boundary))
+        #expect(map.subSub(for: boundary)?.number == next.number)
+    }
+
     @Test("KPSub initializer derives metadata from star")
     func subInitDerivesMetadata() {
         let display = DisplayContext()
@@ -316,7 +344,7 @@ struct KPRulingAndSignificatorTests {
         let significations = calc.planetSignifications(in: h)
 
         #expect(significations.planets.count == 12)
-        #expect(!significations.planets.map(\.graha).contains(.lagna))
+        #expect(!significations.planets.map(\.grahaId).contains(.lagna))
         #expect(significations.planets.allSatisfy { $0.signLord != .unknown })
         #expect(significations.planets.allSatisfy { $0.starLord != .unknown })
         #expect(significations.planets.allSatisfy { $0.subLord != .unknown })

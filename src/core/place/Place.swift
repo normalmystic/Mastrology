@@ -38,6 +38,14 @@ public struct Place: Sendable {
         self.timezone = TimeZone(abbreviation: timezoneAbbr)!;
     }
 
+    public init(_ name: String, longitude: Double, latitude: Double, timezoneOffsetHours: Double)
+    {
+        self.name = name;
+        self.longitude = Longitude(longitude);
+        self.latitude = Latitude(latitude);
+        self.timezone = TimeZone(secondsFromGMT: Int((timezoneOffsetHours * 3_600.0).rounded()))!;
+    }
+
     public func formattedCoordinates() -> String {
         "\(longitude.formattedDMS()), \(latitude.formattedDMS())"
     }

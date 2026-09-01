@@ -43,6 +43,27 @@ extension Varga {
         return add(zh, p)
     }
 
+ /// Generic JHora/P.V.R. even-sign reversal shape: odd signs count forward from
+ /// the source sign; even signs start from the reverse `evenStart` and count
+ /// backward.
+    static func jhoraEvenSignReversal(sign: Int, offset: Double, divisions: Int, evenStart: Int = 1) -> Int {
+        let p = part(offset: offset, divisions: divisions)
+        if isOdd(sign) {
+            return add(sign, p)
+        }
+        return addReverse(addReverse(sign, evenStart), p)
+    }
+
+ /// JHora/P.V.R. D-24 keeps the Leo/Cancer bases but reverses the even-sign
+ /// sequence from Cancer.
+    static func chaturvimsamsaJHora(sign: Int, offset: Double, divisions: Int) -> Int {
+        let p = part(offset: offset, divisions: divisions)
+        if isOdd(sign) {
+            return add(leo, p)
+        }
+        return addReverse(cancer, p)
+    }
+
  /// Raman D-8 starts from Aries, Leo, or Sagittarius according to source-sign
  /// modality (`sign % 3`).
     static func ashtamsaRaman(sign: Int, offset: Double) -> Int {
@@ -61,6 +82,12 @@ extension Varga {
         let offsets = [9, 1]
         let firstHop = add(sign, offsets[sign % 2])
         return add(firstHop, part(offset: offset, divisions: divisions))
+    }
+
+ /// P.V.R./JHora author-recommended D-10: odd signs count forward from the
+ /// source sign; even signs start from the reverse 9th sign and count backward.
+    static func dasamsaJHora(sign: Int, offset: Double) -> Int {
+        jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 10, evenStart: 9)
     }
 
  /// Rath D-11 reverses the source sign's distance from Aries before counting

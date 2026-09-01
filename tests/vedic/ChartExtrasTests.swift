@@ -27,7 +27,7 @@ struct ChartExtrasTests {
         let trueOptions = VedicCalculationOptions()
         trueOptions.bodies.lunarNodesPositionType = .True
         let meanOptions = VedicCalculationOptions()
-        meanOptions.bodies.lunarNodesPositionType = .Mean
+        meanOptions.bodies.lunarNodesPositionType = .mean
 
         let trueNode = VedicChart(VedicCalc(options: trueOptions).generate(for: moment)).longitude(of: .rahu)
         let meanNode = VedicChart(VedicCalc(options: meanOptions).generate(for: moment)).longitude(of: .rahu)

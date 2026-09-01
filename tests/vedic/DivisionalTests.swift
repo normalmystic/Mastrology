@@ -12,13 +12,14 @@ struct DivisionalChartTests {
     let display = DisplayContext()
 
     private func allCharts() -> [DivisionalChart] {
-        [.rasi, .horaParivrittiDwaya, .horaKashinath, .horaParasara, .horaJagannath,
-         .drekkanaParasara, .drekkanaParivrittitraya, .drekkanaJagannath, .drekkanaSomnath,
-         .chaturthamsa, .panchamsa, .shashthamsa, .saptamsa, .ashtamsa, .ashtamsaRaman,
-         .navamsa, .dasamsa, .rudramsa, .rudramsaRaman, .dwadasamsa, .shodasamsa,
-         .vimsamsa, .chaturvimsamsa, .nakshatramsa, .trimsamsa, .trimsamsaParivritti,
-         .trimsamsaSimple, .khavedamsa, .akshavedamsa, .shashtyamsa, .ashtottaramsa,
-         .nadiamsa, .nadiamsaCKN, .navamsaNavamsa, .dwadasamsaDwadasamsa]
+        [.rasi, .horaParivrittiDwaya, .horaKashinath, .horaParasara, .horaJagannath, .horaJHora,
+         .drekkanaParasara, .drekkanaParivrittitraya, .drekkanaJagannath, .drekkanaSomnath, .drekkanaJHora,
+         .chaturthamsa, .panchamsa, .shashthamsa, .saptamsa, .saptamsaJHora, .ashtamsa, .ashtamsaRaman,
+         .navamsa, .dasamsa, .dasamsaJHora, .rudramsa, .rudramsaRaman, .dwadasamsa, .shodasamsa,
+         .shodasamsaJHora, .vimsamsa, .chaturvimsamsa, .chaturvimsamsaJHora, .nakshatramsa, .trimsamsa,
+         .trimsamsaParivritti, .trimsamsaSimple, .khavedamsa, .akshavedamsa, .shashtyamsa,
+         .shashtyamsaJHora, .ashtottaramsa, .ashtottaramsaJHora, .nadiamsa, .nadiamsaCKN,
+         .nadiamsaJHora, .navamsaNavamsa, .dwadasamsaDwadasamsa]
     }
 
     @Test("Characterization: every supported chart keeps current grid placements")
@@ -30,24 +31,30 @@ struct DivisionalChartTests {
             (.horaKashinath, [8, 8, 1, 1, 2, 2, 3, 4, 2, 10, 12]),
             (.horaParasara, [5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 5]),
             (.horaJagannath, [7, 7, 7, 7, 2, 2, 9, 5, 7, 10, 6]),
+            (.horaJHora, [1, 1, 2, 2, 2, 2, 4, 6, 8, 10, 11]),
             (.drekkanaParasara, [1, 1, 5, 9, 2, 6, 11, 9, 11, 2, 4]),
             (.drekkanaParivrittitraya, [1, 1, 2, 3, 4, 5, 9, 2, 8, 5, 11]),
             (.drekkanaJagannath, [1, 1, 5, 9, 10, 2, 3, 5, 11, 2, 8]),
             (.drekkanaSomnath, [1, 1, 2, 3, 12, 11, 6, 8, 11, 11, 8]),
+            (.drekkanaJHora, [1, 1, 2, 3, 2, 1, 5, 6, 8, 9, 11]),
             (.chaturthamsa, [1, 1, 7, 10, 2, 5, 12, 11, 1, 1, 6]),
             (.panchamsa, [1, 1, 9, 7, 2, 6, 7, 9, 3, 6, 10]),
             (.shashthamsa, [1, 2, 4, 6, 7, 9, 6, 4, 4, 9, 10]),
             (.saptamsa, [1, 2, 5, 7, 8, 10, 9, 9, 11, 6, 10]),
+            (.saptamsaJHora, [1, 2, 5, 7, 8, 6, 9, 9, 11, 2, 2]),
             (.ashtamsa, [1, 2, 5, 8, 9, 11, 12, 1, 6, 4, 10]),
             (.ashtamsaRaman, [1, 2, 5, 8, 5, 7, 4, 9, 6, 4, 2]),
             (.navamsa, [1, 2, 6, 9, 10, 1, 3, 6, 12, 1, 9]),
             (.dasamsa, [1, 2, 6, 10, 10, 1, 12, 10, 1, 9, 2]),
+            (.dasamsaJHora, [1, 2, 6, 10, 6, 3, 12, 10, 1, 11, 10]),
             (.rudramsa, [1, 3, 7, 11, 12, 4, 9, 3, 2, 8, 9]),
             (.rudramsaRaman, [12, 10, 6, 2, 1, 9, 4, 10, 11, 5, 4]),
             (.dwadasamsa, [1, 3, 7, 12, 2, 6, 2, 12, 2, 2, 7]),
             (.shodasamsa, [1, 3, 10, 4, 5, 10, 12, 2, 11, 7, 7]),
+            (.shodasamsaJHora, [1, 3, 10, 4, 2, 9, 6, 2, 5, 4, 2]),
             (.vimsamsa, [1, 4, 12, 8, 9, 4, 12, 8, 1, 8, 6]),
             (.chaturvimsamsa, [5, 9, 6, 4, 4, 12, 4, 7, 8, 1, 7]),
+            (.chaturvimsamsaJHora, [5, 9, 6, 4, 4, 8, 4, 7, 8, 7, 1]),
             (.nakshatramsa, [1, 5, 4, 3, 4, 2, 9, 4, 12, 2, 3]),
             (.trimsamsa, [1, 11, 9, 7, 2, 6, 7, 9, 3, 6, 12]),
             (.trimsamsaParivritti, [1, 6, 6, 6, 7, 6, 5, 6, 8, 6, 2]),
@@ -55,9 +62,12 @@ struct DivisionalChartTests {
             (.khavedamsa, [1, 8, 12, 4, 7, 9, 3, 12, 2, 10, 9]),
             (.akshavedamsa, [1, 9, 2, 9, 5, 9, 4, 7, 6, 6, 2]),
             (.shashtyamsa, [1, 12, 11, 12, 2, 12, 12, 4, 9, 9, 3]),
+            (.shashtyamsaJHora, [1, 12, 11, 12, 2, 4, 12, 4, 9, 11, 9]),
             (.ashtottaramsa, [1, 8, 3, 12, 1, 5, 9, 4, 10, 6, 11]),
+            (.ashtottaramsaJHora, [1, 8, 3, 12, 2, 10, 11, 8, 4, 5, 2]),
             (.nadiamsa, [1, 4, 3, 6, 2, 9, 3, 9, 8, 7, 2]),
             (.nadiamsaCKN, [1, 3, 4, 6, 2, 9, 4, 10, 8, 8, 2]),
+            (.nadiamsaJHora, [1, 4, 3, 6, 2, 7, 3, 9, 8, 1, 10]),
             (.navamsaNavamsa, [1, 11, 10, 3, 10, 1, 8, 10, 6, 2, 3]),
             (.dwadasamsaDwadasamsa, [1, 3, 11, 4, 2, 8, 4, 12, 5, 4, 11]),
         ]
@@ -113,6 +123,12 @@ struct DivisionalChartTests {
         #expect(DivisionalChart.horaParasara.sign(of: Degree(50)) == 5)
     }
 
+    @Test("JHora D-10 reverses even-sign dasamsa sequence")
+    func dasamsaJHoraEvenSignReversal() {
+        #expect(DivisionalChart.dasamsa.sign(of: Degree(40.2167)) == 1)
+        #expect(DivisionalChart.dasamsaJHora.sign(of: Degree(40.2167)) == 3)
+    }
+
     @Test("Jagannath hora follows Reference day-sign and odd/even hora toggles")
     func horaJagannath() {
         #expect(DivisionalChart.horaJagannath.sign(of: Degree(7)) == 7)    // Aries first half flips to Libra
@@ -147,10 +163,17 @@ struct DivisionalChartTests {
         let longitude = Degree(17.3)
         #expect(DivisionalChart(hora: .jagannath).sign(of: longitude) == DivisionalChart.horaJagannath.sign(of: longitude))
         #expect(DivisionalChart(drekkana: .somnath).sign(of: longitude) == DivisionalChart.drekkanaSomnath.sign(of: longitude))
+        #expect(DivisionalChart(saptamsa: .jhoraAuthor).sign(of: longitude) == DivisionalChart.saptamsaJHora.sign(of: longitude))
         #expect(DivisionalChart(ashtamsa: .raman).sign(of: longitude) == DivisionalChart.ashtamsaRaman.sign(of: longitude))
+        #expect(DivisionalChart(dasamsa: .jhoraAuthor).sign(of: longitude) == DivisionalChart.dasamsaJHora.sign(of: longitude))
         #expect(DivisionalChart(rudramsa: .raman).sign(of: longitude) == DivisionalChart.rudramsaRaman.sign(of: longitude))
+        #expect(DivisionalChart(shodasamsa: .jhoraAuthor).sign(of: longitude) == DivisionalChart.shodasamsaJHora.sign(of: longitude))
+        #expect(DivisionalChart(chaturvimsamsa: .jhoraAuthor).sign(of: longitude) == DivisionalChart.chaturvimsamsaJHora.sign(of: longitude))
         #expect(DivisionalChart(trimsamsa: .simple).sign(of: longitude) == DivisionalChart.trimsamsaSimple.sign(of: longitude))
+        #expect(DivisionalChart(shashtyamsa: .jhoraAuthor).sign(of: longitude) == DivisionalChart.shashtyamsaJHora.sign(of: longitude))
+        #expect(DivisionalChart(ashtottaramsa: .jhoraAuthor).sign(of: longitude) == DivisionalChart.ashtottaramsaJHora.sign(of: longitude))
         #expect(DivisionalChart(nadiamsa: .chandraKalaNadi).sign(of: longitude) == DivisionalChart.nadiamsaCKN.sign(of: longitude))
+        #expect(DivisionalChart(nadiamsa: .jhoraAuthor).sign(of: longitude) == DivisionalChart.nadiamsaJHora.sign(of: longitude))
         #expect(DivisionalChart(composite: .dwadasamsaDwadasamsa).sign(of: longitude) == DivisionalChart.dwadasamsaDwadasamsa.sign(of: longitude))
     }
 
@@ -159,21 +182,49 @@ struct DivisionalChartTests {
         let options = VedicCalculationOptions.VargaCalcOptions(
             hora: .jagannath,
             drekkana: .somnath,
+            saptamsa: .jhoraAuthor,
             ashtamsa: .raman,
+            dasamsa: .jhoraAuthor,
             rudramsa: .raman,
+            shodasamsa: .jhoraAuthor,
+            chaturvimsamsa: .jhoraAuthor,
             trimsamsa: .simple,
+            shashtyamsa: .jhoraAuthor,
+            ashtottaramsa: .jhoraAuthor,
             nadiamsa: .chandraKalaNadi,
             composite: .dwadasamsaDwadasamsa
         )
 
         #expect(Varga.chart(for: .hora, options: options) == DivisionalChart(hora: .jagannath))
         #expect(Varga.chart(for: .drekkana, options: options) == DivisionalChart(drekkana: .somnath))
+        #expect(Varga.chart(for: .saptamsa, options: options) == DivisionalChart(saptamsa: .jhoraAuthor))
         #expect(Varga.chart(for: .ashtamsa, options: options) == DivisionalChart(ashtamsa: .raman))
+        #expect(Varga.chart(for: .dasamsa, options: options) == DivisionalChart(dasamsa: .jhoraAuthor))
         #expect(Varga.chart(for: .rudramsa, options: options) == DivisionalChart(rudramsa: .raman))
+        #expect(Varga.chart(for: .shodasamsa, options: options) == DivisionalChart(shodasamsa: .jhoraAuthor))
+        #expect(Varga.chart(for: .chaturvimsamsa, options: options) == DivisionalChart(chaturvimsamsa: .jhoraAuthor))
         #expect(Varga.chart(for: .trimsamsa, options: options) == DivisionalChart(trimsamsa: .simple))
+        #expect(Varga.chart(for: .shashtyamsa, options: options) == DivisionalChart(shashtyamsa: .jhoraAuthor))
+        #expect(Varga.chart(for: .ashtottaramsa, options: options) == DivisionalChart(ashtottaramsa: .jhoraAuthor))
         #expect(Varga.chart(for: .nadiamsa, options: options) == DivisionalChart(nadiamsa: .chandraKalaNadi))
         #expect(Varga.chart(for: .composite, options: options) == DivisionalChart(composite: .dwadasamsaDwadasamsa))
         #expect(Varga.chart(for: .navamsa, options: options) == DivisionalChart.navamsa)
+    }
+
+    @Test("JHora author varga profile selects explicit JHora variants")
+    func jhoraAuthorVargaProfileSelectsExplicitVariants() {
+        let options = VedicCalculationOptions.VargaCalcOptions.jhoraAuthorRecommended
+
+        #expect(Varga.chart(for: .hora, options: options) == .horaJHora)
+        #expect(Varga.chart(for: .drekkana, options: options) == .drekkanaJHora)
+        #expect(Varga.chart(for: .saptamsa, options: options) == .saptamsaJHora)
+        #expect(Varga.chart(for: .dasamsa, options: options) == .dasamsaJHora)
+        #expect(Varga.chart(for: .shodasamsa, options: options) == .shodasamsaJHora)
+        #expect(Varga.chart(for: .chaturvimsamsa, options: options) == .chaturvimsamsaJHora)
+        #expect(Varga.chart(for: .shashtyamsa, options: options) == .shashtyamsaJHora)
+        #expect(Varga.chart(for: .ashtottaramsa, options: options) == .ashtottaramsaJHora)
+        #expect(Varga.chart(for: .nadiamsa, options: options) == .nadiamsaJHora)
+        #expect(options.reckonDivisionalLongitudesFromEndWhenReverseReckoningSigns)
     }
 
     @Test("VedicChart uses Vedic varga options for generic kind requests")

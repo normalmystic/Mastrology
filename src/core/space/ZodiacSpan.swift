@@ -65,11 +65,11 @@ public struct ZodiacSpan: Sendable {
 
  // MARK: - Containment
 
- /// Whether `longitude` falls within `[start, end]`, comparing on the circle so
+ /// Whether `longitude` falls within `[start, end)`, comparing on the circle so
  /// spans straddling the 360°/0° seam behave correctly.
     public func contains(_ longitude: Degree) -> Bool {
         Self.isGreaterThanOrEqual(longitude.value, start.value)
-            && Self.isLessThanOrEqual(longitude.value, end.value)
+            && Self.isLessThan(longitude.value, end.value)
     }
 
  // from the reference Longitude.isLessThan / isGreaterThan wrap adjustment
@@ -92,5 +92,10 @@ public struct ZodiacSpan: Sendable {
     private static func isLessThanOrEqual(_ a: Double, _ b: Double) -> Bool {
         let (x, y) = wrapAdjusted(a, b)
         return x < y || isEqual(a, b)
+    }
+
+    private static func isLessThan(_ a: Double, _ b: Double) -> Bool {
+        let (x, y) = wrapAdjusted(a, b)
+        return x < y
     }
 }

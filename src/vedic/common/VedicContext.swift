@@ -91,28 +91,64 @@ public class VedicCalculationOptions: CalculationOptions, @unchecked Sendable {
     public struct VargaCalcOptions: Sendable {
         public var hora: HoraVariant
         public var drekkana: DrekkanaVariant
+        public var saptamsa: SaptamsaVariant
         public var ashtamsa: AshtamsaVariant
+        public var dasamsa: DasamsaVariant
         public var rudramsa: RudramsaVariant
+        public var shodasamsa: ShodasamsaVariant
+        public var chaturvimsamsa: ChaturvimsamsaVariant
         public var trimsamsa: TrimsamsaVariant
+        public var shashtyamsa: ShashtyamsaVariant
+        public var ashtottaramsa: AshtottaramsaVariant
         public var nadiamsa: NadiamsaVariant
         public var composite: CompositeVargaVariant
+        public var reckonDivisionalLongitudesFromEndWhenReverseReckoningSigns: Bool
 
         public init(
             hora: HoraVariant = .parasara,
             drekkana: DrekkanaVariant = .parasara,
+            saptamsa: SaptamsaVariant = .parasara,
             ashtamsa: AshtamsaVariant = .regular,
+            dasamsa: DasamsaVariant = .parasara,
             rudramsa: RudramsaVariant = .rath,
+            shodasamsa: ShodasamsaVariant = .regular,
+            chaturvimsamsa: ChaturvimsamsaVariant = .parasara,
             trimsamsa: TrimsamsaVariant = .parasara,
+            shashtyamsa: ShashtyamsaVariant = .parasara,
+            ashtottaramsa: AshtottaramsaVariant = .regular,
             nadiamsa: NadiamsaVariant = .regular,
-            composite: CompositeVargaVariant = .navamsaNavamsa
+            composite: CompositeVargaVariant = .navamsaNavamsa,
+            reckonDivisionalLongitudesFromEndWhenReverseReckoningSigns: Bool = false
         ) {
             self.hora = hora
             self.drekkana = drekkana
+            self.saptamsa = saptamsa
             self.ashtamsa = ashtamsa
+            self.dasamsa = dasamsa
             self.rudramsa = rudramsa
+            self.shodasamsa = shodasamsa
+            self.chaturvimsamsa = chaturvimsamsa
             self.trimsamsa = trimsamsa
+            self.shashtyamsa = shashtyamsa
+            self.ashtottaramsa = ashtottaramsa
             self.nadiamsa = nadiamsa
             self.composite = composite
+            self.reckonDivisionalLongitudesFromEndWhenReverseReckoningSigns = reckonDivisionalLongitudesFromEndWhenReverseReckoningSigns
+        }
+
+        public static var jhoraAuthorRecommended: Self {
+            Self(
+                hora: .jhoraAuthor,
+                drekkana: .jhoraAuthor,
+                saptamsa: .jhoraAuthor,
+                dasamsa: .jhoraAuthor,
+                shodasamsa: .jhoraAuthor,
+                chaturvimsamsa: .jhoraAuthor,
+                shashtyamsa: .jhoraAuthor,
+                ashtottaramsa: .jhoraAuthor,
+                nadiamsa: .jhoraAuthor,
+                reckonDivisionalLongitudesFromEndWhenReverseReckoningSigns: true
+            )
         }
     }
 }

@@ -49,10 +49,28 @@ public struct SVGDocument: Sendable {
         x2: Double,
         y2: Double,
         stroke: String = "black",
+        strokeWidth: Double = 1,
+        dash: [Double]? = nil
+    ) {
+        var style = "stroke:\(stroke);stroke-width:\(fmt(strokeWidth));"
+        if let dash, !dash.isEmpty {
+            style += "stroke-dasharray:\(dash.map(fmt).joined(separator: ","));"
+        }
+        elements.append(
+            "<line x1='\(fmt(x1))' y1='\(fmt(y1))' x2='\(fmt(x2))' y2='\(fmt(y2))' style='\(style)'/>"
+        )
+    }
+
+    public mutating func circle(
+        cx: Double,
+        cy: Double,
+        radius: Double,
+        stroke: String = "black",
+        fill: String = "white",
         strokeWidth: Double = 1
     ) {
         elements.append(
-            "<line x1='\(fmt(x1))' y1='\(fmt(y1))' x2='\(fmt(x2))' y2='\(fmt(y2))' style='stroke:\(stroke);stroke-width:\(fmt(strokeWidth));'/>"
+            "<circle cx='\(fmt(cx))' cy='\(fmt(cy))' r='\(fmt(radius))' style='fill:\(fill);stroke:\(stroke);stroke-width:\(fmt(strokeWidth));'/>"
         )
     }
 

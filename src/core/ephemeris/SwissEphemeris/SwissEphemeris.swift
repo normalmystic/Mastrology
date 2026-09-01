@@ -900,7 +900,7 @@ import CSwissEphemeris
     {
         var SweFlag:Int32 = 0;
 
-        if (ctx.planetPositionType == PlanetPositionType.Apparent)
+        if (ctx.planetPositionType == PlanetPositionType.apparent)
         {
             if (!ctx.IncludeRefraction_WhileCalculatingBody) {
                 SweFlag |= SE_BIT_NO_REFRACTION;

@@ -6,6 +6,7 @@ extension DivisionalChart {
         case .rasi: return "D-1: Rasi"
         case .hora:
             switch horaVariant {
+            case .jhoraAuthor: return "D-2: Hora (JHora/PVR author)"
             case .parivrittiDwaya: return "D-2: Hora (Parivritti)"
             case .kashinath: return "D-2: Hora (Kashinath)"
             case .parasara: return "D-2: Hora (Parashara)"
@@ -13,6 +14,7 @@ extension DivisionalChart {
             }
         case .drekkana:
             switch drekkanaVariant {
+            case .jhoraAuthor: return "D-3: Dreshkana (JHora/PVR author)"
             case .parasara: return "D-3: Dreshkana (Parashara)"
             case .parivrittitraya: return "D-3: Dreshkana (Parivritti)"
             case .jagannath: return "D-3: Dreshkana (Jagannatha)"
@@ -21,23 +23,39 @@ extension DivisionalChart {
         case .chaturthamsa: return "D-4: Chaturthamsa"
         case .panchamsa: return "D-5: Panchamsa"
         case .shashthamsa: return "D-6: Shashtamsa"
-        case .saptamsa: return "D-7: Saptamsa"
+        case .saptamsa:
+            switch saptamsaVariant {
+            case .parasara: return "D-7: Saptamsa"
+            case .jhoraAuthor: return "D-7: Saptamsa (JHora/PVR author)"
+            }
         case .ashtamsa:
             switch ashtamsaVariant {
             case .regular: return "D-8: Ashtamsa"
             case .raman: return "D-8: Ashtamsa (Raman)"
             }
         case .navamsa: return "D-9: Navamsa"
-        case .dasamsa: return "D-10: Dasamsa"
+        case .dasamsa:
+            switch dasamsaVariant {
+            case .parasara: return "D-10: Dasamsa"
+            case .jhoraAuthor: return "D-10: Dasamsa (JHora/PVR author)"
+            }
         case .rudramsa:
             switch rudramsaVariant {
             case .rath: return "D-11: Rudramsa (Rath)"
             case .raman: return "D-11: Rudramsa (Raman)"
             }
         case .dwadasamsa: return "D-12: Dwadasamsa"
-        case .shodasamsa: return "D-16: Shodasamsa"
+        case .shodasamsa:
+            switch shodasamsaVariant {
+            case .regular: return "D-16: Shodasamsa"
+            case .jhoraAuthor: return "D-16: Shodasamsa (JHora/PVR author)"
+            }
         case .vimsamsa: return "D-20: Vimsamsa"
-        case .chaturvimsamsa: return "D-24: Chaturvimsamsa"
+        case .chaturvimsamsa:
+            switch chaturvimsamsaVariant {
+            case .parasara: return "D-24: Chaturvimsamsa"
+            case .jhoraAuthor: return "D-24: Chaturvimsamsa (JHora/PVR author)"
+            }
         case .nakshatramsa: return "D-27: Nakshatramsa"
         case .trimsamsa:
             switch trimsamsaVariant {
@@ -47,12 +65,21 @@ extension DivisionalChart {
             }
         case .khavedamsa: return "D-40: Khavedamsa"
         case .akshavedamsa: return "D-45: Akshavedamsa"
-        case .shashtyamsa: return "D-60: Shashtyamsa"
-        case .ashtottaramsa: return "D-108: Ashtottaramsa"
+        case .shashtyamsa:
+            switch shashtyamsaVariant {
+            case .parasara: return "D-60: Shashtyamsa"
+            case .jhoraAuthor: return "D-60: Shashtyamsa (JHora/PVR author)"
+            }
+        case .ashtottaramsa:
+            switch ashtottaramsaVariant {
+            case .regular: return "D-108: Ashtottaramsa"
+            case .jhoraAuthor: return "D-108: Ashtottaramsa (JHora/PVR author)"
+            }
         case .nadiamsa:
             switch nadiamsaVariant {
             case .regular: return "D-150: Nadiamsa"
             case .chandraKalaNadi: return "D-150: Nadiamsa (Chandra Kala Nadi)"
+            case .jhoraAuthor: return "D-150: Nadiamsa (JHora/PVR author)"
             }
         case .composite:
             switch compositeVariant {

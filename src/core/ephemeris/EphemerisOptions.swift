@@ -8,7 +8,7 @@ public struct EphemerisOptions  {
     public var observerPosition = ObserverPosition.geocentric;
 
     public var planetPositionType = PlanetPositionType.True;
-    public var lunarNodesPositionType = LunarNodesPositionType.Mean;
+    public var lunarNodesPositionType = LunarNodesPositionType.mean;
         
         
     public var IncludeRefraction_WhileCalculatingBody  = false; //relavant only for apparent positions

@@ -99,7 +99,7 @@ func usage() -> Never {
       --lon DEG
       --lat DEG
       --tz-abbr ABBR              default: GMT
-      --ayanamsa trueLahiri|trueChitrapaksha|jagannatha|lahiri
+      --ayanamsa trueLahiri|trueChitrapaksha|jagannatha|lahiri|pushyaPaksha
       --planet-tolerance ARCSEC   default: 1.0
       --flag-sweep                print planet deltas for common Swiss flag profiles
       --varga-sweep               print alternate divisional-formula mismatch counts
@@ -188,6 +188,7 @@ func parseAyanamsa(_ raw: String) throws -> AyanamshaType {
     case "truechitrapaksha", "true-chitrapaksha", "true_chitrapaksha": return .trueChitrapaksha
     case "jagannatha": return .jagannatha
     case "lahiri": return .lahiri
+    case "pushyapaksha", "pushya-paksha", "pushya_paksha", "truepushya", "true-pushya", "true_pushya": return .pushyaPaksha
     default: throw CLIError.badArgument("Unsupported --ayanamsa \(raw)")
     }
 }
@@ -213,8 +214,8 @@ func swiftLongitudes(options: Options, variant: FlagVariant? = nil) -> [GrahaId:
 
     var ephemerisOptions = EphemerisOptions()
     ephemerisOptions.ayanamshaType = options.ayanamsa
-    ephemerisOptions.planetPositionType = (variant?.truePositions ?? true) ? .True : .Apparent
-    ephemerisOptions.lunarNodesPositionType = .Mean
+    ephemerisOptions.planetPositionType = (variant?.truePositions ?? true) ? .True : .apparent
+    ephemerisOptions.lunarNodesPositionType = .mean
     ephemerisOptions.IncludeNutation_WhileCalculatingBody = variant?.includeNutation ?? false
     ephemerisOptions.IncludeAnnualAberration_WhileCalculatingBody = variant?.includeAberration ?? true
     ephemerisOptions.IncludeGravitationalDeflection_WhileCalculatingBody = variant?.includeDeflection ?? true
@@ -273,7 +274,7 @@ func printFlagSweep(planets: [String: [String: Any]], options: Options) {
 }
 
 func compareDivisionals(divisionals: [String: [String: [String: Any]]], swift: [GrahaId: Double]) -> Int {
-    print("DIVISIONAL_SIGN_MISMATCHES")
+    print("DIVISIONAL_SIGN_AND_LONGITUDE_MISMATCHES")
     var failures = 0
     for (jhoraName, chart) in chartMap {
         guard let jhoraChart = divisionals[jhoraName] else {
@@ -281,14 +282,24 @@ func compareDivisionals(divisionals: [String: [String: [String: Any]]], swift: [
             failures += 1
             continue
         }
-        var mismatches: [String] = []
+        var signMismatches: [String] = []
+        var longitudeMismatches: [String] = []
         for (bodyName, id) in standardBodies {
             guard let longitude = swift[id], let jhoraSign = jhoraChart[bodyName]?["sign"] as? String else { continue }
             let swiftSign = signName(chart.sign(of: Degree(longitude)))
-            if swiftSign != jhoraSign { mismatches.append("\(bodyName) \(swiftSign)≠\(jhoraSign)") }
+            if swiftSign != jhoraSign { signMismatches.append("\(bodyName) \(swiftSign)≠\(jhoraSign)") }
+
+            if let jhoraLongitude = jhoraChart[bodyName]?["longitude"] as? Double {
+                let swiftDivisionalLongitude = DivisionalLongitude(source: Degree(longitude), chart: chart).ecliptic.value
+                let delta = signedArcseconds(swiftDivisionalLongitude - jhoraLongitude)
+                if abs(delta) > 1.0 {
+                    longitudeMismatches.append("\(bodyName) \(String(format: "%+.2f", delta))as")
+                }
+            }
         }
-        failures += mismatches.count
-        print("\(jhoraName): \(mismatches.count) mismatch(es)\(mismatches.isEmpty ? "" : " — " + mismatches.joined(separator: "; "))")
+        failures += signMismatches.count + longitudeMismatches.count
+        let details = (signMismatches + longitudeMismatches).joined(separator: "; ")
+        print("\(jhoraName): signs=\(signMismatches.count) longitudes=\(longitudeMismatches.count)\(details.isEmpty ? "" : " — " + details)")
     }
     print("DIVISIONAL_TOTAL_MISMATCHES \(failures)")
     return failures

@@ -1,11 +1,11 @@
 public enum PlanetPositionType
 {
-    case True,Apparent 
+    case True,apparent 
 }
 
 public enum LunarNodesPositionType
 {
-    case True, Mean
+    case True, mean
 }
 
 public enum ObserverPosition: Sendable

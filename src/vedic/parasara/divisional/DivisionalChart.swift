@@ -41,6 +41,7 @@ public enum DivisionalChartKind: String, CaseIterable, Sendable {
 /// D-2 Hora variants. Each divides a sign into two halves, but assigns those
 /// halves to signs using a different lineage rule.
 public enum HoraVariant: String, CaseIterable, Sendable {
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-2 profile.
     case parivrittiDwaya    // Regular 2-part zodiac progression.
     case kashinath          // Kashinath table-based day/night signs.
     case parasara           // Classical Sun/Moon Hora: Leo or Cancer.
@@ -50,10 +51,17 @@ public enum HoraVariant: String, CaseIterable, Sendable {
 /// D-3 Drekkana variants. All split a sign into three decanates, but differ in
 /// the sign from which those decanates are counted.
 public enum DrekkanaVariant: String, CaseIterable, Sendable {
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-3 profile.
     case parasara           // Same, 5th, 9th from source sign.
     case parivrittitraya    // Regular 3-part zodiac progression.
     case jagannath          // Movable/fixed/dual start with trinal hops.
     case somnath            // Odd/even signs count through paired sign groups.
+}
+
+/// D-7 Saptamsa variants.
+public enum SaptamsaVariant: String, CaseIterable, Sendable {
+    case parasara           // Odd: source sign; even: 7th sign, both forward.
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-7 profile.
 }
 
 /// D-8 Ashtamsa variants.
@@ -62,10 +70,28 @@ public enum AshtamsaVariant: String, CaseIterable, Sendable {
     case raman              // Raman's Aries/Leo/Sagittarius start rule.
 }
 
+/// D-10 Dasamsa variants.
+public enum DasamsaVariant: String, CaseIterable, Sendable {
+    case parasara           // Odd: same sign forward; even: 9th sign forward.
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-10 profile.
+}
+
 /// D-11 Rudramsa variants.
 public enum RudramsaVariant: String, CaseIterable, Sendable {
     case rath               // Current/default Rath-style reverse base.
     case raman              // Raman reverse count from the 12th of source sign.
+}
+
+/// D-16 Shodasamsa variants.
+public enum ShodasamsaVariant: String, CaseIterable, Sendable {
+    case regular            // Regular 16-part zodiac progression.
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-16 profile.
+}
+
+/// D-24 Chaturvimsamsa variants.
+public enum ChaturvimsamsaVariant: String, CaseIterable, Sendable {
+    case parasara           // Leo/Cancer base rule currently used by Mastrology.
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-24 profile.
 }
 
 /// D-30 Trimsamsa variants. The Parashara variant is unequal; the others are
@@ -76,10 +102,23 @@ public enum TrimsamsaVariant: String, CaseIterable, Sendable {
     case simple             // Equal parts counted from the source sign.
 }
 
+/// D-60 Shashtyamsa variants.
+public enum ShashtyamsaVariant: String, CaseIterable, Sendable {
+    case parasara           // Count the occupied sixtieth from the source sign.
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-60 profile.
+}
+
+/// D-108 Ashtottaramsa variants.
+public enum AshtottaramsaVariant: String, CaseIterable, Sendable {
+    case regular            // Regular 108-part zodiac progression.
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-108 profile.
+}
+
 /// D-150 Nadiamsa variants.
 public enum NadiamsaVariant: String, CaseIterable, Sendable {
     case regular            // Equal 150-part zodiac progression.
     case chandraKalaNadi    // Unequal CKN cusp table.
+    case jhoraAuthor        // P.V.R./JHora author-recommended D-150 profile.
 }
 
 /// Composite vargas are produced by calculating one varga, extrapolating the
@@ -97,9 +136,15 @@ public enum DivisionalChartVariant: Hashable, Sendable {
     case none
     case hora(HoraVariant)
     case drekkana(DrekkanaVariant)
+    case saptamsa(SaptamsaVariant)
     case ashtamsa(AshtamsaVariant)
+    case dasamsa(DasamsaVariant)
     case rudramsa(RudramsaVariant)
+    case shodasamsa(ShodasamsaVariant)
+    case chaturvimsamsa(ChaturvimsamsaVariant)
     case trimsamsa(TrimsamsaVariant)
+    case shashtyamsa(ShashtyamsaVariant)
+    case ashtottaramsa(AshtottaramsaVariant)
     case nadiamsa(NadiamsaVariant)
     case composite(CompositeVargaVariant)
 }
@@ -128,9 +173,19 @@ public struct DivisionalChart: Hashable, Sendable, CustomStringConvertible {
         self.variant = .drekkana(variant)
     }
 
+    public init(saptamsa variant: SaptamsaVariant) {
+        self.kind = .saptamsa
+        self.variant = .saptamsa(variant)
+    }
+
     public init(ashtamsa variant: AshtamsaVariant) {
         self.kind = .ashtamsa
         self.variant = .ashtamsa(variant)
+    }
+
+    public init(dasamsa variant: DasamsaVariant) {
+        self.kind = .dasamsa
+        self.variant = .dasamsa(variant)
     }
 
     public init(rudramsa variant: RudramsaVariant) {
@@ -138,9 +193,29 @@ public struct DivisionalChart: Hashable, Sendable, CustomStringConvertible {
         self.variant = .rudramsa(variant)
     }
 
+    public init(shodasamsa variant: ShodasamsaVariant) {
+        self.kind = .shodasamsa
+        self.variant = .shodasamsa(variant)
+    }
+
+    public init(chaturvimsamsa variant: ChaturvimsamsaVariant) {
+        self.kind = .chaturvimsamsa
+        self.variant = .chaturvimsamsa(variant)
+    }
+
     public init(trimsamsa variant: TrimsamsaVariant) {
         self.kind = .trimsamsa
         self.variant = .trimsamsa(variant)
+    }
+
+    public init(shashtyamsa variant: ShashtyamsaVariant) {
+        self.kind = .shashtyamsa
+        self.variant = .shashtyamsa(variant)
+    }
+
+    public init(ashtottaramsa variant: AshtottaramsaVariant) {
+        self.kind = .ashtottaramsa
+        self.variant = .ashtottaramsa(variant)
     }
 
     public init(nadiamsa variant: NadiamsaVariant) {
@@ -167,9 +242,15 @@ public struct DivisionalChart: Hashable, Sendable, CustomStringConvertible {
         case .rasi: return "rasi"
         case .hora: return "hora.\(horaVariant.rawValue)"
         case .drekkana: return "drekkana.\(drekkanaVariant.rawValue)"
+        case .saptamsa: return "saptamsa.\(saptamsaVariant.rawValue)"
         case .ashtamsa: return "ashtamsa.\(ashtamsaVariant.rawValue)"
+        case .dasamsa: return "dasamsa.\(dasamsaVariant.rawValue)"
         case .rudramsa: return "rudramsa.\(rudramsaVariant.rawValue)"
+        case .shodasamsa: return "shodasamsa.\(shodasamsaVariant.rawValue)"
+        case .chaturvimsamsa: return "chaturvimsamsa.\(chaturvimsamsaVariant.rawValue)"
         case .trimsamsa: return "trimsamsa.\(trimsamsaVariant.rawValue)"
+        case .shashtyamsa: return "shashtyamsa.\(shashtyamsaVariant.rawValue)"
+        case .ashtottaramsa: return "ashtottaramsa.\(ashtottaramsaVariant.rawValue)"
         case .nadiamsa: return "nadiamsa.\(nadiamsaVariant.rawValue)"
         case .composite: return "composite.\(compositeVariant.rawValue)"
         default: return kind.rawValue
@@ -236,23 +317,23 @@ public struct DivisionalChart: Hashable, Sendable, CustomStringConvertible {
         case .shashthamsa:
             return Varga.shashthamsa(sign: sign, offset: offset, divisions: 6)
         case .saptamsa:
-            return Varga.saptamsa(sign: sign, offset: offset, divisions: 7)
+            return signSaptamsa(sourceSign: sign, offset: offset)
         case .ashtamsa:
             return signAshtamsa(sourceSign: sign, offset: offset)
         case .navamsa:
             return Varga.regular(sign: sign, offset: offset, divisions: 9)
         case .dasamsa:
-            return Varga.dasamsa(sign: sign, offset: offset, divisions: 10)
+            return signDasamsa(sourceSign: sign, offset: offset)
         case .rudramsa:
             return signRudramsa(sourceSign: sign, offset: offset)
         case .dwadasamsa:
             return Varga.dwadasamsa(sign: sign, offset: offset, divisions: 12)
         case .shodasamsa:
-            return Varga.regular(sign: sign, offset: offset, divisions: 16)
+            return signShodasamsa(sourceSign: sign, offset: offset)
         case .vimsamsa:
             return Varga.regular(sign: sign, offset: offset, divisions: 20)
         case .chaturvimsamsa:
-            return Varga.chaturvimsamsa(sign: sign, offset: offset, divisions: 24)
+            return signChaturvimsamsa(sourceSign: sign, offset: offset)
         case .nakshatramsa:
             return Varga.regular(sign: sign, offset: offset, divisions: 27)
         case .trimsamsa:
@@ -262,9 +343,9 @@ public struct DivisionalChart: Hashable, Sendable, CustomStringConvertible {
         case .akshavedamsa:
             return Varga.akshavedamsa(sign: sign, offset: offset, divisions: 45)
         case .shashtyamsa:
-            return Varga.shashtyamsa(sign: sign, offset: offset)
+            return signShashtyamsa(sourceSign: sign, offset: offset)
         case .ashtottaramsa:
-            return Varga.regular(sign: sign, offset: offset, divisions: 108)
+            return signAshtottaramsa(sourceSign: sign, offset: offset)
         case .nadiamsa:
             return signNadiamsa(sourceSign: sign, offset: offset)
         case .composite:
@@ -287,34 +368,43 @@ public extension DivisionalChart {
     static let horaKashinath = DivisionalChart(hora: .kashinath)
     static let horaParasara = DivisionalChart(hora: .parasara)
     static let horaJagannath = DivisionalChart(hora: .jagannath)
+    static let horaJHora = DivisionalChart(hora: .jhoraAuthor)
     static let drekkanaParasara = DivisionalChart(drekkana: .parasara)
     static let drekkanaParivrittitraya = DivisionalChart(drekkana: .parivrittitraya)
     static let drekkanaJagannath = DivisionalChart(drekkana: .jagannath)
     static let drekkanaSomnath = DivisionalChart(drekkana: .somnath)
+    static let drekkanaJHora = DivisionalChart(drekkana: .jhoraAuthor)
     static let chaturthamsa = DivisionalChart(kind: .chaturthamsa)
     static let panchamsa = DivisionalChart(kind: .panchamsa)
     static let shashthamsa = DivisionalChart(kind: .shashthamsa)
-    static let saptamsa = DivisionalChart(kind: .saptamsa)
+    static let saptamsa = DivisionalChart(saptamsa: .parasara)
+    static let saptamsaJHora = DivisionalChart(saptamsa: .jhoraAuthor)
     static let ashtamsa = DivisionalChart(ashtamsa: .regular)
     static let ashtamsaRaman = DivisionalChart(ashtamsa: .raman)
     static let navamsa = DivisionalChart(kind: .navamsa)
-    static let dasamsa = DivisionalChart(kind: .dasamsa)
+    static let dasamsa = DivisionalChart(dasamsa: .parasara)
+    static let dasamsaJHora = DivisionalChart(dasamsa: .jhoraAuthor)
     static let rudramsa = DivisionalChart(rudramsa: .rath)
     static let rudramsaRaman = DivisionalChart(rudramsa: .raman)
     static let dwadasamsa = DivisionalChart(kind: .dwadasamsa)
-    static let shodasamsa = DivisionalChart(kind: .shodasamsa)
+    static let shodasamsa = DivisionalChart(shodasamsa: .regular)
+    static let shodasamsaJHora = DivisionalChart(shodasamsa: .jhoraAuthor)
     static let vimsamsa = DivisionalChart(kind: .vimsamsa)
-    static let chaturvimsamsa = DivisionalChart(kind: .chaturvimsamsa)
+    static let chaturvimsamsa = DivisionalChart(chaturvimsamsa: .parasara)
+    static let chaturvimsamsaJHora = DivisionalChart(chaturvimsamsa: .jhoraAuthor)
     static let nakshatramsa = DivisionalChart(kind: .nakshatramsa)
     static let trimsamsa = DivisionalChart(trimsamsa: .parasara)
     static let trimsamsaParivritti = DivisionalChart(trimsamsa: .parivritti)
     static let trimsamsaSimple = DivisionalChart(trimsamsa: .simple)
     static let khavedamsa = DivisionalChart(kind: .khavedamsa)
     static let akshavedamsa = DivisionalChart(kind: .akshavedamsa)
-    static let shashtyamsa = DivisionalChart(kind: .shashtyamsa)
-    static let ashtottaramsa = DivisionalChart(kind: .ashtottaramsa)
+    static let shashtyamsa = DivisionalChart(shashtyamsa: .parasara)
+    static let shashtyamsaJHora = DivisionalChart(shashtyamsa: .jhoraAuthor)
+    static let ashtottaramsa = DivisionalChart(ashtottaramsa: .regular)
+    static let ashtottaramsaJHora = DivisionalChart(ashtottaramsa: .jhoraAuthor)
     static let nadiamsa = DivisionalChart(nadiamsa: .regular)
     static let nadiamsaCKN = DivisionalChart(nadiamsa: .chandraKalaNadi)
+    static let nadiamsaJHora = DivisionalChart(nadiamsa: .jhoraAuthor)
     static let navamsaNavamsa = DivisionalChart(composite: .navamsaNavamsa)
     static let dwadasamsaDwadasamsa = DivisionalChart(composite: .dwadasamsaDwadasamsa)
 }
@@ -334,8 +424,18 @@ extension DivisionalChart {
         return variant
     }
 
+    var saptamsaVariant: SaptamsaVariant {
+        guard case let .saptamsa(variant) = variant else { return .parasara }
+        return variant
+    }
+
     var ashtamsaVariant: AshtamsaVariant {
         guard case let .ashtamsa(variant) = variant else { return .regular }
+        return variant
+    }
+
+    var dasamsaVariant: DasamsaVariant {
+        guard case let .dasamsa(variant) = variant else { return .parasara }
         return variant
     }
 
@@ -344,8 +444,28 @@ extension DivisionalChart {
         return variant
     }
 
+    var shodasamsaVariant: ShodasamsaVariant {
+        guard case let .shodasamsa(variant) = variant else { return .regular }
+        return variant
+    }
+
+    var chaturvimsamsaVariant: ChaturvimsamsaVariant {
+        guard case let .chaturvimsamsa(variant) = variant else { return .parasara }
+        return variant
+    }
+
     var trimsamsaVariant: TrimsamsaVariant {
         guard case let .trimsamsa(variant) = variant else { return .parasara }
+        return variant
+    }
+
+    var shashtyamsaVariant: ShashtyamsaVariant {
+        guard case let .shashtyamsa(variant) = variant else { return .parasara }
+        return variant
+    }
+
+    var ashtottaramsaVariant: AshtottaramsaVariant {
+        guard case let .ashtottaramsa(variant) = variant else { return .regular }
         return variant
     }
 
@@ -361,6 +481,7 @@ extension DivisionalChart {
 
     private func signHora(sourceSign sign: Int, offset: Double) -> Int {
         switch horaVariant {
+        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 2)
         case .parivrittiDwaya: return Varga.regular(sign: sign, offset: offset, divisions: 2)
         case .kashinath: return Varga.horaKashinath(sign: sign, offset: offset)
         case .parasara: return Varga.horaParasara(sign: sign, offset: offset)
@@ -370,10 +491,18 @@ extension DivisionalChart {
 
     private func signDrekkana(sourceSign sign: Int, offset: Double) -> Int {
         switch drekkanaVariant {
+        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 3)
         case .parasara: return Varga.drekkanaParasara(sign: sign, offset: offset, divisions: 3)
         case .parivrittitraya: return Varga.regular(sign: sign, offset: offset, divisions: 3)
         case .jagannath: return Varga.drekkanaJagannath(sign: sign, offset: offset)
         case .somnath: return Varga.drekkanaSomnath(sign: sign, offset: offset)
+        }
+    }
+
+    private func signSaptamsa(sourceSign sign: Int, offset: Double) -> Int {
+        switch saptamsaVariant {
+        case .parasara: return Varga.saptamsa(sign: sign, offset: offset, divisions: 7)
+        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 7, evenStart: 7)
         }
     }
 
@@ -384,10 +513,31 @@ extension DivisionalChart {
         }
     }
 
+    private func signDasamsa(sourceSign sign: Int, offset: Double) -> Int {
+        switch dasamsaVariant {
+        case .parasara: return Varga.dasamsa(sign: sign, offset: offset, divisions: 10)
+        case .jhoraAuthor: return Varga.dasamsaJHora(sign: sign, offset: offset)
+        }
+    }
+
     private func signRudramsa(sourceSign sign: Int, offset: Double) -> Int {
         switch rudramsaVariant {
         case .rath: return Varga.rudramsa(sign: sign, offset: offset)
         case .raman: return Varga.rudramsaRaman(sign: sign, offset: offset)
+        }
+    }
+
+    private func signShodasamsa(sourceSign sign: Int, offset: Double) -> Int {
+        switch shodasamsaVariant {
+        case .regular: return Varga.regular(sign: sign, offset: offset, divisions: 16)
+        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 16)
+        }
+    }
+
+    private func signChaturvimsamsa(sourceSign sign: Int, offset: Double) -> Int {
+        switch chaturvimsamsaVariant {
+        case .parasara: return Varga.chaturvimsamsa(sign: sign, offset: offset, divisions: 24)
+        case .jhoraAuthor: return Varga.chaturvimsamsaJHora(sign: sign, offset: offset, divisions: 24)
         }
     }
 
@@ -399,10 +549,25 @@ extension DivisionalChart {
         }
     }
 
+    private func signShashtyamsa(sourceSign sign: Int, offset: Double) -> Int {
+        switch shashtyamsaVariant {
+        case .parasara: return Varga.shashtyamsa(sign: sign, offset: offset)
+        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 60)
+        }
+    }
+
+    private func signAshtottaramsa(sourceSign sign: Int, offset: Double) -> Int {
+        switch ashtottaramsaVariant {
+        case .regular: return Varga.regular(sign: sign, offset: offset, divisions: 108)
+        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 108)
+        }
+    }
+
     private func signNadiamsa(sourceSign sign: Int, offset: Double) -> Int {
         switch nadiamsaVariant {
         case .regular: return Varga.nadiamsa(sign: sign, offset: offset)
         case .chandraKalaNadi: return Varga.nadiamsaCKN(sign: sign, offset: offset)
+        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 150)
         }
     }
 
@@ -429,9 +594,15 @@ private extension DivisionalChartKind {
         switch self {
         case .hora: return .hora(.parasara)
         case .drekkana: return .drekkana(.parasara)
+        case .saptamsa: return .saptamsa(.parasara)
         case .ashtamsa: return .ashtamsa(.regular)
+        case .dasamsa: return .dasamsa(.parasara)
         case .rudramsa: return .rudramsa(.rath)
+        case .shodasamsa: return .shodasamsa(.regular)
+        case .chaturvimsamsa: return .chaturvimsamsa(.parasara)
         case .trimsamsa: return .trimsamsa(.parasara)
+        case .shashtyamsa: return .shashtyamsa(.parasara)
+        case .ashtottaramsa: return .ashtottaramsa(.regular)
         case .nadiamsa: return .nadiamsa(.regular)
         case .composite: return .composite(.navamsaNavamsa)
         default: return .none
