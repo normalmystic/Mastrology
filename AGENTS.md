@@ -65,6 +65,8 @@ src/
 ├── nadi/                 # Nadi — BhriguBindu
 ├── transit/              # Transit scrubbers + TransitCoordinator wrapper facade
 │   └── common/           # EphemerisSearch, PlanetMover, TransitLocator, TransitEvent
+├── analysis/             # Higher-level analysis engines (PP Pushya-paksha transits)
+│   └── pp-transits/      # Explain/scan/rectify engine, anchors, reports, samples
 ├── search/               # Query DSL search module (semi-natural and/or/not queries, multi-system)
 │   ├── README.md         # Human usage guide — SearchSystem API, cookbook, options, reports
 │   ├── CUSTOMISE.md      # Exhaustive reference + engine extension (facts, systems, lexicon)
@@ -108,10 +110,21 @@ history and repeated `moveNext()` calls. It wraps:
 
 - `PlanetLocationScrubber` for planet or Lagna touching a sign cusp or longitude.
 - `PlanetMotionScrubber` for direct/retrograde direction changes.
+- `MutualAspectScrubber` for exact two-planet 0/120/180/240° angular separations.
 - `SolarTimelineScrubber` for solar day/month/year boundaries.
 - `LunarTimelineScrubber` for lunar day/month/tithi boundaries.
 - `PanchangTransitTracker` for tithi, karana, yoga, and nakshatra boundaries.
 - `EclipseFinder` for local/global solar and lunar eclipse events.
+
+The PP transit analysis engine in `src/analysis/pp-transits/` adapts transit
+scrubbers into analysis anchors. Stationary anchors wrap `PlanetMotionScrubber`,
+mutual trine/seventh anchors wrap `MutualAspectScrubber`, and eclipse anchors
+wrap `EclipseFinder`. Keep reusable transit search math in `src/transit`; keep
+event-specific reasoning, reports, samples, and Pushya-paksha divisional
+projection in `src/analysis/`. Its `YogaCatalog` is provider-driven and uses
+query-backed definitions where the existing `src/search` DSL can express the
+yoga, with programmatic helpers only for analysis-local gaps. `PPTransitSamples`
+contains runnable samples plus a corpus checklist for all 41 PDF examples.
 
 Use the lower-level scrubbers directly only when the feature needs their detailed
 result type, injected pure closures for tests, or specialized cursor behaviour.

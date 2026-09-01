@@ -13,17 +13,22 @@ public struct KPContext : Context {
         kpConfig.ayanamshaType = .krishnamurti
         EphemerisDataManager.loadFiles()
 
-        let kpSiderealEphemeris = KPSwissEphemeris(config: kpConfig)
-        kpSiderealEphemeris.setVariantsToNewResearch()
+        //let kpSiderealEphemeris = KPSwissEphemeris(config: kpConfig)
+        //kpSiderealEphemeris.setVariantsToOriginalKPAdvisedVerbally()
+        //kpSiderealEphemeris.setVariantsToNewResearch()
+
+        let kpSiderealEphemeris = SwissEphemeris(config: kpConfig)
         self.siderealEphemeris = kpSiderealEphemeris
 
         options.houses.houseCalculationType = .UsingZodiacCuspalPoints
         options.houses.cuspPositionForHouseCalc = .CuspAsHouseStart
+        options.houses.houseSystemForCusps = .placidus
 
         kpConfig.ayanamshaType = .None
         self.tropicalEphemeris = SwissEphemeris(config: kpConfig)
 
         options.observerPosition = .topocentric
-        options.houses.houseSystemForCusps = .placidus
+        options.bodies.planetPositionType = .apparent
+        options.bodies.lunarNodesPositionType = .mean
     }
 }

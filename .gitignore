@@ -9,3 +9,4 @@ DerivedData/
 
 # Generated sample report output
 tools/ReportExamples/reports-output/
+/outputs

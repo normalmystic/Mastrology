@@ -38,6 +38,7 @@ public struct TransitMoveInfo {
 /// Wrapped components:
 /// - `PlanetLocationScrubber` for planet/lagna touching a sign cusp or longitude.
 /// - `PlanetMotionScrubber` for direct/retrograde station changes.
+/// - `MutualAspectScrubber` for exact two-body angular separations.
 /// - `SolarTimelineScrubber` for solar day/month/year boundaries.
 /// - `LunarTimelineScrubber` for lunar day/month/tithi boundaries.
 /// - `PanchangTransitTracker` for tithi, karana, yoga, and nakshatra boundaries.
@@ -55,6 +56,8 @@ public struct TransitCoordinator {
         case planetTouchesLongitude
  /// Wraps `PlanetMotionScrubber` for the next station.
         case planetChangesDirection
+/// Wraps `MutualAspectScrubber` for exact two-body angular separation.
+        case mutualAspect
  /// Wraps `SolarTimelineScrubber`.
         case solarTimeline
  /// Wraps `SolarReturnTransit`.
@@ -74,6 +77,7 @@ public struct TransitCoordinator {
     private var touchingLongitudeText: String?
     private var locationScrubber: PlanetLocationScrubber?
     private var motionScrubber: PlanetMotionScrubber?
+    private var mutualAspectScrubber: MutualAspectScrubber?
     private var solarScrubber: SolarTimelineScrubber?
     private var solarReturnBirth: Moment?
     private var solarReturnYears: Int?
@@ -166,6 +170,25 @@ public struct TransitCoordinator {
         view = .planetChangesDirection
         transitingBody = body
         motionScrubber = PlanetMotionScrubber(searchBody: body, context: context)
+        nextSeedUT = context.siderealEphemeris.julianDayUT(start)
+        return true
+    }
+
+ /// Configures the wrapper to find the next exact angular separation between
+ /// two transiting bodies.
+    @discardableResult
+    public mutating func setMutualAspect(_ bodyA: GrahaId,
+                                         _ bodyB: GrahaId,
+                                         targetSeparation: Degree,
+                                         from start: Moment) -> Bool {
+        guard bodyA != .unknown, bodyB != .unknown, bodyA != bodyB else { return false }
+
+        clearConfiguredScrubbers()
+        view = .mutualAspect
+        mutualAspectScrubber = MutualAspectScrubber(bodyA: bodyA,
+                                                    bodyB: bodyB,
+                                                    targetSeparation: targetSeparation,
+                                                    context: context)
         nextSeedUT = context.siderealEphemeris.julianDayUT(start)
         return true
     }
@@ -318,6 +341,20 @@ public struct TransitCoordinator {
                 ? "\(bodyName) becomes direct"
                 : "\(bodyName) becomes retrograde"
 
+        case .mutualAspect:
+            guard var scrubber = mutualAspectScrubber,
+                  let seed = nextSeedUT
+            else { return nil }
+            let result = scrubber.moveNext(from: seed)
+            mutualAspectScrubber = scrubber
+            body = result.bodyA
+            foundUT = result.foundUT
+            foundMoment = ephemeris.momentFromJulianDay(foundUT, at: context.place)
+            nextSeedUT = foundUT + JulianDayDuration.seconds(10)
+            let aName = Self.bodyName(result.bodyA, display: context.display)
+            let bName = Self.bodyName(result.bodyB, display: context.display)
+            displayString = "\(aName)-\(bName) exact \(result.targetSeparation.formattedDMS()) separation"
+
         case .solarTimeline:
             guard var scrubber = solarScrubber else { return nil }
             body = .sun
@@ -396,6 +433,7 @@ public struct TransitCoordinator {
         touchingLongitudeText = nil
         locationScrubber = nil
         motionScrubber = nil
+        mutualAspectScrubber = nil
         solarScrubber = nil
         solarReturnBirth = nil
         solarReturnYears = nil
@@ -431,6 +469,7 @@ public struct TransitCoordinator {
         touchingLongitudeText = nil
         locationScrubber = nil
         motionScrubber = nil
+        mutualAspectScrubber = nil
         solarScrubber = nil
         solarReturnBirth = nil
         solarReturnYears = nil

@@ -24,6 +24,14 @@ let package = Package(
             name: "ReportExamples",
             targets: ["ReportExamples"]
         ),
+        .executable(
+            name: "PPTransitReportExamples",
+            targets: ["PPTransitReportExamples"]
+        ),
+        .executable(
+            name: "PPTransitCustomScenario",
+            targets: ["PPTransitCustomScenario"]
+        ),
     ],
     dependencies: [
         // External SPM dependency (deliberate exception, see AGENTS.md): the search
@@ -50,6 +58,8 @@ let package = Package(
                 "search/CUSTOMISE.md",
                 "search/AI-CONTEXT.md",
                 "search/samples/DharmaKarmadhipatiYoga.md",
+                "analysis/README.md",
+                "analysis/pp-transits/PPTransitSamples+PDFExamples.README.md",
                 "vedic/jaimini/rasi-dasa/Chara.md",
                 "vedic/jaimini/rasi-dasa/Drig.md",
                 "vedic/jaimini/rasi-dasa/LagnaKendradi.md",
@@ -144,6 +154,7 @@ let package = Package(
             dependencies: ["Mastrology"],
             path: "src",
             exclude: [
+                "analysis",
                 "core",
                 "kp",
                 "nadi",
@@ -168,8 +179,17 @@ let package = Package(
         .executableTarget(
             name: "ReportExamples",
             dependencies: ["Mastrology"],
-            path: "tools/ReportExamples",
-            exclude: ["reports-output"]
+            path: "tools/ReportExamples"
+        ),
+        .executableTarget(
+            name: "PPTransitReportExamples",
+            dependencies: ["Mastrology"],
+            path: "tools/PPTransitReportExamples"
+        ),
+        .executableTarget(
+            name: "PPTransitCustomScenario",
+            dependencies: ["Mastrology"],
+            path: "tools/PPTransitCustomScenario"
         ),
         .testTarget(
             name: "MastrologyTests",

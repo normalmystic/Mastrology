@@ -38,7 +38,8 @@ Anything specific to an astrology system lives in that system's folder, not in `
 - Special bodies: upagrahas (Dhooma … Upakethu), kala-vela points (Gulika, Maandi, Kala, Mrityu, …), special & chandra lagnas (Shree, Indu, Pranapada, BhriguBindu, Bhava/Hora/Ghati/Vighati), 35 sahamas, sphutas, bhava/graha arudhas, varnadas
 - Tajaka annual charts: varsha/maasa/sixty-hour pravesh charts, Muntha, and Tajaka sign aspects/deeptamsa helpers
 - Kuta match-making (10 kutas); Sarvato Bhadra Chakra vedha; Nadi Bhrigu Bindu
-- Transit/search scrubbers: longitude crossings, retrograde-aware planet motion, planet/lagna locators, panchang boundary trackers, solar/lunar timelines, eclipse lookup, and the `TransitCoordinator` facade
+- Transit/search scrubbers: longitude crossings, retrograde-aware planet motion, planet/lagna locators, exact two-planet angular-separation scrubber, panchang boundary trackers, solar/lunar timelines, eclipse lookup, and the `TransitCoordinator` facade
+- **PP Transit Analysis** (`src/analysis/pp-transits/`) — Pushya-paksha stationary/mutual-aspect/eclipse anchor analysis over divisional longitudes, with explain/scan/rectify facades and Markdown/HTML reports
 - **Query DSL search** (`src/search/`) — semi-natural `and`/`or`/`not` queries over a time range (see below)
 - **Reports** (`src/reports/`) — Markdown and self-contained HTML (visual + print) for Vedic, KP, Panchang, SBC, and Search
 - JHora-style text chart dump (`JHoraCanvas.dumpHoroscope()`)
@@ -104,6 +105,7 @@ The wrapper currently covers:
 - Planet or Lagna touching a sign cusp via `PlanetLocationScrubber`.
 - Planet or Lagna touching an explicit longitude via `PlanetLocationScrubber`.
 - Planet direction changes via `PlanetMotionScrubber`.
+- Exact two-planet angular separations via `MutualAspectScrubber` / `setMutualAspect(...)`.
 - Solar day/month/year boundaries via `SolarTimelineScrubber`.
 - Lunar day/month/tithi boundaries via `LunarTimelineScrubber`.
 - Tithi, karana, yoga, and nakshatra boundaries via `PanchangTransitTracker`.
@@ -223,7 +225,8 @@ This is the canonical "what exists vs. what is being built" tracker. Keep it acc
 | ✅ Built | Unified dasa surface (`DasaSystem`, `VedicChart.dasa(_:)`) — single chart-level entry for all routed ids (validated) |
 | ✅ Built | Strengths / FindStronger / ShadBalas + DetailedShadBala (`vedic/parasara/strengths/`) (validated) |
 | ✅ Built | Jaimini karakas + rasi dasas (`vedic/jaimini/`) (validated) |
-| ✅ Built | Transit engine (`src/transit/`) — crossing finder, retrograde-aware `PlanetMover`, transit locators/scrubbers, solar/lunar timelines, panchang boundary trackers, eclipse facades, and `TransitCoordinator` wrapper facade over all current scrubbers (validated with synthetic search tests) |
+| ✅ Built | Transit engine (`src/transit/`) — crossing finder, retrograde-aware `PlanetMover`, transit locators/scrubbers, exact mutual-aspect scrubber (`MutualAspectScrubber`), solar/lunar timelines, panchang boundary trackers, eclipse facades, and `TransitCoordinator` wrapper facade over all current scrubbers (validated with synthetic search tests) |
+| 🟡 Partial | PP Transit Analysis (`src/analysis/pp-transits/`) — Pushya-paksha stationary transit, mutual trine/seventh, and eclipse-anchor analysis with PVR/JHora divisional longitude projection, event-domain/yoga/report registries, query-backed yoga definitions where the existing Search DSL can express them, explain/scan/rectify facades, runnable sample fixtures, a 41-example corpus checklist, and Markdown/HTML reports. Tests cover core divisional math, selected live-JHora JSON divisional longitude parity, mutual-aspect scrubber, coordinator hook, and Ex7-style known-anchor flow; the remaining expansion is converting every corpus entry into fully runnable golden assertions. |
 | ✅ Built | Query DSL search module (`src/search/`) — semi-natural `and`/`or`/`not` queries with grouping/precedence via a pegex-backed `QueryParser`; **multi-system** (Vedic + KP today, extensible via `AstroSystem` + the `SearchFactProvider` seam): a KP predicate (sub/sub-sub-lord identity, `signifies <house>`, `is ruling`) auto-runs the query on a KP chart (KP ayanamsa + Placidus cusps), SBC vedha is a system-neutral overlay, and `SearchOptions.system` forces a system; full predicate coverage (positions, dignity, lordship, relations, graha/degree/star-28 aspects, SBC vedha, KP, panchang, changes, comparison/range, `within N` orb, `count`/`any`/`all` aggregates, divisional scope, transit-to-natal); configurable scan/analytic/auto strategies over the transit engine; lightweight `SearchChartBuilder` (per-system); first-class closeness ranking (per-predicate metrics, AST aggregation, peak-over-time + parabolic refine, sort); lock-free parallel scan via `TaskGroup` with one ephemeris context per task (Swiss Ephemeris global state is thread-local `__thread`, so per-thread contexts run concurrently without serialization); full `ExpressionTrace` + `SearchTraceReport`/`QuerySearchReport` (validated, incl. Gandhi golden chart + KP/SBC + analytic==scan + parallel==serial + a 16×-concurrent determinism stress test, since ThreadSanitizer is unavailable on the local toolchain) |
 | ✅ Built | Reports subsystem (`reports/`) — structured report facades for Vedic, KP, Panchang, SBC, and Search rendered as Markdown (`markdown`/`writeMarkdown`) or self-contained HTML (`html`/`writeHTML`) in `visual` (rich colour) and `print` (black/white, page-break-aware) modes; SVG charts embed as data URIs / linked assets (Markdown) or inline SVG (HTML); Vedic reports surface chart conditions and Ashtakavarga pindas, Panchang reports surface expanded calendar/Hijri/Pancha Pakshi rows; the **visual** theme adds a per-tradition accent (`ReportTheme`), a sticky contents rail, collapsible `<details>` sections, and a proportional Vimsottari dasa timeline (`ReportTimeline`) — print/Markdown stay flat/tabular and unchanged; `ReportExamples` executable writes sample reports in every format |
 | ✅ Built | JHora compat test harness + shared primitives (`tests/jhora-compat/`) — 445 tests passing |
@@ -345,6 +348,7 @@ src/
 ├── stellar28/   # Sarvato Bhadra Chakra (vedha), kota-chakra scaffold
 ├── nadi/        # Bhrigu Bindu
 ├── transit/     # Transit scrubbers + TransitCoordinator wrapper facade
+├── analysis/    # Higher-level analysis engines (PP Pushya-paksha transits)
 ├── search/      # Query DSL search module (semi-natural and/or/not, multi-system)
 ├── reports/     # Markdown + HTML (visual/print) report facades per tradition
 └── main.swift   # CLI entry point
