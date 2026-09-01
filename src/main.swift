@@ -28,6 +28,7 @@ print(report.rendered())
 let outputDir = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()      // src/
     .deletingLastPathComponent()      // package root
+    .appendingPathComponent("outputs", isDirectory: true)
     .appendingPathComponent("search-report-output", isDirectory: true)
 try FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
 
