@@ -24,6 +24,8 @@ struct Options {
     var planetToleranceArcseconds = 1.0
     var includeFlagSweep = false
     var includeVargaSweep = false
+    var sweepAyanamsas = false
+    var sweepAyanamsasDir: String?
 }
 
 enum CLIError: Error, CustomStringConvertible {
@@ -82,11 +84,41 @@ let chartMap: [(jhoraName: String, swift: DivisionalChart)] = [
     ("Ashtottaramsa (D108)", .ashtottaramsa),
 ]
 
+// JHora `UserSelectedAyanamsa` index → (folder name, Mastrology AyanamshaType?).
+// nil means the ayanamsa has no Mastrology equivalent — the JHora dump is still
+// generated for reference, but parity is skipped. See JHoraInternals.md §2 and
+// tools/JHoraParityCheck/scripts/generate_ayanamsa_dumps.sh.
+let ayanamsaSweepMap: [(idx: Int, folder: String, type: AyanamshaType?)] = [
+    (0,  "00_Traditional_Lahiri",          .lahiri),
+    (1,  "01_Jagannatha",                  .jagannatha),
+    (2,  "02_Raman",                       .Raman),
+    (3,  "03_Deva-datta",                  .devadatta), // JHora: ephemeris-based precession, epoch 313 AD
+    (4,  "04_Krishnamoorthy_KP",           .krishnamurti),
+    (5,  "05_Usha-Shashi",                 .Ushashashi),
+    (6,  "06_Yukteshwar",                  .Yukteshwar),
+    (7,  "07_JN_Bhasin",                   .jnBhasin),
+    (8,  "08_Chandra_Hari",                .TrueMula),   // Swiss SE_SIDM_TRUE_MULA = "True Mula (Chandra Hari)"
+    (9,  "09_Fagan",                       .FaganBradley),
+    (10, "10_Deluce",                      .deluce),
+    (11, "11_Djwhal_Khul",                 .djwhalKhul),
+    (12, "12_Aldebaran_15Tau0",            .aldebaran15Taurus),
+    (13, "13_Galaxy_center_0Sg0",          .galacticCenterZeroSagittarius),
+    (14, "14_Hipparchos",                  .hipparchos),
+    (15, "15_Sassanian",                   .sassanian),
+    (16, "16_Tropical_sayana",             .None),
+    (17, "17_True_Lahiri_Chitrapaksha",    .trueLahiri),
+    (18, "18_Sri_Surya_Siddhanta",         .suryaSiddhanta),
+    (19, "19_Fixed-star_custom",           .customStar(name: ",deCnc", siderealLongitude: 106.0)), // this install: δ Cancri @ 106°
+    (20, "20_Rohini-paksha",               .rohiniPaksha),
+    (21, "21_Pushya-paksha",               .pushyaPaksha),
+]
+
 func usage() -> Never {
     print("""
     Usage:
       swift run JHoraParityCheck [options]
       swift run JHoraParityCheck --chart-json /path/to/chart.json [options]
+      swift run JHoraParityCheck --sweep-ayanamsas [DIR]
 
     Defaults are set for the live JHora Mahatma Gandhi chart:
       tools/JHoraParityCheck/sample-data/Mahatma_Gandhi/chart.json
@@ -99,10 +131,12 @@ func usage() -> Never {
       --lon DEG
       --lat DEG
       --tz-abbr ABBR              default: GMT
-      --ayanamsa trueLahiri|trueChitrapaksha|jagannatha|lahiri|pushyaPaksha
+      --ayanamsa trueLahiri|trueChitrapaksha|jagannatha|lahiri|pushyaPaksha|...
       --planet-tolerance ARCSEC   default: 1.0
       --flag-sweep                print planet deltas for common Swiss flag profiles
       --varga-sweep               print alternate divisional-formula mismatch counts
+      --sweep-ayanamsas [DIR]     check all ayanamsas/<NN>_<Name>/ subfolders
+                                  (default DIR: tools/JHoraParityCheck/sample-data/ayanamsas/)
     """)
     exit(2)
 }
@@ -156,6 +190,12 @@ func parseOptions() throws -> Options {
             options.includeFlagSweep = true
         case "--varga-sweep":
             options.includeVargaSweep = true
+        case "--sweep-ayanamsas":
+            options.sweepAyanamsas = true
+            // Optional directory argument; if next token looks like a flag, use default.
+            if i + 1 < args.count, !args[i + 1].hasPrefix("--") {
+                options.sweepAyanamsasDir = try next(arg)
+            }
         default:
             throw CLIError.badArgument("Unknown argument: \(arg)")
         }
@@ -189,7 +229,25 @@ func parseAyanamsa(_ raw: String) throws -> AyanamshaType {
     case "jagannatha": return .jagannatha
     case "lahiri": return .lahiri
     case "pushyapaksha", "pushya-paksha", "pushya_paksha", "truepushya", "true-pushya", "true_pushya": return .pushyaPaksha
-    default: throw CLIError.badArgument("Unsupported --ayanamsa \(raw)")
+    case "rohinipaksha", "rohini-paksha", "rohini_paksha": return .rohiniPaksha
+    case "raman": return .Raman
+    case "krishnamurti", "kp": return .krishnamurti
+    case "ushashashi", "usha-shashi", "usha_shashi": return .Ushashashi
+    case "yukteshwar": return .Yukteshwar
+    case "jnbhasin", "jn-bhasin", "jn_bhasin": return .jnBhasin
+    case "truemula", "true-mula", "true_mula", "chandrahari", "chandra-hari": return .TrueMula
+    case "fagan", "faganbradley", "fagan-bradley": return .FaganBradley
+    case "deluce", "de-luce": return .deluce
+    case "djwhalkhul", "djwhal-khul", "djwhal_khul": return .djwhalKhul
+    case "aldebaran15taurus", "aldebaran-15-taurus": return .aldebaran15Taurus
+    case "galacticcenterzerosagittarius", "galactic-center-0-sag": return .galacticCenterZeroSagittarius
+    case "hipparchos": return .hipparchos
+    case "sassanian": return .sassanian
+    case "none", "tropical", "sayana": return .None
+    case "suryasiddhanta", "surya-siddhanta": return .suryaSiddhanta
+    default:
+        if let type = AyanamshaType.fromJHoraKey(raw) { return type }
+        throw CLIError.badArgument("Unsupported --ayanamsa \(raw)")
     }
 }
 
@@ -207,15 +265,128 @@ func loadJSON(path: String) throws -> (planets: [String: [String: Any]], divisio
     return (planets, divisionals)
 }
 
-func swiftLongitudes(options: Options, variant: FlagVariant? = nil) -> [GrahaId: Double] {
+func loadAyanamsaValue(path: String) -> String? {
+    guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
+          let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let birth = root["birth"] as? [String: String] else { return nil }
+    return birth["ayanamsa"]
+}
+
+func defaultAyanamsasDir() -> String {
+    let sourceRoot = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+    let sourceDir = sourceRoot.appendingPathComponent("tools/JHoraParityCheck/sample-data/ayanamsas").path
+    if FileManager.default.fileExists(atPath: sourceDir) { return sourceDir }
+    return URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("tools/JHoraParityCheck/sample-data/ayanamsas").path
+}
+
+// Runs parity for one ayanamsa entry. Returns (worstArcsec, planetFailures, divisionalFailures).
+func runOneAyanamsaParity(entry: (idx: Int, folder: String, type: AyanamshaType?), dir: String, options: Options) -> (worst: Double, planetFail: Int, divFail: Int)? {
+    let folderPath = "\(dir)/\(entry.folder)"
+    let chartPath = "\(folderPath)/chart.json"
+    guard FileManager.default.fileExists(atPath: chartPath) else { return nil }
+    guard let type = entry.type else { return nil }
+
+    let json: (planets: [String: [String: Any]], divisionals: [String: [String: [String: Any]]])
+    do { json = try loadJSON(path: chartPath) } catch { return nil }
+    let values = swiftLongitudes(options: options, ayanamsaOverride: type)
+
+    var worst = 0.0
+    var planetFail = 0
+    for (name, id) in standardBodies {
+        guard let jhoraLongitude = json.planets[name]?["longitude"] as? Double,
+              let swiftLongitude = values[id] else { planetFail += 1; continue }
+        let delta = abs(signedArcseconds(swiftLongitude - jhoraLongitude))
+        if delta > worst { worst = delta }
+        if delta > options.planetToleranceArcseconds { planetFail += 1 }
+    }
+
+    var divFail = 0
+    for (jhoraName, chart) in chartMap {
+        guard let jhoraChart = json.divisionals[jhoraName] else { divFail += 1; continue }
+        for (bodyName, id) in standardBodies {
+            guard let longitude = values[id], let jhoraSign = jhoraChart[bodyName]?["sign"] as? String else { continue }
+            let swiftSign = signName(chart.sign(of: Degree(longitude)))
+            if swiftSign != jhoraSign { divFail += 1 }
+        }
+    }
+    return (worst, planetFail, divFail)
+}
+
+func runAyanamsaSweep(options: Options) -> Int {
+    let dir = options.sweepAyanamsasDir ?? defaultAyanamsasDir()
+    print("JHoraParityCheck — Ayanamsa Sweep")
+    print("ayanamsas_dir: \(dir)")
+    print("birth_utc: \(String(format: "%04d-%02d-%02d %02d:%02d:%02d", options.year, options.month, options.day, options.hour, options.minute, options.second))")
+    print("location: lon=\(options.longitude) lat=\(options.latitude) tz=\(options.timezoneAbbr)")
+    print("planet_tolerance: \(options.planetToleranceArcseconds) arcsec")
+    print("")
+
+    var totalFailures = 0
+    var rows: [(idx: Int, name: String, jhoraAyanamsa: String, worst: Double, planetFail: Int, divFail: Int, status: String)] = []
+
+    for entry in ayanamsaSweepMap {
+        let folderPath = "\(dir)/\(entry.folder)"
+        let chartPath = "\(folderPath)/chart.json"
+        let jhoraAyanamsa = loadAyanamsaValue(path: chartPath) ?? "?"
+
+        guard FileManager.default.fileExists(atPath: chartPath) else {
+            print("[\(String(format: "%02d", entry.idx))] \(entry.folder) — NO chart.json, skipping")
+            rows.append((entry.idx, entry.folder, jhoraAyanamsa, 0, 0, 0, "MISSING"))
+            continue
+        }
+
+        guard let type = entry.type else {
+            print("[\(String(format: "%02d", entry.idx))] \(entry.folder) — SKIP (no Mastrology equivalent) jhora_ayanamsa=\(jhoraAyanamsa)")
+            rows.append((entry.idx, entry.folder, jhoraAyanamsa, 0, 0, 0, "SKIP"))
+            continue
+        }
+
+        guard let result = runOneAyanamsaParity(entry: entry, dir: dir, options: options) else {
+            print("[\(String(format: "%02d", entry.idx))] \(entry.folder) — ERROR loading chart")
+            rows.append((entry.idx, entry.folder, jhoraAyanamsa, 0, 0, 0, "ERROR"))
+            totalFailures += 1
+            continue
+        }
+
+        let status = (result.planetFail == 0 && result.divFail == 0) ? "PASS" : "FAIL"
+        let symbol = status == "PASS" ? "✓" : "✗"
+        print("[\(String(format: "%02d", entry.idx))] \(entry.folder) \(symbol) jhora_ayanamsa=\(jhoraAyanamsa) worst=\(String(format: "%+.3f", result.worst))as planet_fail=\(result.planetFail) div_fail=\(result.divFail) mastrology=\(type)")
+        rows.append((entry.idx, entry.folder, jhoraAyanamsa, result.worst, result.planetFail, result.divFail, status))
+        totalFailures += result.planetFail + result.divFail
+    }
+
+    print("")
+    print("AYANAMSA_SWEEP_SUMMARY")
+    print("idx  name                                      jhora_ayanamsa    worst_arcsec  planet_fail  div_fail  status")
+    for row in rows {
+        let idxStr = String(format: "%02d", row.idx)
+        let namePad = row.name.padding(toLength: 38, withPad: " ", startingAt: 0)
+        let ayanPad = row.jhoraAyanamsa.padding(toLength: 16, withPad: " ", startingAt: 0)
+        let worstStr = String(format: "%+.3f", row.worst)
+        print("\(idxStr)  \(namePad) \(ayanPad) \(worstStr)         \(row.planetFail)            \(row.divFail)          \(row.status)")
+    }
+    let passCount = rows.filter { $0.status == "PASS" }.count
+    let failCount = rows.filter { $0.status == "FAIL" }.count
+    let skipCount = rows.filter { $0.status == "SKIP" }.count
+    let missingCount = rows.filter { $0.status == "MISSING" }.count
+    print("")
+    print("TOTALS pass=\(passCount) fail=\(failCount) skip=\(skipCount) missing=\(missingCount) total_failures=\(totalFailures)")
+    return totalFailures
+}
+
+func swiftLongitudes(options: Options, variant: FlagVariant? = nil, ayanamsaOverride: AyanamshaType? = nil) -> [GrahaId: Double] {
     EphemerisDataManager.loadFiles()
     let place = Place("JHora parity place", longitude: options.longitude, latitude: options.latitude, timezoneAbbr: options.timezoneAbbr)
     let moment = Moment(options.year, options.month, options.day, options.hour, options.minute, options.second, place)
 
     var ephemerisOptions = EphemerisOptions()
-    ephemerisOptions.ayanamshaType = options.ayanamsa
+    ephemerisOptions.ayanamshaType = ayanamsaOverride ?? options.ayanamsa
     ephemerisOptions.planetPositionType = (variant?.truePositions ?? true) ? .True : .apparent
-    ephemerisOptions.lunarNodesPositionType = .mean
+    ephemerisOptions.lunarNodesPositionType = .True
     ephemerisOptions.IncludeNutation_WhileCalculatingBody = variant?.includeNutation ?? false
     ephemerisOptions.IncludeAnnualAberration_WhileCalculatingBody = variant?.includeAberration ?? true
     ephemerisOptions.IncludeGravitationalDeflection_WhileCalculatingBody = variant?.includeDeflection ?? true
@@ -363,6 +534,12 @@ func signedArcseconds(_ degrees: Double) -> Double {
 
 do {
     let options = try parseOptions()
+
+    if options.sweepAyanamsas {
+        let totalFailures = runAyanamsaSweep(options: options)
+        exit(totalFailures == 0 ? 0 : 1)
+    }
+
     let json = try loadJSON(path: options.chartJSONPath!)
     let values = swiftLongitudes(options: options)
 

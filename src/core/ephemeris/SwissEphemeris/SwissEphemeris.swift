@@ -1006,6 +1006,10 @@ import CSwissEphemeris
                 case .deluce:
                     sidmode = SE_SIDM_DELUCE;
                     break;
+                case .devadatta:
+                    // No Swiss predefined mode; JHora-compatible override
+                    // lives in JagannathaHora_Compatible_SwissEphemeris.
+                    break;
                 case .suryaSiddhanta:
                     sidmode = SE_SIDM_SURYASIDDHANTA;
                     break;
@@ -1029,6 +1033,9 @@ import CSwissEphemeris
                     break;
                 case .Raman:
                     sidmode = SE_SIDM_RAMAN;
+                    break;
+                case .Ushashashi:
+                    sidmode = SE_SIDM_USHASHASHI;
                     break;
                 case .Yukteshwar:
                     sidmode = SE_SIDM_YUKTESHWAR;
@@ -1138,8 +1145,13 @@ import CSwissEphemeris
                 case .lahiriICRC:
                     sidmode = SE_SIDM_LAHIRI_ICRC;
                     break;
-                default:
-                    break;
+                // Custom ayanamshas computed directly (star anchors, plane
+                // projections) — no Swiss Ephemeris sidereal-mode mapping.
+                // Leaving sidmode = -1 skips the swe_set_sid_mode call below.
+                case .jagannatha, .rohiniPaksha, .None:
+                    break
+                case .customStar:
+                    break
             }
 
  // Custom ayanamshas (e.g. `.jagannatha`) are computed directly and

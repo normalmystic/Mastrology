@@ -21,14 +21,15 @@ public struct Ayanamsa {
     }
 }
 
-public enum AyanamshaType: Int, CaseIterable, Sendable {
+public enum AyanamshaType: Sendable, Equatable, Hashable {
     case lahiri, krishnamurti, krishnamurti_new,
-    suryaSiddhanta, suryaSiddhantaMeansun, SsRevati, SsCitra, 
-    chitrapaksha, trueChitrapaksha, trueLahiri, pushyaPaksha,
-    Aryabhata, AryabhataMsun, Aryabhata522, 
-    TrueRevati, TruePushya,  TrueMula, 
-    Raman, Ushashashi, Yukteshwar, 
+    suryaSiddhanta, suryaSiddhantaMeansun, SsRevati, SsCitra,
+    chitrapaksha, trueChitrapaksha, trueLahiri, pushyaPaksha, rohiniPaksha,
+    Aryabhata, AryabhataMsun, Aryabhata522,
+    TrueRevati, TruePushya,  TrueMula,
+    Raman, Ushashashi, Yukteshwar,
     FaganBradley, ValensMoon,
+    devadatta, // JHora Deva-datta ayanamsa (epoch 313 AD, ephemeris-based precession)
     jagannatha, // JHora specific ayanamsa
     None,
     deluce, djwhalKhul, jnBhasin,
@@ -40,6 +41,10 @@ public enum AyanamshaType: Int, CaseIterable, Sendable {
     galacticEquatorMula, galacticAlignmentMardyks, galacticCenterMulaWilhelm,
     babylonianBritton, trueSheoran, galacticCenterCochrane,
     galacticEquatorFiorenza, lahiri1940, lahiriVP285, lahiriICRC
+    /// JHora "Fixed-star based custom ayanamsa": fixes a named SE fixed star
+    /// at a chosen sidereal longitude. The ayanamsa is:
+    ///   tropical_star_longitude - siderealLongitude
+    case customStar(name: String, siderealLongitude: Double)
 }
 
 public struct AyanamsaMode: Sendable {
@@ -62,6 +67,7 @@ public extension AyanamshaType {
         AyanamsaMode(type: .lahiri, key: "lahiri", displayName: "Lahiri", pyJHoraKey: "LAHIRI"),
         AyanamsaMode(type: .deluce, key: "deluce", displayName: "De Luce"),
         AyanamsaMode(type: .Raman, key: "raman", displayName: "Raman", pyJHoraKey: "RAMAN"),
+        AyanamsaMode(type: .devadatta, key: "devadatta", displayName: "Deva-datta", pyJHoraKey: "DEVADATTA"),
         AyanamsaMode(type: .Ushashashi, key: "ushashashi", displayName: "Usha/Shashi", pyJHoraKey: "USHASHASHI"),
         AyanamsaMode(type: .krishnamurti, key: "krishnamurti", displayName: "Krishnamurti", pyJHoraKey: "KP"),
         AyanamsaMode(type: .djwhalKhul, key: "djwhalKhul", displayName: "Djwhal Khul"),
@@ -91,6 +97,7 @@ public extension AyanamshaType {
         AyanamsaMode(type: .TrueRevati, key: "trueRevati", displayName: "True Revati", pyJHoraKey: "TRUE_REVATI"),
         AyanamsaMode(type: .TruePushya, key: "truePushya", displayName: "True Pushya", pyJHoraKey: "TRUE_PUSHYA"),
         AyanamsaMode(type: .pushyaPaksha, key: "pushyaPaksha", displayName: "Pushya Paksha", pyJHoraKey: "TRUE_PUSHYA"),
+        AyanamsaMode(type: .rohiniPaksha, key: "rohiniPaksha", displayName: "Rohini Paksha"),
         AyanamsaMode(type: .galacticCenterGilBrand, key: "galacticCenterGilBrand", displayName: "Galactic Center Gil Brand"),
         AyanamsaMode(type: .galacticEquatorIAU1958, key: "galacticEquatorIAU1958", displayName: "Galactic Equator IAU 1958"),
         AyanamsaMode(type: .galacticEquator, key: "galacticEquator", displayName: "Galactic Equator"),

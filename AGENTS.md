@@ -94,6 +94,9 @@ src/
 └── main.swift            # CLI entry point
 tools/
 ├── JHoraParityCheck/     # Live-JHora parity checker + sample data
+│   ├── main.swift        # Single-chart + --sweep-ayanamsas modes
+│   ├── scripts/          # generate_ayanamsa_dumps.sh — JHora ayanamsa sweep
+│   └── sample-data/      # Mahatma_Gandhi/ + ayanamsas/<NN>_<Name>/
 └── ReportExamples/       # Executable for writing sample reports
 ```
 
@@ -259,7 +262,7 @@ Ketu is derived, not directly from ephemeris.
 
 ### Coordinates
 - **Tropical**: ecliptic longitude without ayanamsa correction
-- **Sidereal**: tropical minus Lahiri ayanamsa (≈ 23.85° in 2024)
+- **Sidereal**: tropical minus ayanamsa (≈ 23.85° in 2024 for Lahiri)
 - Every body stores both; Vedic sign assignment uses sidereal
 
 ### House systems
@@ -301,6 +304,5 @@ whenever a feature's status changes, and keep it accurate as the codebase evolve
 
 - **Tradition-specific code stays in its folder**: navamsa, sub-lords, dasa systems, tradition-specific display — never in `core/` (see Architecture above).
 - **Do not over-scaffold**: add files only when explicitly asked. The user is building this step by step.
-- **Do not port old code wholesale**: write clean, idiomatic Swift 6, but write clean, idiomatic Swift 6.
 - **JHora `.jhora` dasa mode is native Swift only**: for `.jhora` dasa behavior, checked-in golden fixtures are the canonical reference; library and test code must never execute external generators at runtime. Dev-only fixture regeneration may use local generators in `tools/` (`generate_dasa.py`, `generate_feature.py`); checked-in fixtures drive tests.
 - **Minimal external SPM dependencies**: keep this package essentially self-contained (Swiss Ephemeris is vendored as a C target). One deliberate exception is allowed: the search-module grammar (`src/search/`) depends on **`PegexBuilder`** (a RegexBuilder-like PEG DSL, `modelhike/pegex`, pinned to a specific revision since it has no tagged releases) and its transitive dependency **`pointfreeco/swift-parsing`**. Do not add further external dependencies without explicit approval.

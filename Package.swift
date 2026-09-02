@@ -172,7 +172,7 @@ let package = Package(
             name: "JHoraParityCheck",
             dependencies: ["Mastrology"],
             path: "tools/JHoraParityCheck",
-            exclude: ["README.md"],
+            exclude: ["README.md", "scripts"],
             resources: [
                 .copy("sample-data")
             ]
