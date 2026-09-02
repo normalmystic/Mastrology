@@ -231,6 +231,7 @@ public struct DasaTimeline: Sendable {
 }
 
 public protocol DasaTimelineEntry: Sendable {
+    var id: UUID { get }
     var parentDasa: DasaId { get }
     var parentEntryId: UUID? { get }
     var lords: [DasaLordValue] { get }

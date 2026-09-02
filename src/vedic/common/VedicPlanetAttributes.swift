@@ -59,6 +59,11 @@ public struct VedicPlanetAttributes: Sendable {
         withMarkers(base: graha.name, markers: markers(for: graha))
     }
 
+    /// Plain planet name without dignity/retrograde markers (for JHora compatibility).
+    public static func plainName(for graha: any Graha) -> String {
+        graha.name
+    }
+
     public static func displayAbbr(for graha: any Graha, display: DisplayContext) -> String {
         let base = graha.abbr.isEmpty ? GrahaNames.displayed(code: graha.code, with: display).abbr : graha.abbr
         return withMarkers(base: base, markers: markers(for: graha))

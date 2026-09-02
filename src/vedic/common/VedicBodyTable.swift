@@ -8,7 +8,7 @@ public struct VedicBodyTable {
     public init(
         _ horoscope: Horoscope,
         display: DisplayContext,
-        options: VedicBodyTableOptions = .jhora
+        options: VedicBodyTableOptions = .default
     ) {
         self.horoscope = horoscope
         self.display = display
@@ -17,9 +17,20 @@ public struct VedicBodyTable {
 
     public func dataTable() -> DataTable {
         var table = DataTable(columns: options.columns.map(\.tableColumn))
+        let karakas = options.includeKarakas ? KarakaPopulator.populateKarakas(in: horoscope) : []
+        let karakaMap = Dictionary(uniqueKeysWithValues: karakas.map { ($0.id, $0.info) })
+        // JHora uses PK/GK instead of PuK/JK
+        let jhoraKarakaMap: [GrahaId: String] = karakaMap.mapValues { abbr in
+            switch abbr {
+            case "PuK": return "PK"
+            case "JK": return "GK"
+            default: return abbr
+            }
+        }
         for id in options.bodyOrder {
             guard let graha = horoscope.graha(id) else { continue }
-            table.addRow(Row(graha, display: display, options: options))
+            let suffix = options.includeKarakas ? jhoraKarakaMap[id] : nil
+            table.addRow(Row(graha, display: display, options: options, karakaSuffix: suffix))
         }
         return table
     }
@@ -27,8 +38,8 @@ public struct VedicBodyTable {
     private struct Row: DataTableRow {
         let cells: [String]
 
-        init(_ graha: any Graha, display: DisplayContext, options: VedicBodyTableOptions) {
-            let fields = Fields(graha, display: display, nakshatraDisplay: options.nakshatraDisplay)
+        init(_ graha: any Graha, display: DisplayContext, options: VedicBodyTableOptions, karakaSuffix: String?) {
+            let fields = Fields(graha, display: display, nakshatraDisplay: options.nakshatraDisplay, bodyNameStyle: options.bodyNameStyle, karakaSuffix: karakaSuffix)
             cells = options.columns.map { fields.value(for: $0) }
         }
     }
@@ -41,14 +52,14 @@ public struct VedicBodyTable {
         let rasi: String
         let navamsa: String
 
-        init(_ graha: any Graha, display: DisplayContext, nakshatraDisplay: VedicNakshatraDisplay) {
+        init(_ graha: any Graha, display: DisplayContext, nakshatraDisplay: VedicNakshatraDisplay, bodyNameStyle: VedicBodyNameStyle, karakaSuffix: String?) {
             let sidereal = graha.sidereal
             let sign = sidereal.sign ?? graha.sidereal.longitude.toZodiacSign(with: display)
             let star = sidereal.star as? Nakshatra27
                 ?? graha.sidereal.longitude.toNakshatra27() as Nakshatra27
             let navamsaSign = graha.sidereal.longitude.toNavamsaSign(with: display)
 
-            body = Self.formatBodyName(graha, display: display)
+            body = Self.formatBodyName(graha, display: display, style: bodyNameStyle, karakaSuffix: karakaSuffix)
             longitude = sidereal.formattedLongitude(in: sign)
             nakshatra = Self.formatNakshatra(star, display: nakshatraDisplay)
             pada = "\(graha.sidereal.longitude.toNakshatra27Pada())"
@@ -67,8 +78,25 @@ public struct VedicBodyTable {
             }
         }
 
-        private static func formatBodyName(_ graha: any Graha, display: DisplayContext) -> String {
-            VedicPlanetAttributes.displayName(for: graha, display: display)
+        private static func formatBodyName(_ graha: any Graha, display: DisplayContext, style: VedicBodyNameStyle, karakaSuffix: String?) -> String {
+            let base: String
+            switch style {
+            case .default:
+                base = VedicPlanetAttributes.displayName(for: graha, display: display)
+            case .jhora:
+                // JHora: plain name + uppercase (R) for retrograde, no dignity markers
+                let name = graha.code == .kethu ? "Ketu" : graha.name
+                if graha.sidereal.retrograde() {
+                    base = "\(name) (R)"
+                } else {
+                    base = name
+                }
+            }
+            // Append karaka suffix if provided (e.g. "- GK")
+            if let suffix = karakaSuffix, !suffix.isEmpty {
+                return "\(base) - \(suffix)"
+            }
+            return base
         }
 
         private static func formatNakshatra(_ star: Nakshatra27, display: VedicNakshatraDisplay) -> String {
@@ -163,29 +191,48 @@ public enum VedicNakshatraDisplay: Sendable {
     case jhora
 }
 
+public enum VedicBodyNameStyle: Sendable {
+    case `default`
+    case jhora
+}
+
 public struct VedicBodyTableOptions {
     public var columns: [VedicBodyColumn]
     public var bodyOrder: [GrahaId]
     public var nakshatraDisplay: VedicNakshatraDisplay
+    public var bodyNameStyle: VedicBodyNameStyle
+    public var includeKarakas: Bool
 
     public init(
         columns: [VedicBodyColumn],
         bodyOrder: [GrahaId] = Self.defaultBodyOrder,
-        nakshatraDisplay: VedicNakshatraDisplay = .standard
+        nakshatraDisplay: VedicNakshatraDisplay = .standard,
+        bodyNameStyle: VedicBodyNameStyle = .default,
+        includeKarakas: Bool = false
     ) {
         self.columns = columns
         self.bodyOrder = bodyOrder
         self.nakshatraDisplay = nakshatraDisplay
+        self.bodyNameStyle = bodyNameStyle
+        self.includeKarakas = includeKarakas
     }
 
     public static var defaultBodyOrder: [GrahaId] {
         [.lagna, .sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
     }
 
+    public static var `default`: VedicBodyTableOptions {
+        VedicBodyTableOptions(
+            columns: [.body, .longitude, .nakshatra, .pada, .rasi, .navamsa]
+        )
+    }
+
     public static var jhora: VedicBodyTableOptions {
         VedicBodyTableOptions(
             columns: [.body, .longitude, .nakshatra, .pada, .rasi, .navamsa],
-            nakshatraDisplay: .jhora
+            nakshatraDisplay: .jhora,
+            bodyNameStyle: .jhora,
+            includeKarakas: true
         )
     }
 }

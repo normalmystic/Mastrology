@@ -1,47 +1,35 @@
 import Foundation
 import Mastrology
 
-// Dev runner: run a query-search over a date range and write a report.
-// Every step — build, run, render, write — is spelled out below.
+// Dev runner: generate JHora-compatible ASCII horoscope dumps for parity testing.
+// Writes chart_data + divisionals text files under outputs/jhora-parity-output/.
 
-let place = Places.defaultPlace
-let start = Moment(2024, 1, 1, 0, 0, 0, place)
-let end = Moment(2024, 12, 31, 0, 0, 0, place)
+let place = Place("Porbandar", longitude: 69.8167, latitude: 21.6167, timezoneOffsetHours: 4.6544)
+let moment = Moment(1869, 10, 2, 7, 20, 0, place)
+let options = VedicCalculationOptions()
+options.applyJHoraAuthorPreset()
+let ctx = VedicContext(options: options, place: place)
+let canvas = JHoraCanvas(name: "Mahatma Gandhi", for: moment, vedicContext: ctx)
 
-let query = "jupiter aspects moon and  saturn is not retrograde"
+let chartData = canvas.chartDataText()
+let divisionals = canvas.divisionalsText()
 
-// Build the report straight from the query — it runs the single scan internally.
-let report = try await QuerySearchReport(
-    query: query,
-    from: start,
-    to: end,
-    options: SearchOptions(step: .days(1), sort: .byPeakCloseness),
-    showTrace: true
-)
-
-// Inspect the plan and the rendered text report from that one scan.
-print(report.explanation.plan.description)
-print("")
-print(report.rendered())
-
-// Write Markdown + HTML alongside the package.
+// Write outputs alongside the package, like main_backup.swift does.
 let outputDir = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()      // src/
     .deletingLastPathComponent()      // package root
     .appendingPathComponent("outputs", isDirectory: true)
-    .appendingPathComponent("search-report-output", isDirectory: true)
+    .appendingPathComponent("jhora-parity-output", isDirectory: true)
 try FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
 
-let mdURL = outputDir.appendingPathComponent("search.md")
-let htmlURL = outputDir.appendingPathComponent("search.html")
-try report.writeMarkdown(to: mdURL)
-try report.writeHTML(to: htmlURL, mode: .visual)
+let chartURL = outputDir.appendingPathComponent("chart_data.txt")
+let divURL = outputDir.appendingPathComponent("divisionals.txt")
+try chartData.write(to: chartURL, atomically: true, encoding: .utf8)
+try divisionals.write(to: divURL, atomically: true, encoding: .utf8)
 
 print("""
-
-Found \(report.results.count) result(s).
-Wrote report to:
-- \(mdURL.path)
-- \(htmlURL.path)
+Wrote JHora parity dumps to:
+- \(chartURL.path) (\(chartData.count) chars, \(chartData.components(separatedBy: "\n").count) lines)
+- \(divURL.path) (\(divisionals.count) chars, \(divisionals.components(separatedBy: "\n").count) lines)
 
 """)
