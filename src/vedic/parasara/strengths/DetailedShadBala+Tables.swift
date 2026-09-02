@@ -126,14 +126,29 @@ extension DetailedShadBala {
         (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
     }
 
+    /// Euclidean modulo — always returns a non-negative result, unlike Swift's
+    /// default `%` operator which preserves the sign of the dividend. Needed
+    /// for ahargana-based weekday calculations on dates before the base year.
+    static func positiveMod(_ a: Int, _ n: Int) -> Int {
+        let r = a % n
+        return r >= 0 ? r : r + n
+    }
+
     static func daysElapsedSinceBase(year: Int, baseYear: Int = 1951, baseDays: Int = 174) -> Int {
         let totalYears = year - baseYear
-        let leapYears = ((baseYear + 1)...max(baseYear + 1, year)).filter { isLeapYear($0) && $0 <= year }.count
+        // Handle both forward (year > baseYear) and backward (year < baseYear) ranges.
+        let leapYears: Int
+        if year >= baseYear {
+            leapYears = ((baseYear + 1)...year).filter { isLeapYear($0) }.count
+        } else {
+            leapYears = ((year + 1)...baseYear).filter { isLeapYear($0) }.count
+        }
         return baseDays + leapYears * 366 + (totalYears - leapYears) * 365
     }
 
     static func rawVaara(_ jd: Double) -> Int {
-        Int((jd + 1).rounded(.up).truncatingRemainder(dividingBy: 7))
+        let r = Int((jd + 1).rounded(.up).truncatingRemainder(dividingBy: 7))
+        return r >= 0 ? r : r + 7
     }
 
     static func closestElements(_ values: [Double]) -> [Int] {

@@ -36,10 +36,11 @@ public struct GrahaAvasthaResult: Sendable, Equatable {
     /// Activity state from the Sayanadi formula.
     public let activity: SayanadiAvastha
 
-    /// Compound mood string matching JHora fixture format, e.g. "Deena, Khala".
+    /// Compound mood string matching JHora fixture format, e.g. "Deena (sad), Khala (mischievous)".
     public var moodDescription: String {
-        let parts = [deeptadi.rawValue] + lajjitadi.map(\.rawValue)
-        return parts.joined(separator: ", ")
+        let deeptadiPart = "\(deeptadi.rawValue) (\(deeptadi.gloss))"
+        let lajjitadiParts = lajjitadi.map { "\($0.rawValue) (\($0.gloss))" }
+        return ([deeptadiPart] + lajjitadiParts).joined(separator: ", ")
     }
 
     /// Compound age string with gloss, e.g. "Yuva (young)".

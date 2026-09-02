@@ -274,7 +274,7 @@ public struct DetailedShadBala {
         let year = horoscope.moment.year
         let elapsed = Int(localJD - localJulianDay(year: year, month: 1, day: 1) + 1)
         let ahargana = Self.daysElapsedSinceBase(year: year - 1) + elapsed
-        let day = (Int(floor(Double(ahargana) / 360.0)) * 3 + 1) % 7
+        let day = Self.positiveMod((Int(floor(Double(ahargana) / 360.0)) * 3 + 1), 7)
         result[Self.abdahipathiWeekdays[day]] = 15
         return result
     }
@@ -284,7 +284,7 @@ public struct DetailedShadBala {
         let year = horoscope.moment.year
         let elapsed = Int(localJD - localJulianDay(year: year, month: 1, day: 1) + 1)
         let ahargana = Self.daysElapsedSinceBase(year: year - 1) + elapsed
-        let day = (Int(floor(Double(ahargana) / 30.0)) * 2 + 1) % 7
+        let day = Self.positiveMod((Int(floor(Double(ahargana) / 30.0)) * 2 + 1), 7)
         result[Self.abdahipathiWeekdays[day]] = 30
         return result
     }
@@ -295,7 +295,7 @@ public struct DetailedShadBala {
         let elapsed = Int(localJD - localJulianDay(year: year, month: 1, day: 1) + 1)
         var ahargana = Self.daysElapsedSinceBase(year: year - 1, baseYear: 1827, baseDays: 244) + elapsed
         if horoscope.moment.doubleValue < jhoraSunTime().sunrise { ahargana -= 1 }
-        result[Self.abdahipathiWeekdays[ahargana % 7]] = 45
+        result[Self.abdahipathiWeekdays[Self.positiveMod(ahargana, 7)]] = 45
         return result
     }
 
@@ -305,10 +305,10 @@ public struct DetailedShadBala {
         var time = horoscope.moment.doubleValue
         let sunrise = jhoraSunTime().sunrise
         if time < sunrise {
-            day = (day - 1 + 7) % 7
+            day = Self.positiveMod(day - 1, 7)
             time += 24
         }
-        let hora = (Int(time - sunrise) + day + 1) % 7
+        let hora = Self.positiveMod(Int(time - sunrise) + day + 1, 7)
         result[Self.horaBalaHoraOrder[hora]] = 60
         return result
     }
