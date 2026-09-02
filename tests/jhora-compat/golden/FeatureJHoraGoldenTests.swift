@@ -35,7 +35,7 @@ struct FeatureJHoraGoldenTests {
             "rahu_tithi_sphuta": .rahuTithi,
         ]
 
-        #expect(fixture.calls.count == VedicSpecialBody.Code.Sphuta.allCases.count)
+        #expect(fixture.calls.count == codes.count)
         for (name, sphutaCode) in codes {
             let expected = try expectedSignLongitude(call: name, in: fixture)
             let actual = try #require(byCode[.sphuta(sphutaCode)]?.sidereal.longitude)

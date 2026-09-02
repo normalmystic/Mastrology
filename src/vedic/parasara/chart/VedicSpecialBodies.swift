@@ -128,6 +128,7 @@ public struct VedicSpecialBody: CelestialBody {
             case yogi = "sphutaYogi"
             case avayogi = "sphutaAvayogi"
             case rahuTithi = "sphutaRahuTithi"
+            case kunda = "sphutaKunda"
         }
 
         case upagraha(Upagraha)
@@ -209,7 +210,8 @@ public struct VedicSignBody: CelestialBody {
         isSecondary: Bool = false,
         relatedGraha: GrahaId? = nil,
         housesBetweenLagna: Int? = nil,
-        otherInfo: String = ""
+        otherInfo: String = "",
+        longitudeInSign: Double? = nil
     ) {
         let displayed = VedicSpecialBodyNames.displayed(code: code, with: DisplayContext())
         self.code = code
@@ -220,7 +222,8 @@ public struct VedicSignBody: CelestialBody {
         self.relatedGraha = relatedGraha
         self.housesBetweenLagna = housesBetweenLagna
         self.otherInfo = otherInfo
-        let longitude = Degree(Double(sign.rawValue - 1) * 30.0)
+        let baseLongitude = Double(sign.rawValue - 1) * 30.0
+        let longitude = Degree(baseLongitude + (longitudeInSign ?? 0.0))
         self.tropical = ZodiacCoordinate(code: code.rawValue, deg: longitude)
         self.sidereal = ZodiacCoordinate(code: code.rawValue, deg: longitude)
     }
@@ -336,6 +339,10 @@ public enum VedicSpecialBodyGenerator {
             else { return nil }
 
             let istaGhati = calcIstaGhati(in: h)
+            // BPHS: Bhava/Hora/Ghati/Vighati Lagnas use the Sun's longitude
+            // *at sunrise*, not at birth time. The Sun moves ~1°/day, so using
+            // the birth-time Sun introduces a ~3-4 arcminute error.
+            let sunAtSunrise = sunAtSunrise(in: h, tropical: tropical)
             switch code {
             case .shree:
                 let offset = moon.toNakshatra27Offset() / Nakshatra27.arcLength * 360.0
@@ -350,15 +357,23 @@ public enum VedicSpecialBodyGenerator {
                     ? BhriguBindu(moon: moonBody, rahu: rahuBody).tropical.longitude
                     : BhriguBindu(moon: moonBody, rahu: rahuBody).sidereal.longitude
             case .bhava:
-                return sun.add(istaGhati * 30.0 / 5.0)
+                return sunAtSunrise.add(istaGhati * 30.0 / 5.0)
             case .hora:
-                return sun.add(istaGhati * 30.0 / 2.5)
+                return sunAtSunrise.add(istaGhati * 30.0 / 2.5)
             case .ghati:
-                return sun.add(istaGhati * 30.0)
+                return sunAtSunrise.add(istaGhati * 30.0)
             case .vighati:
-                return sun.add(istaGhati * 5.0 * 30.0)
+                return sunAtSunrise.add(istaGhati * 30.0 * 4.0)
             }
         }
+    }
+
+    /// Sun's longitude at sunrise, per BPHS special Lagna formulas.
+    private static func sunAtSunrise(in h: Horoscope, tropical: Bool) -> Degree {
+        let sunTime = SunTime(moment: h.moment, context: h.ctx)
+        let truncMoment = Moment.atLocalHour(sunTime.sunriseTruncated, on: h.moment)
+        let ephemeris = tropical ? h.ctx.tropicalEphemeris : h.ctx.siderealEphemeris
+        return ephemeris.position(for: .sun, at: truncMoment).longitude
     }
 
     private static func chandraLagna(_ code: VedicSpecialBody.Code.ChandraLagna, in h: Horoscope) -> VedicSpecialBody? {
@@ -377,7 +392,7 @@ public enum VedicSpecialBodyGenerator {
             case .ayurBhava:
                 return base.add(istaGhati * 30.0 / 5.0)
             case .vighati:
-                return base.add(istaGhati * 5.0 * 30.0)
+                return base.add(istaGhati * 30.0 * 4.0)
             }
         }
     }
@@ -544,6 +559,8 @@ public enum VedicSpecialBodyGenerator {
             let yogi = yoga.add(93.0 + 20.0 / 60.0)
             let avayogi = yogi.add(186.0 + 40.0 / 60.0)
             let rahuTithi = rahu.sub(sun)
+            // Kunda (Prasna Marga): Lagna longitude × 81, mod 360
+            let kunda = Degree(lagna.value * 81.0)
 
             switch code {
             case .tri: return tri
@@ -560,6 +577,7 @@ public enum VedicSpecialBodyGenerator {
             case .yogi: return yogi
             case .avayogi: return avayogi
             case .rahuTithi: return rahuTithi
+            case .kunda: return kunda
             }
         }
     }
@@ -627,7 +645,7 @@ public enum VedicSpecialBodyGenerator {
     private static func calcIstaGhati(in h: Horoscope) -> Double {
         let sunTime = SunTime(moment: h.moment, context: h.ctx)
         return FixNumber.withinRange_ExcludeUpper(
-            h.moment.doubleValue - sunTime.sunrise,
+            h.moment.doubleValue - sunTime.sunriseTruncated,
             lower: 0.0,
             upper: 24.0
         ) * 2.5
@@ -952,6 +970,10 @@ public enum VedicSignBodyGenerator {
         else { return [] }
         let horaLagnaSign = horaLagna.sidereal.sign?.code ?? horaLagna.sidereal.longitude.toZodiacSignCode()
 
+        // JHora preserves the Lagna's intra-sign longitude in all Varnada Lagnas
+        let lagnaLon = h.graha(.lagna)?.sidereal.longitude.value ?? 0
+        let lagnaInSign = lagnaLon.truncatingRemainder(dividingBy: 30.0)
+
         let codes: [VedicSignBody.Code] = [
             .varnadaLagna, .varnada2, .varnada3, .varnada4, .varnada5, .varnada6,
             .varnada7, .varnada8, .varnada9, .varnada10, .varnada11, .varnada12,
@@ -970,7 +992,7 @@ public enum VedicSignBodyGenerator {
                 ? lagnaCount + horaCount
                 : max(lagnaCount, horaCount) - min(lagnaCount, horaCount)
             let varnada = odd(lagnaHouseSign) ? add(.aries, sum) : addReverse(.pisces, sum)
-            return VedicSignBody(codes[index - 1], sign: varnada)
+            return VedicSignBody(codes[index - 1], sign: varnada, longitudeInSign: lagnaInSign)
         }
     }
 

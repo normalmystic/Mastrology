@@ -15,7 +15,7 @@ struct VedicSpecialBodiesTests {
         #expect(positioned.filter { $0.code.category == .chandraLagna }.count == 4)
         #expect(positioned.filter { $0.code.category == .upagraha }.count == 5)
         #expect(positioned.filter { $0.code.category == .kalaVela }.count == 6)
-        #expect(positioned.filter { $0.code.category == .sphuta }.count == 14)
+        #expect(positioned.filter { $0.code.category == .sphuta }.count == 15)
         #expect(positioned.filter { $0.code.category == .sahama }.count == 35)
         #expect(signOnly.filter { $0.code.category == .grahaArudha }.count == 14)
         #expect(signOnly.filter { $0.code.category == .varnada }.count == 12)

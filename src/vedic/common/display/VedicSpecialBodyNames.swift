@@ -88,6 +88,7 @@ public enum VedicSpecialBodyNames {
         case .sphuta(.yogi): return "Yogi Sphuta"
         case .sphuta(.avayogi): return "Avayogi Sphuta"
         case .sphuta(.rahuTithi): return "Rahu Tithi Sphuta"
+        case .sphuta(.kunda): return "Kunda"
         }
     }
 
@@ -131,6 +132,7 @@ public enum VedicSpecialBodyNames {
         case .sphuta(.yogi): return "Yogi"
         case .sphuta(.avayogi): return "AvaY"
         case .sphuta(.rahuTithi): return "RaTi"
+        case .sphuta(.kunda): return "Kund"
         }
     }
 
