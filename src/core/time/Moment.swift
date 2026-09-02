@@ -6,7 +6,7 @@ public struct Moment: Sendable, Equatable {
     let day:Int
     let hour:Int
     let minute:Int
-    var second:Int
+    var second:Double
 
     let place: Place
     let date: Date
@@ -24,13 +24,13 @@ public struct Moment: Sendable, Equatable {
     {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = location.timezone
-        let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: date)
         self.year = components.year!;
         self.month = components.month!;
         self.day = components.day!;
         self.hour = components.hour!;
         self.minute = components.minute ?? 0;
-        self.second = components.second ?? 0;
+        self.second = Double(components.second ?? 0) + Double(components.nanosecond ?? 0) / 1_000_000_000.0;
             
         self.place = location;
         self.date = date
@@ -40,15 +40,12 @@ public struct Moment: Sendable, Equatable {
     {
         let hour = hms.hour;
         let minute = hms.minute;
-        let sec = Int(round(hms.second)); //TODO check if round is needed instead of floor
-        
+        let sec = hms.second;
+
         self.init(year, month, day, hour, minute, sec, p)
     }
 
-    public init(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int, _ second: Int, _ p:Place) {
- //sometimes second comes as 60, due to rounding.
- //self causes error in datetime during assignment as seconds = 60
- //So, a datetime obj is created and seconds is added to it, so that edge cases of sec like '60' is escalated as minute automatically
+    public init(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int, _ second: Double, _ p:Place) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = p.timezone
         var components = DateComponents()
@@ -61,23 +58,28 @@ public struct Moment: Sendable, Equatable {
         components.minute = minute
         components.second = 0
         var dt = calendar.date(from: components)!;
-        dt = dt.addSeconds(second);
-            
-        let normalized = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: dt)
+        dt = dt.addingTimeInterval(second);
+
+        let normalized = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: dt)
         self.year = normalized.year!;
         self.month = normalized.month!;
         self.day = normalized.day!;
         self.hour = normalized.hour!;
         self.minute = normalized.minute ?? 0;
-        self.second = normalized.second ?? 0;
- //self.Second = (int)hms.second;
+        let wholeSec = Double(normalized.second ?? 0)
+        let nanoSec = Double(normalized.nanosecond ?? 0) / 1_000_000_000.0
+        self.second = wholeSec + nanoSec
 
         self.place = p;
         self.date = dt
     }
 
+    public init(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int, _ second: Int, _ p:Place) {
+        self.init(year, month, day, hour, minute, Double(second), p)
+    }
+
     public static func atLocalHour(_ hour: Double, on moment: Moment) -> Moment {
-        let seconds = Int((hour * 3_600.0).rounded())
+        let seconds = hour * 3_600.0
         let midnight = moment.getMidnightMoment()
         return midnight.addSeconds(seconds)
     }
@@ -109,7 +111,7 @@ public struct Moment: Sendable, Equatable {
     }
 
     public func addSeconds(_ seconds: Int) -> Moment {
-        let newDate = self.date.addSeconds(seconds)
+        let newDate = self.date.addingTimeInterval(TimeInterval(seconds))
         return Moment(newDate, location: self.place)
     }
 

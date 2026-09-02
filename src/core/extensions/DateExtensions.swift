@@ -96,11 +96,6 @@ extension Date {
 
 extension TimeZone {
     public func toDouble() -> Double {
-        let seconds = self.secondsFromGMT()
-
-        let hours = seconds/3600
-        let minutes = abs(seconds/60) % 60
-
-        return Double(hours + minutes/100)
+        Double(self.secondsFromGMT()) / 3600.0
     }
 }
