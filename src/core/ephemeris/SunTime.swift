@@ -21,6 +21,18 @@ public struct SunTime {
     public let sunsetMoment: Moment
     public let nextSunriseMoment: Moment
 
+    /// Sunrise local time truncated to integer seconds, matching JHora's
+    /// displayed sunrise and istaGhati computation.
+    public var sunriseTruncated: Double {
+        Double(Int(sunrise * 3600)) / 3600.0
+    }
+
+    /// Sunrise Moment truncated to integer seconds, for use with
+    /// `Moment.timeIntervalSince(_:)`.
+    public var sunriseTruncatedMoment: Moment {
+        Moment.atLocalHour(sunriseTruncated, on: when)
+    }
+
     public init(moment: Moment, context: any Context) {
         self.init(moment: moment, ephemeris: context.siderealEphemeris)
     }

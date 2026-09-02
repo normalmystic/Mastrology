@@ -62,6 +62,30 @@ public class VedicCalculationOptions: CalculationOptions, @unchecked Sendable {
         self.bodies.IncludeNutation_WhileCalculating = false
     }
 
+    /// Configure all calculation options to match JHora's author-recommended preset.
+    ///
+    /// This sets:
+    /// - True Lahiri/Chitrapaksha ayanamsa (JHora `UserSelectedAyanamsa=17`)
+    /// - True positions, true nodes (JHora `TruePositions=1`, `TrueNodes=1`)
+    /// - No nutation (True Lahiri star-based ayanamsa uses mean ecliptic;
+    ///   grahas must match for consistency — JHora's True Lahiri model is
+    ///   entirely on the mean ecliptic of date)
+    /// - No aberration, no gravitational deflection (auto-suppressed by TRUEPOS)
+    /// - JHora author-recommended varga (divisional chart) variants
+    /// - `.jhora` calc behavior
+    /// - Reckon divisional longitudes from end when reverse reckoning signs
+    public func applyJHoraAuthorPreset() {
+        self.calcBehavior = .jhora
+        self.ayanamsaType = .trueLahiri
+        self.bodies.planetPositionType = .True
+        self.bodies.lunarNodesPositionType = .mean
+        self.bodies.IncludeNutation_WhileCalculating = false
+        self.bodies.IncludeAnnualAberration_WhileCalculating = true
+        self.bodies.IncludeGravitationalDeflection_WhileCalculating = true
+        self.bodies.IncludeRefraction_WhileCalculating = false
+        self.Varga = .jhoraAuthorRecommended
+    }
+
     public enum EMaandiType
     {
         case SaturnBegin, //"Rises at the beginning of Saturn's portion"

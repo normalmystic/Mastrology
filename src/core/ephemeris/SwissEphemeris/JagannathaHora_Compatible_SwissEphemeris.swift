@@ -77,14 +77,17 @@ public class JagannathaHora_Compatible_SwissEphemeris: SwissEphemeris, @unchecke
 
         initialiseFor(date)
         let p = date.place;
-        let hsys = ctx.houseSystem;            
+        let hsys = ctx.houseSystem;
+        // JHora includes nutation for houses/ascendant even when the ayanamsa
+        // is on the mean ecliptic. The ascendant is computed on the true equinox
+        // of date, then the ayanamsa is subtracted. Do NOT add SEFLG_NONUT here.
         let _SwephFlagForHouses = getCommonSwephFlags(AyanamshaType.None, ctx.observerPosition);
-          
 
-        retval = swe_houses_ex(julianDayUT(date), _SwephFlagForHouses, 
-                p.latitude.value, p.longitude.value, 
+
+        retval = swe_houses_ex(julianDayUT(date), _SwephFlagForHouses,
+                p.latitude.value, p.longitude.value,
                 Int32(HouseSystemToChar(hsys).asciiValue!), cusps, ascmc)
-        
+
         if retval < 0 {
             return []
  //throw EphemerisError.runtimeError("swe_houses_ex returned error for unknown reasons")
@@ -141,14 +144,16 @@ public class JagannathaHora_Compatible_SwissEphemeris: SwissEphemeris, @unchecke
 
         initialiseFor(date)
         let p = date.place;
-        let hsys = ctx.houseSystem;            
+        let hsys = ctx.houseSystem;
+        // JHora includes nutation for houses/ascendant even when the ayanamsa
+        // is on the mean ecliptic. Do NOT add SEFLG_NONUT here.
         let _SwephFlagForHouses = getCommonSwephFlags(AyanamshaType.None, ctx.observerPosition);
-          
 
-        retval = swe_houses_ex(julianDayUT(date), _SwephFlagForHouses, 
-                p.latitude.value, p.longitude.value, 
+
+        retval = swe_houses_ex(julianDayUT(date), _SwephFlagForHouses,
+                p.latitude.value, p.longitude.value,
                 Int32(HouseSystemToChar(hsys).asciiValue!), cusps, ascmc)
-        
+
         if retval < 0 {
             return Position()
  //throw EphemerisError.runtimeError("swe_houses_ex returned error for unknown reasons")
@@ -174,9 +179,9 @@ public class JagannathaHora_Compatible_SwissEphemeris: SwissEphemeris, @unchecke
         let day = components.day!;
         let hour = components.hour!;
         let minute = components.minute ?? 0;
-        let second = components.second ?? 0;
+        let second = Double(components.second ?? 0) + Double(components.nanosecond ?? 0) / 1_000_000_000.0
 
-        let hoursInDouble: Double = Double(hour) + Double(minute/60) + Double(second/3600)
+        let hoursInDouble: Double = Double(hour) + Double(minute) / 60.0 + second / 3_600.0
 
         return swe_julday(Int32(year), Int32(month), 
         Int32(day), hoursInDouble, GetCalendarFlag(calendarType));
@@ -243,8 +248,10 @@ public class JagannathaHora_Compatible_SwissEphemeris: SwissEphemeris, @unchecke
         geopos.initialize(from: &placeDetails, count: placeDetails.count)
         starName.pointee = 0
 
-        let planetFlags = SEFLG_SWIEPH | SEFLG_SIDEREAL | SEFLG_TRUEPOS | SEFLG_NONUT | SEFLG_SPEED
-        let riseSetFlags = (rise ? SE_CALC_RISE : SE_CALC_SET) | Self.jhoraHinduRisingFlag
+        let planetFlags = SEFLG_SWIEPH | SEFLG_SIDEREAL | SEFLG_TRUEPOS | SEFLG_NONUT | SEFLG_NOGDEFL | SEFLG_SPEED
+        // JHora uses SE_BIT_FORCE_SLOW_METHOD for precise rise/set — without it
+        // sunrise is ~2.6s early (5:54:59 vs 5:55:02 for the Gandhi fixture).
+        let riseSetFlags = (rise ? SE_CALC_RISE : SE_CALC_SET) | Self.jhoraHinduRisingFlag | SE_BIT_FORCE_SLOW_METHOD
 
         _ = swe_rise_trans(
             jdUTC - timezone / 24.0,
@@ -334,6 +341,25 @@ public class JagannathaHora_Compatible_SwissEphemeris: SwissEphemeris, @unchecke
             return value
         }
         return super.ayanamsa(at: moment)
+    }
+
+    /// JHora uses true (apparent) sidereal time which includes nutation,
+    /// regardless of whether the ayanamsa uses the mean ecliptic.
+    /// `swe_sidtime` gives mean sidereal time; to get true sidereal time we
+    /// use the houses API which returns ARMC (`ascmc[2]`) with nutation
+    /// included when `SEFLG_NONUT` is not set. ARMC from `swe_houses_ex`
+    /// already includes the longitude correction (it is local ARMC), so no
+    /// additional local correction is needed.
+    public override func siderealTime(at moment: Moment) -> Double {
+        let jDay = julianDayUT(moment)
+        let p = moment.place
+        var cusps = [Double](repeating: 0, count: 37)
+        var ascmc = [Double](repeating: 0, count: 10)
+        _ = swe_houses_ex(jDay, Int32(SEFLG_SWIEPH), p.latitude.value, p.longitude.value,
+                          79, // 'O' = Porphyrius (any house system works for ARMC)
+                          &cusps, &ascmc)
+        // ascmc[2] = local ARMC in degrees (true, includes nutation)
+        return ascmc[2] / 15.0 // convert degrees to hours
     }
 
  /// Geometric ecliptic ayanamsa for a fixed-star anchor: the star's mean
