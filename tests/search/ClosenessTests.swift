@@ -8,7 +8,7 @@ private struct StubFact: SearchFact {
     let isMatch: Bool
     let score: Double
     var description: String { id }
-    var kindKey: String { "stub.\(id)" }
+    var factKind: FactKind { .custom("stub.\(id)") }
     var requirements: ChartRequirements { .empty }
 
     func evaluate(_ ctx: SearchContext) -> FactOutcome {
@@ -77,6 +77,19 @@ struct ClosenessTests {
                                        .fact(StubFact(id: "b", isMatch: true, score: 0.5)))
         let out = expr.evaluate(ctx, policy: ClosenessPolicy(combiner: .product))
         #expect(abs((out.closeness?.normalized ?? 0) - 0.25) < 1e-9)
+    }
+
+    @Test func weightedAverageUsesTypedFactKinds() {
+        let ctx = context()
+        let expr = QueryExpression.and(.fact(StubFact(id: "a", isMatch: true, score: 0.2)),
+                                       .fact(StubFact(id: "b", isMatch: true, score: 0.8)))
+        let policy = ClosenessPolicy(
+            combiner: .weightedAverage,
+            weights: [.custom("stub.a"): 1, .custom("stub.b"): 3]
+        )
+        let out = expr.evaluate(ctx, policy: policy)
+        #expect(abs((out.closeness?.normalized ?? 0) - 0.65) < 1e-9)
+        #expect(ClosenessPolicy(weights: [.aspectDegree: 2]).weight(for: .aspectDegree) == 2)
     }
 
     @Test func parabolicVertex() {

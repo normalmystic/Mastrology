@@ -19,7 +19,7 @@ public struct DignityFact: SearchFact {
         self.kind = kind
     }
 
-    public var kindKey: String { "dignity.\(kind.rawValue)" }
+    public var factKind: FactKind { .dignity(kind) }
     public var description: String { "\(subject.description) is \(kind.rawValue)" }
 
     public var requirements: ChartRequirements {
@@ -124,7 +124,7 @@ public struct MaleficBeneficFact: SearchFact {
         self.wantBenefic = wantBenefic
     }
 
-    public var kindKey: String { wantBenefic ? "dignity.benefic" : "dignity.malefic" }
+    public var factKind: FactKind { wantBenefic ? .dignityBenefic : .dignityMalefic }
     public var description: String { "\(subject.description) \(wantBenefic ? "benefic" : "malefic")" }
     public var requirements: ChartRequirements {
  // Mercury benefic/malefic depends on aspecting bodies; Moon on paksha (panchang).
@@ -157,7 +157,7 @@ public struct LordshipIdentityFact: SearchFact {
         self.derived = derived
     }
 
-    public var kindKey: String { "lordship.identity" }
+    public var factKind: FactKind { .lordshipIdentity }
     public var description: String { "\(subject.description) is \(derived.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(derived.referencedBodies),

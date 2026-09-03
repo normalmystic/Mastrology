@@ -52,7 +52,7 @@ public indirect enum QueryExpression: Sendable {
         case .fact(let f):
             let out = f.evaluate(ctx)
             let cl = f.closeness(ctx) ?? Closeness.binary(out.matched)
-            let weight = policy.weight(for: f.kindKey)
+            let weight = policy.weight(for: f.factKind)
             let trace = ExpressionTrace.fact(out.trace)
             return (ExpressionOutcome(matched: out.matched, closeness: cl, trace: trace, message: out.message), weight)
 

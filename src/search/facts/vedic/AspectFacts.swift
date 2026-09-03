@@ -12,7 +12,7 @@ public struct GrahaDristiFact: SearchFact {
         self.subject = subject
         self.other = other
     }
-    public var kindKey: String { "aspect.dristi" }
+    public var factKind: FactKind { .aspectDristi }
     public var description: String { "\(subject.description) aspects \(other.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(other.referencedBodies),
@@ -61,7 +61,7 @@ public struct DegreeAspectFact: SearchFact {
         self.orbOverride = orbOverride
     }
 
-    public var kindKey: String { "aspect.degree" }
+    public var factKind: FactKind { .aspectDegree }
     public var description: String {
         var s = "\(subject.description) \(verb) \(other.description)"
         if let o = orbOverride { s += " within \(Int(o))" }
@@ -167,7 +167,7 @@ public struct Star28AspectFact: SearchFact {
         self.subject = subject
         self.other = other
     }
-    public var kindKey: String { "aspect.star28" }
+    public var factKind: FactKind { .aspectStar28 }
     public var description: String { "\(subject.description) star28aspects \(other.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(other.referencedBodies),

@@ -60,8 +60,8 @@ public struct FactOutcome: Sendable, Equatable {
 public protocol SearchFact: Sendable {
  /// Canonical text form (natural spaced syntax), e.g. "moon in aries".
     var description: String { get }
- /// Stable key identifying the predicate kind, used for closeness weighting.
-    var kindKey: String { get }
+ /// Typed identifier of the predicate kind, used for closeness weighting.
+    var factKind: FactKind { get }
  /// The chart data this fact references.
     var requirements: ChartRequirements { get }
 

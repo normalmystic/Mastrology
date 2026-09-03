@@ -14,7 +14,7 @@ public struct SignFact: SearchFact {
         self.degreeRange = degreeRange
     }
 
-    public var kindKey: String { "position.sign" }
+    public var factKind: FactKind { .positionSign }
 
     public var description: String {
         let base = "\(subject.description) in \(sign)"
@@ -95,7 +95,7 @@ public struct StarFact: SearchFact {
         self.star = star
     }
 
-    public var kindKey: String { "position.star" }
+    public var factKind: FactKind { .positionStar }
     public var description: String { "\(subject.description) in \(star)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsNatal: subject.source == .natal)
@@ -149,7 +149,7 @@ public struct HouseFact: SearchFact {
         self.reference = reference
     }
 
-    public var kindKey: String { "position.house" }
+    public var factKind: FactKind { .positionHouse }
     public var description: String {
         let base = "\(subject.description) in \(house)"
         return reference.map { "\(base) from \($0.description)" } ?? base
@@ -206,7 +206,7 @@ public struct DecanateFact: SearchFact {
         self.subject = subject
         self.decanate = decanate
     }
-    public var kindKey: String { "position.decanate" }
+    public var factKind: FactKind { .positionDecanate }
     public var description: String { "\(subject.description) in decanate \(decanate)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsNatal: subject.source == .natal)
@@ -239,7 +239,7 @@ public struct SignHalfFact: SearchFact {
         self.subject = subject
         self.half = half
     }
-    public var kindKey: String { "position.half" }
+    public var factKind: FactKind { .positionHalf }
     public var description: String { "\(subject.description) in half \(half)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsNatal: subject.source == .natal)
@@ -268,7 +268,7 @@ public struct SignHalfFact: SearchFact {
 public struct MoolaTrikonaFact: SearchFact {
     public let subject: PlanetOperand
     public init(subject: PlanetOperand) { self.subject = subject }
-    public var kindKey: String { "position.moolatrikona" }
+    public var factKind: FactKind { .positionMoolatrikona }
     public var description: String { "\(subject.description) in moolatrikona" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsNatal: subject.source == .natal)
@@ -304,7 +304,7 @@ public struct MoolaTrikonaFact: SearchFact {
 public struct OwnSignFact: SearchFact {
     public let subject: PlanetOperand
     public init(subject: PlanetOperand) { self.subject = subject }
-    public var kindKey: String { "position.own" }
+    public var factKind: FactKind { .positionOwn }
     public var description: String { "\(subject.description) in own" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsNatal: subject.source == .natal)
@@ -341,7 +341,7 @@ public struct SignRelationshipFact: SearchFact {
         self.relationship = relationship
     }
 
-    public var kindKey: String { "position.signrelationship.\(relationship.rawValue)" }
+    public var factKind: FactKind { .positionSignRelationship(relationship) }
     public var description: String { "\(subject.description) in \(relationship.displayName)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsNatal: subject.source == .natal)

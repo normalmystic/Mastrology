@@ -16,7 +16,7 @@ public struct KPSignifiesFact: SearchFact {
         self.house = house
     }
 
-    public var kindKey: String { "kp.signifies" }
+    public var factKind: FactKind { .kpSignifies }
     public var description: String { "\(subject.description) signifies \(house)" }
     public var requirements: ChartRequirements {
         ChartRequirements(
@@ -61,7 +61,7 @@ public struct KPRulingPlanetFact: SearchFact {
         self.subject = subject
     }
 
-    public var kindKey: String { "kp.ruling" }
+    public var factKind: FactKind { .kpRuling }
     public var description: String { "\(subject.description) is ruling" }
     public var requirements: ChartRequirements {
         ChartRequirements(

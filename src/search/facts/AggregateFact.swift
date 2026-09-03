@@ -26,7 +26,7 @@ public struct AggregateFact: SearchFact {
         self.factory = factory
     }
 
-    public var kindKey: String { "aggregate" }
+    public var factKind: FactKind { .aggregate }
     public var description: String {
         let inner = "\(group.rawValue) \(predicateTokens.joined(separator: " "))"
         switch mode {

@@ -751,7 +751,7 @@ try report.writeHTML(to: URL(fileURLWithPath: "/tmp/muhurta.html"), mode: .visua
 
 ```swift
 var policy = ClosenessPolicy(combiner: .product) // any loose clause tanks the score
-policy.weights["aspect.degree"] = 2.0 // weigh degree aspects double
+policy.weights[.aspectDegree] = 2.0 // weigh degree aspects double
 
 let opts = SearchOptions(step: .hours(3), sort: .byPeakCloseness, closenessPolicy: policy)
 let system = SearchSystem(options: opts)

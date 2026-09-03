@@ -11,7 +11,7 @@ public struct SameSignFact: SearchFact {
         self.subject = subject
         self.other = other
     }
-    public var kindKey: String { "relation.samesign" }
+    public var factKind: FactKind { .relationSameSign }
     public var description: String { "\(subject.description) with \(other.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(other.referencedBodies),
@@ -49,7 +49,7 @@ public struct SameStarFact: SearchFact {
         self.subject = subject
         self.other = other
     }
-    public var kindKey: String { "relation.samestar" }
+    public var factKind: FactKind { .relationSameStar }
     public var description: String { "\(subject.description) samestar \(other.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(other.referencedBodies),
@@ -76,7 +76,7 @@ public struct SameStar28Fact: SearchFact {
         self.subject = subject
         self.other = other
     }
-    public var kindKey: String { "relation.samestar28" }
+    public var factKind: FactKind { .relationSameStar28 }
     public var description: String { "\(subject.description) samestar28 \(other.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(other.referencedBodies),
@@ -103,7 +103,7 @@ public struct AheadFact: SearchFact {
         self.subject = subject
         self.other = other
     }
-    public var kindKey: String { "relation.ahead" }
+    public var factKind: FactKind { .relationAhead }
     public var description: String { "\(subject.description) ahead \(other.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(other.referencedBodies),
@@ -130,7 +130,7 @@ public struct BehindFact: SearchFact {
         self.subject = subject
         self.other = other
     }
-    public var kindKey: String { "relation.behind" }
+    public var factKind: FactKind { .relationBehind }
     public var description: String { "\(subject.description) behind \(other.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(other.referencedBodies),
@@ -176,7 +176,7 @@ public struct SpeedFact: SearchFact {
         self.speedClass = speedClass
     }
 
-    public var kindKey: String { "relation.speed" }
+    public var factKind: FactKind { .relationSpeed }
     public var description: String { "\(subject.description) speed \(speedClass.token)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsSpeeds: true, needsNatal: subject.source == .natal)

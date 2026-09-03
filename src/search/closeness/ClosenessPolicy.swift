@@ -12,17 +12,17 @@ public struct ClosenessPolicy: Sendable, Equatable {
     }
 
     public var combiner: Combiner
- /// Optional per-fact-kind weight (keyed by `SearchFact.kindKey`); default weight is 1.
-    public var weights: [String: Double]
+ /// Optional per-fact-kind weight (keyed by `SearchFact.factKind`); default weight is 1.
+    public var weights: [FactKind: Double]
 
-    public init(combiner: Combiner = .min, weights: [String: Double] = [:]) {
+    public init(combiner: Combiner = .min, weights: [FactKind: Double] = [:]) {
         self.combiner = combiner
         self.weights = weights
     }
 
     public static let `default` = ClosenessPolicy()
 
-    public func weight(for kindKey: String) -> Double {
-        weights[kindKey] ?? 1.0
+    public func weight(for factKind: FactKind) -> Double {
+        weights[factKind] ?? 1.0
     }
 }

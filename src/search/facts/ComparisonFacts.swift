@@ -39,7 +39,7 @@ public struct ComparisonFact: SearchFact {
         self.value = value
     }
 
-    public var kindKey: String { "comparison.\(property.rawValue)" }
+    public var factKind: FactKind { .comparison(property) }
     public var description: String { "\(subject.description) \(property.rawValue) \(op.rawValue) \(value.clean)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsHouses: property.needsHouses,
@@ -98,7 +98,7 @@ public struct RangeFact: SearchFact {
         self.upper = Swift.max(lower, upper)
     }
 
-    public var kindKey: String { "range.\(property.rawValue)" }
+    public var factKind: FactKind { .range(property) }
     public var description: String { "\(subject.description) \(property.rawValue) in \(lower.clean)..\(upper.clean)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsHouses: property.needsHouses,
@@ -139,7 +139,7 @@ public struct ScopedFact: SearchFact {
         self.inner = inner
     }
 
-    public var kindKey: String { inner.kindKey }
+    public var factKind: FactKind { inner.factKind }
     public var description: String { "in \(scope) \(inner.description)" }
     public var requirements: ChartRequirements {
         var r = inner.requirements

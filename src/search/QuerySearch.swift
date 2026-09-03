@@ -226,13 +226,13 @@ public struct QuerySearch {
 enum SampleProbe {
  /// Best-effort static check: facts that declare a supported analytic plan kind.
     static func supports(_ fact: any SearchFact) -> Bool {
- // We can't read analyticPlan without a context, so approximate by kindKey.
-        switch fact.kindKey {
-        case "position.sign", "dignity.retrograde", "dignity.exalted", "dignity.debilitated",
-             "panchang.tithi", "panchang.karana", "panchang.yoga",
-             "changes.panchang.tithi", "changes.panchang.karana", "changes.panchang.yoga":
+ // We can't read analyticPlan without a context, so approximate by factKind.
+        switch fact.factKind {
+        case .positionSign, .dignity(.retrograde), .dignity(.exalted), .dignity(.debilitated),
+             .panchangTithi, .panchangKarana, .panchangYoga,
+             .changesPanchang(.tithi), .changesPanchang(.karana), .changesPanchang(.yoga):
             return true
-        case "position.star":
+        case .positionStar:
             return true   // moon-in-star maps to nakshatra tracker; others fall back at runtime
         default:
             return false

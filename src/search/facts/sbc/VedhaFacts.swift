@@ -19,7 +19,7 @@ public struct StarVedhaFact: SearchFact {
         self.subject = subject
         self.other = other
     }
-    public var kindKey: String { "vedha.star" }
+    public var factKind: FactKind { .vedhaStar }
     public var description: String { "\(subject.description) starvedha \(other.description)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies.union(other.referencedBodies),
@@ -52,7 +52,7 @@ public struct SignVedhaFact: SearchFact {
         self.subject = subject
         self.sign = sign
     }
-    public var kindKey: String { "vedha.sign" }
+    public var factKind: FactKind { .vedhaSign }
     public var description: String { "\(subject.description) signvedha \(sign)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: subject.referencedBodies, needsSpeeds: true,

@@ -747,9 +747,14 @@ You can also weight specific predicate kinds:
 
 ```swift
 var policy = ClosenessPolicy(combiner: .product)
-policy.weights["aspect.degree"] = 2.0 // keyed by SearchFact.kindKey
+policy.weights[.aspectDegree] = 2.0 // keyed by SearchFact.factKind
 let opts = SearchOptions(closenessPolicy: policy)
 ```
+
+Built-in facts use the compiler-checked `FactKind` cases. An external `SearchFact`
+uses a stable namespaced custom value, such as
+`var factKind: FactKind { .custom("my-system.foo") }`, and callers weight it with
+that same `.custom("my-system.foo")` value.
 
 ---
 
@@ -1594,7 +1599,7 @@ for w in windows {
 
 ```swift
 var policy = ClosenessPolicy(combiner: .product) // any loose clause tanks the score
-policy.weights["aspect.degree"] = 2.0 // weigh degree aspects double
+policy.weights[.aspectDegree] = 2.0 // weigh degree aspects double
 
 let opts = SearchOptions(step: .hours(3), sort: .byPeakCloseness, closenessPolicy: policy)
 let search = QuerySearch(options: opts)

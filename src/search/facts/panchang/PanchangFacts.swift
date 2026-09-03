@@ -7,7 +7,7 @@ import Foundation
 public struct TithiFact: SearchFact {
     public let number: Int
     public init(number: Int) { self.number = number }
-    public var kindKey: String { "panchang.tithi" }
+    public var factKind: FactKind { .panchangTithi }
     public var description: String { "tithi \(number)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: [.sun, .moon], needsPanchang: true)
@@ -33,7 +33,7 @@ public struct TithiFact: SearchFact {
 public struct KaranaFact: SearchFact {
     public let number: Int
     public init(number: Int) { self.number = number }
-    public var kindKey: String { "panchang.karana" }
+    public var factKind: FactKind { .panchangKarana }
     public var description: String { "karana \(number)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: [.sun, .moon], needsPanchang: true)
@@ -59,7 +59,7 @@ public struct KaranaFact: SearchFact {
 public struct YogaFact: SearchFact {
     public let number: Int
     public init(number: Int) { self.number = number }
-    public var kindKey: String { "panchang.yoga" }
+    public var factKind: FactKind { .panchangYoga }
     public var description: String { "yoga \(number)" }
     public var requirements: ChartRequirements {
         ChartRequirements(bodies: [.sun, .moon], needsPanchang: true)
@@ -85,7 +85,7 @@ public struct YogaFact: SearchFact {
 public struct HoraiFact: SearchFact {
     public let lord: GrahaId
     public init(lord: GrahaId) { self.lord = lord }
-    public var kindKey: String { "panchang.horai" }
+    public var factKind: FactKind { .panchangHorai }
     public var description: String { "horai \(lord.rawValue)" }
     public var requirements: ChartRequirements { ChartRequirements(needsSunrise: true) }
     public func evaluate(_ ctx: SearchContext) -> FactOutcome {
@@ -103,7 +103,7 @@ public struct HoraiFact: SearchFact {
 public struct KalaFact: SearchFact {
     public let lord: GrahaId
     public init(lord: GrahaId) { self.lord = lord }
-    public var kindKey: String { "panchang.kala" }
+    public var factKind: FactKind { .panchangKala }
     public var description: String { "kala \(lord.rawValue)" }
     public var requirements: ChartRequirements { ChartRequirements(needsSunrise: true) }
     public func evaluate(_ ctx: SearchContext) -> FactOutcome {
@@ -121,7 +121,7 @@ public struct KalaFact: SearchFact {
 public struct WeekdayFact: SearchFact {
     public let weekdayRaw: Int
     public init(weekdayRaw: Int) { self.weekdayRaw = weekdayRaw }
-    public var kindKey: String { "panchang.day" }
+    public var factKind: FactKind { .panchangDay }
     public var description: String { "day \(weekdayRaw)" }
     public var requirements: ChartRequirements { ChartRequirements(needsSunrise: true) }
     public func evaluate(_ ctx: SearchContext) -> FactOutcome {
@@ -139,7 +139,7 @@ public struct WeekdayFact: SearchFact {
 public struct DaytimeFact: SearchFact {
     public let isDay: Bool
     public init(isDay: Bool) { self.isDay = isDay }
-    public var kindKey: String { "panchang.daytime" }
+    public var factKind: FactKind { .panchangDaytime }
     public var description: String { "daytime \(isDay ? "day" : "night")" }
     public var requirements: ChartRequirements { ChartRequirements(needsSunrise: true) }
     public func evaluate(_ ctx: SearchContext) -> FactOutcome {

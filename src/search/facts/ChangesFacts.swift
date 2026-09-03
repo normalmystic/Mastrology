@@ -26,7 +26,7 @@ public struct PlanetChangesFact: SearchFact {
         self.windowSeconds = windowSeconds
     }
 
-    public var kindKey: String { "changes.planet.\(kind.rawValue)" }
+    public var factKind: FactKind { .changesPlanet(kind) }
     public var description: String { "\(body.rawValue) changes \(kind.rawValue)" }
     public var requirements: ChartRequirements { ChartRequirements(bodies: [body], needsSpeeds: true) }
 
@@ -74,7 +74,7 @@ public struct PanchangChangesFact: SearchFact {
         self.windowSeconds = windowSeconds
     }
 
-    public var kindKey: String { "changes.panchang.\(kind.rawValue)" }
+    public var factKind: FactKind { .changesPanchang(kind) }
     public var description: String { "\(kind.rawValue) changes" }
     public var requirements: ChartRequirements { ChartRequirements(bodies: [.sun, .moon], needsPanchang: true) }
 
@@ -124,7 +124,7 @@ public struct DayDivisionChangesFact: SearchFact {
         self.windowSeconds = windowSeconds
     }
 
-    public var kindKey: String { "changes.daydivision.\(kind.rawValue)" }
+    public var factKind: FactKind { .changesDayDivision(kind) }
     public var description: String { "\(kind.rawValue) changes" }
     public var requirements: ChartRequirements { ChartRequirements(needsSunrise: true) }
 
