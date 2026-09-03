@@ -62,26 +62,26 @@ let signs = [
 
 let chartMap: [(jhoraName: String, swift: DivisionalChart)] = [
     ("Rasi (D1)", .rasi),
-    ("Hora (D2)", .horaParasara),
-    ("Drekkana (D3)", .drekkanaParasara),
+    ("Hora (D2)", .horaJHora),
+    ("Drekkana (D3)", .drekkanaJHora),
     ("Chaturthamsa (D4)", .chaturthamsa),
     ("Panchamsa (D5)", .panchamsa),
     ("Shashthamsa (D6)", .shashthamsa),
-    ("Saptamsa (D7)", .saptamsa),
+    ("Saptamsa (D7)", .saptamsaJHora),
     ("Ashtamsa (D8)", .ashtamsa),
     ("Navamsa (D9)", .navamsa),
-    ("Dasamsa (D10)", .dasamsa),
+    ("Dasamsa (D10)", .dasamsaJHora),
     ("Rudramsa (D11)", .rudramsa),
     ("Dwadasamsa (D12)", .dwadasamsa),
-    ("Shodasamsa (D16)", .shodasamsa),
+    ("Shodasamsa (D16)", .shodasamsaJHora),
     ("Vimsamsa (D20)", .vimsamsa),
-    ("Siddhamsa (D24)", .chaturvimsamsa),
+    ("Siddhamsa (D24)", .chaturvimsamsaJHora),
     ("Nakshatramsa (D27)", .nakshatramsa),
     ("Trimsamsa (D30)", .trimsamsa),
     ("Khavedamsa (D40)", .khavedamsa),
     ("Akshavedamsa (D45)", .akshavedamsa),
-    ("Shashtiamsa (D60)", .shashtyamsa),
-    ("Ashtottaramsa (D108)", .ashtottaramsa),
+    ("Shashtiamsa (D60)", .shashtyamsaJHora),
+    ("Ashtottaramsa (D108)", .ashtottaramsaJHora),
 ]
 
 // JHora `UserSelectedAyanamsa` index → (folder name, Mastrology AyanamshaType?).
@@ -309,8 +309,20 @@ func runOneAyanamsaParity(entry: (idx: Int, folder: String, type: AyanamshaType?
         guard let jhoraChart = json.divisionals[jhoraName] else { divFail += 1; continue }
         for (bodyName, id) in standardBodies {
             guard let longitude = values[id], let jhoraSign = jhoraChart[bodyName]?["sign"] as? String else { continue }
-            let swiftSign = signName(chart.sign(of: Degree(longitude)))
-            if swiftSign != jhoraSign { divFail += 1 }
+            let projected = DivisionalLongitude(
+                source: Degree(longitude),
+                chart: chart,
+                reckonDivisionalLongitudesFromEndWhenReverseReckoningSigns: true
+            ).ecliptic.value
+            let swiftSign = signName(Degree(projected).toZodiacSignNumber())
+            if swiftSign != jhoraSign {
+                let boundaryTolerance = divisionalToleranceArcseconds(chart: chart, baseTolerance: options.planetToleranceArcseconds)
+                if let jhoraLongitude = jhoraChart[bodyName]?["longitude"] as? Double,
+                   abs(signedArcseconds(projected - jhoraLongitude)) <= boundaryTolerance {
+                    continue
+                }
+                divFail += 1
+            }
         }
     }
     return (worst, planetFail, divFail)
@@ -444,7 +456,7 @@ func printFlagSweep(planets: [String: [String: Any]], options: Options) {
     }
 }
 
-func compareDivisionals(divisionals: [String: [String: [String: Any]]], swift: [GrahaId: Double]) -> Int {
+func compareDivisionals(divisionals: [String: [String: [String: Any]]], swift: [GrahaId: Double], baseTolerance: Double) -> Int {
     print("DIVISIONAL_SIGN_AND_LONGITUDE_MISMATCHES")
     var failures = 0
     for (jhoraName, chart) in chartMap {
@@ -461,9 +473,13 @@ func compareDivisionals(divisionals: [String: [String: [String: Any]]], swift: [
             if swiftSign != jhoraSign { signMismatches.append("\(bodyName) \(swiftSign)≠\(jhoraSign)") }
 
             if let jhoraLongitude = jhoraChart[bodyName]?["longitude"] as? Double {
-                let swiftDivisionalLongitude = DivisionalLongitude(source: Degree(longitude), chart: chart).ecliptic.value
+                let swiftDivisionalLongitude = DivisionalLongitude(
+                    source: Degree(longitude),
+                    chart: chart,
+                    reckonDivisionalLongitudesFromEndWhenReverseReckoningSigns: true
+                ).ecliptic.value
                 let delta = signedArcseconds(swiftDivisionalLongitude - jhoraLongitude)
-                if abs(delta) > 1.0 {
+                if abs(delta) > divisionalToleranceArcseconds(chart: chart, baseTolerance: baseTolerance) {
                     longitudeMismatches.append("\(bodyName) \(String(format: "%+.2f", delta))as")
                 }
             }
@@ -479,28 +495,55 @@ func compareDivisionals(divisionals: [String: [String: [String: Any]]], swift: [
 func printVargaSweep(divisionals: [String: [String: [String: Any]]], swift: [GrahaId: Double]) {
     let candidates: [(jhoraName: String, options: [(String, DivisionalChart)])] = [
         ("Hora (D2)", [
+            ("horaJHora", .horaJHora),
             ("horaParivrittiDwaya", .horaParivrittiDwaya),
             ("horaKashinath", .horaKashinath),
             ("horaParasara", .horaParasara),
+            ("horaJagannath", .horaJagannath),
         ]),
         ("Drekkana (D3)", [
+            ("drekkanaJHora", .drekkanaJHora),
             ("drekkanaParasara", .drekkanaParasara),
             ("drekkanaParivrittitraya", .drekkanaParivrittitraya),
             ("drekkanaJagannath", .drekkanaJagannath),
             ("drekkanaSomnath", .drekkanaSomnath),
         ]),
+        ("Saptamsa (D7)", [
+            ("saptamsa", .saptamsa),
+            ("saptamsaJHora", .saptamsaJHora),
+        ]),
         ("Ashtamsa (D8)", [
             ("ashtamsa", .ashtamsa),
             ("ashtamsaRaman", .ashtamsaRaman),
+        ]),
+        ("Dasamsa (D10)", [
+            ("dasamsa", .dasamsa),
+            ("dasamsaJHora", .dasamsaJHora),
         ]),
         ("Rudramsa (D11)", [
             ("rudramsa", .rudramsa),
             ("rudramsaRaman", .rudramsaRaman),
         ]),
+        ("Shodasamsa (D16)", [
+            ("shodasamsa", .shodasamsa),
+            ("shodasamsaJHora", .shodasamsaJHora),
+        ]),
+        ("Siddhamsa (D24)", [
+            ("chaturvimsamsa", .chaturvimsamsa),
+            ("chaturvimsamsaJHora", .chaturvimsamsaJHora),
+        ]),
         ("Trimsamsa (D30)", [
             ("trimsamsa", .trimsamsa),
             ("trimsamsaParivritti", .trimsamsaParivritti),
             ("trimsamsaSimple", .trimsamsaSimple),
+        ]),
+        ("Shashtiamsa (D60)", [
+            ("shashtyamsa", .shashtyamsa),
+            ("shashtyamsaJHora", .shashtyamsaJHora),
+        ]),
+        ("Ashtottaramsa (D108)", [
+            ("ashtottaramsa", .ashtottaramsa),
+            ("ashtottaramsaJHora", .ashtottaramsaJHora),
         ]),
     ]
 
@@ -523,6 +566,10 @@ func printVargaSweep(divisionals: [String: [String: [String: Any]]], swift: [Gra
 
 func signName(_ sign: Int) -> String {
     signs[max(1, min(12, sign)) - 1]
+}
+
+func divisionalToleranceArcseconds(chart: DivisionalChart, baseTolerance: Double) -> Double {
+    30.0 + Double(chart.divisions) * baseTolerance
 }
 
 func signedArcseconds(_ degrees: Double) -> Double {
@@ -557,7 +604,11 @@ do {
         printFlagSweep(planets: json.planets, options: options)
         print("")
     }
-    let divisionalFailures = compareDivisionals(divisionals: json.divisionals, swift: values)
+    let divisionalFailures = compareDivisionals(
+        divisionals: json.divisionals,
+        swift: values,
+        baseTolerance: options.planetToleranceArcseconds
+    )
     if options.includeVargaSweep {
         print("")
         printVargaSweep(divisionals: json.divisionals, swift: values)

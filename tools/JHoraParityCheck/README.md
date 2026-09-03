@@ -161,9 +161,9 @@ For the built-in Gandhi sample, the checker currently reports:
 
 - All standard body longitudes match JHora within 1″ (`planet_failures=0`); the
   worst is the Moon at ~0.6″.
-- D1 and almost all implemented divisionals match by sign.
-- D2 (`Hora`) and D108 (`Ashtottaramsa`) still mismatch, indicating formula-mode
-  differences that need follow-up.
+- All 21 implemented divisional charts match JHora by sign.
+- JHora's author profile uses continuous parivritti even-sign reversal for D2,
+  D3, D16, and D60; D108 is traditional D9 followed by traditional D12.
 - Use `--flag-sweep` to diagnose Swiss/JHora flag parity for the planet engine.
 
 ### Ayanamsa sweep status
@@ -186,6 +186,7 @@ gate once the known parity gaps are closed.
 - **`AyanamshaType`** is a plain enum (no `Int` raw value, no `CaseIterable`) with an associated-value case `.customStar(name:siderealLongitude:)` for JHora's fixed-star custom ayanamsa.
 - **`setSiderealMode`** in `SwissEphemeris.swift` has an exhaustive switch — no `default` branch. Every enum case must be handled explicitly. Special cases (`.jagannatha`, `.rohiniPaksha`, `.None`, `.customStar`) skip `swe_set_sid_mode` because they are implemented outside the Swiss sidereal-mode table.
 - **True nodes**: the parity checker uses `lunarNodesPositionType = .True` to match JHora's `TrueNodes=1` setting. The generated ayanamsa dumps contain true-node longitudes.
+- **Divisional parity**: JHora author variants use a continuous parivritti sequence across source-sign pairs with reversed amsa order and longitude in even signs. D108 uses traditional D9 followed by traditional D12. Divisional dump longitudes are minute-rounded, so longitude and cusp comparisons allow `30″ + D × planetTolerance`.
 - **`.customStar` ayanamsa** is computed as `tropical_star_longitude - siderealLongitude` using `swe_fixstar2_ut` with `SEFLG_NONUT | SEFLG_NOABERR | SEFLG_NOGDEFL` (geometric position on mean ecliptic). This matches JHora's custom-star calculation to < 0.1″.
 - **Deluce** uses `SE_SIDM_USER` with `t0=1721057.5, ayan_t0=-0.006134` instead of `SE_SIDM_DELUCE` because JHora uses a slightly different epoch constant (22″ offset vs Swiss).
 - **Deva-datta** uses `SE_SIDM_USER` with `t0=swe_julday(313,1,1,0,SE_JUL_CAL), ayan_t0=0.0018`. JHora's Devadatta uses ephemeris-based precession, not the linear Newcomb formula. The linear formula (397 AD, 50.2388475″/yr) gives a different result; the equivalent Swiss epoch is 313 AD.

@@ -502,7 +502,7 @@ extension DivisionalChart {
     private func signSaptamsa(sourceSign sign: Int, offset: Double) -> Int {
         switch saptamsaVariant {
         case .parasara: return Varga.saptamsa(sign: sign, offset: offset, divisions: 7)
-        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 7, evenStart: 7)
+        case .jhoraAuthor: return Varga.jhoraSourceSignReversal(sign: sign, offset: offset, divisions: 7, evenStart: 7)
         }
     }
 
@@ -559,7 +559,10 @@ extension DivisionalChart {
     private func signAshtottaramsa(sourceSign sign: Int, offset: Double) -> Int {
         switch ashtottaramsaVariant {
         case .regular: return Varga.regular(sign: sign, offset: offset, divisions: 108)
-        case .jhoraAuthor: return Varga.jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 108)
+        case .jhoraAuthor:
+            let navamsaSign = Varga.regular(sign: sign, offset: offset, divisions: 9)
+            let navamsaOffset = (offset * 9.0).truncatingRemainder(dividingBy: 30.0)
+            return Varga.dwadasamsa(sign: navamsaSign, offset: navamsaOffset, divisions: 12)
         }
     }
 

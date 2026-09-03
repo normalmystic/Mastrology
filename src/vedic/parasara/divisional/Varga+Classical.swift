@@ -43,10 +43,20 @@ extension Varga {
         return add(zh, p)
     }
 
- /// Generic JHora/P.V.R. even-sign reversal shape: odd signs count forward from
- /// the source sign; even signs start from the reverse `evenStart` and count
- /// backward.
-    static func jhoraEvenSignReversal(sign: Int, offset: Double, divisions: Int, evenStart: Int = 1) -> Int {
+ /// Generic JHora/P.V.R. parivritti even-sign reversal: the zodiac sequence
+ /// advances continuously across pairs of source signs, while amsa order is
+ /// reversed within every even sign.
+    static func jhoraEvenSignReversal(sign: Int, offset: Double, divisions: Int) -> Int {
+        let zeroBasedSign = sign - 1
+        let zeroBasedPart = part(offset: offset, divisions: divisions) - 1
+        let pairBase = (zeroBasedSign / 2) * divisions * 2
+        let sequenceIndex = zeroBasedSign.isMultiple(of: 2)
+            ? pairBase + zeroBasedPart
+            : pairBase + divisions * 2 - zeroBasedPart - 1
+        return sequenceIndex % 12 + 1
+    }
+
+    static func jhoraSourceSignReversal(sign: Int, offset: Double, divisions: Int, evenStart: Int) -> Int {
         let p = part(offset: offset, divisions: divisions)
         if isOdd(sign) {
             return add(sign, p)
@@ -87,7 +97,7 @@ extension Varga {
  /// P.V.R./JHora author-recommended D-10: odd signs count forward from the
  /// source sign; even signs start from the reverse 9th sign and count backward.
     static func dasamsaJHora(sign: Int, offset: Double) -> Int {
-        jhoraEvenSignReversal(sign: sign, offset: offset, divisions: 10, evenStart: 9)
+        jhoraSourceSignReversal(sign: sign, offset: offset, divisions: 10, evenStart: 9)
     }
 
  /// Rath D-11 reverses the source sign's distance from Aries before counting
