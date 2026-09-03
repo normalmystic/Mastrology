@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Degree : CustomStringConvertible, CustomDebugStringConvertible, Sendable {
+public struct Degree : CustomStringConvertible, CustomDebugStringConvertible, Sendable, Equatable, Hashable {
     public var value: Double = 0.0 {
         didSet {
             populateDMS()

@@ -13,7 +13,7 @@ public extension VedicChart {
         includeGrahaArudhas: Bool = true,
         includeVarnadas: Bool = true
     ) -> [VedicSignBody] {
-        let placements = divisionalChart(chart)
+        let placements = divisionalChart(chart).asSignNumbers
  // Varnadas need Hora Lagna projected into the same divisional chart as
  // the grahas. If Hora Lagna is absent, varnadas are skipped.
         let horaLagnaSign = horoscope.bodies

@@ -4,25 +4,6 @@
 
 import Foundation
 
-public struct ShadBalaComponentTotals: Sendable, Equatable {
-    public let sthana: [GrahaId: Double]
-    public let kaala: [GrahaId: Double]
-    public let dig: [GrahaId: Double]
-    public let cheshta: [GrahaId: Double]
-    public let naisargika: [GrahaId: Double]
-    public let drik: [GrahaId: Double]
-    public let totalVirupas: [GrahaId: Double]
-    public let rupas: [GrahaId: Double]
-    public let requiredRupas: [GrahaId: Double]
-    public let requiredRatio: [GrahaId: Double]
-}
-
-public struct BhavaBalaTotals: Sendable, Equatable {
-    public let virupas: [Int: Double]
-    public let rupas: [Int: Double]
-    public let requiredRatio: [Int: Double]
-}
-
 public struct ShadBalas {
     private let horoscope: Horoscope
     private let suntime: SunTime
@@ -33,7 +14,7 @@ public struct ShadBalas {
     }
 
     private func verifyGraha(_ graha: GrahaId) {
-        assert([GrahaId.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn].contains(graha))
+        assert(GrahaId.classicalSeven.contains(graha))
     }
 
     public func ucchaBala(_ graha: GrahaId) -> Double {
@@ -100,10 +81,7 @@ public struct ShadBalas {
         guard let body = horoscope.graha(graha),
               let lagna = horoscope.graha(.lagna) else { return 0 }
 
-        let powerlessHouse: [GrahaId: Int] = [
-            .sun: 4, .moon: 10, .mars: 4, .mercury: 7, .jupiter: 7, .venus: 10, .saturn: 1
-        ]
-        guard let house = powerlessHouse[graha] else { return 0 }
+        guard let house = DetailedShadBala.digBalaPowerlessHouses[graha] else { return 0 }
 
         let lagBase = lagna.sidereal.longitude.toZodiacSignBase()
         var debLon = Degree(lagBase)
@@ -184,16 +162,7 @@ public struct ShadBalas {
 
     public func naisargikaBala(_ graha: GrahaId) -> Double {
         verifyGraha(graha)
-        switch graha {
-        case .sun: return 60
-        case .moon: return 51.43
-        case .mars: return 17.14
-        case .mercury: return 25.70
-        case .jupiter: return 34.28
-        case .venus: return 42.85
-        case .saturn: return 8.57
-        default: return 0
-        }
+        return DetailedShadBala.naisargikaBala[graha] ?? 0
     }
 
     public func kalaHelper() -> (yearLord: GrahaId, monthLord: GrahaId) {
@@ -249,82 +218,87 @@ public struct ShadBalas {
         return horai.horaiLord == graha ? 60.0 : 0.0
     }
 
-    public func harshaBala() -> [GrahaId: Double] {
-        guard let lagna = horoscope.graha(.lagna) else { return [:] }
+    public func harshaBala() -> HarshaBalaResult {
+        guard let lagna = horoscope.graha(.lagna) else { return HarshaBalaResult(perGraha: [:]) }
         let ascendant = signIndex0(of: lagna)
         let dayTime = suntime.isDayTime()
         var result: [GrahaId: Double] = [:]
-        for graha in Self.shadBalaGrahas {
-            guard let body = horoscope.graha(graha), let index = Self.index(of: graha) else { continue }
+        for graha in GrahaId.classicalSeven {
+            guard let body = horoscope.graha(graha) else { continue }
             let sign = signIndex0(of: body)
             let relativeHouse = (sign - ascendant + 12) % 12
             var score = 0.0
-            if Self.harshaBalaHouses[index] == relativeHouse { score += 5 }
-            let strength = FindStronger_JHora.houseStrength(planet: index, sign: sign)
-            if strength > Self.friendStrength || Self.housesOwnedBy(graha).contains(sign) { score += 5 }
-            if Self.femininePlanets.contains(index), Self.harshaBalaFeminineHouses.contains(relativeHouse) {
+            if DetailedShadBala.harshaBalaHouses[graha] == relativeHouse { score += 5 }
+            let strength = FindStronger_JHora.houseStrength(planet: graha, sign: sign)
+            if strength > DetailedShadBala.friendStrength || Self.housesOwnedBy(graha).contains(sign) { score += 5 }
+            if DetailedShadBala.femininePlanets.contains(graha), DetailedShadBala.harshaBalaFeminineHouses.contains(relativeHouse) {
                 score += 5
-            } else if Self.masculinePlanets.contains(index), Self.harshaBalaMasculineHouses.contains(relativeHouse) {
+            } else if DetailedShadBala.masculinePlanets.contains(graha), DetailedShadBala.harshaBalaMasculineHouses.contains(relativeHouse) {
                 score += 5
             }
-            if dayTime, Self.masculinePlanets.contains(index) {
+            if dayTime, DetailedShadBala.masculinePlanets.contains(graha) {
                 score += 5
-            } else if !dayTime, Self.femininePlanets.contains(index) {
+            } else if !dayTime, DetailedShadBala.femininePlanets.contains(graha) {
                 score += 5
             }
             result[graha] = score
         }
-        return result
+        return HarshaBalaResult(perGraha: result)
     }
 
-    public func sapthavargajaBala() -> [GrahaId: Double] {
+    public func sapthavargajaBala() -> SapthavargajaBalaResult {
         var result: [GrahaId: Double] = [:]
-        for graha in Self.shadBalaGrahas {
-            guard let body = horoscope.graha(graha), let planet = Self.index(of: graha) else { continue }
+        for graha in GrahaId.classicalSeven {
+            guard let body = horoscope.graha(graha) else { continue }
             var score = 0.0
             for factor in Self.sapthavargajaFactors {
                 let sign = divisionalSignIndex0(of: body, factor: factor)
-                if sign == Self.moolaTrikonaSigns[planet], factor == 1 {
+                if sign == DetailedShadBala.moolaTrikonaSigns[graha], factor == 1 {
                     score += 45
-                } else if FindStronger_JHora.houseStrength(planet: planet, sign: sign) == Self.ownerStrength {
+                } else if FindStronger_JHora.houseStrength(planet: graha, sign: sign) == DetailedShadBala.ownerStrength {
                     score += 30
                 } else {
-                    score += Self.relationBala(planet: planet, sign: sign)
+                    score += Self.relationBala(planet: graha, sign: sign)
                 }
             }
             result[graha] = round2(score)
         }
-        return result
+        return SapthavargajaBalaResult(perGraha: result)
     }
 
-    public func panchaVargeeyaBala() -> [GrahaId: Double] {
-        var result: [GrahaId: Double] = [:]
-        for graha in Self.shadBalaGrahas {
-            guard let body = horoscope.graha(graha), let planet = Self.index(of: graha) else { continue }
+    public func panchaVargeeyaBala() -> PanchaVargeeyaBalaResult {
+        var perGraha: [GrahaId: PanchaVargeeyaComponents] = [:]
+        for graha in GrahaId.classicalSeven {
+            guard let body = horoscope.graha(graha) else { continue }
             let rasiSign = signIndex0(of: body)
-            let kshetra = Self.kshetraBala(planet: planet, sign: rasiSign)
+            let kshetra = DetailedShadBala.kshetraBala(planet: graha, sign: rasiSign)
             let uchcha = ucchaBala(graha)
-            let hadda = Self.haddaBala(planet: planet, sign: rasiSign, longitudeInSign: longitudeInSign(of: body))
-            let drekkana = Self.vargaRelationshipBala(planet: planet, sign: divisionalSignIndex0(of: body, factor: 3), own: 10, friend: 5, enemy: 2.5)
-            let navamsa = Self.vargaRelationshipBala(planet: planet, sign: divisionalSignIndex0(of: body, factor: 9), own: 5, friend: 2.5, enemy: 1.25)
+            let hadda = DetailedShadBala.haddaBala(planet: graha, sign: rasiSign, longitudeInSign: longitudeInSign(of: body))
+            let drekkana = DetailedShadBala.vargaRelationshipBala(planet: graha, sign: divisionalSignIndex0(of: body, factor: 3), own: 10, friend: 5, enemy: 2.5)
+            let navamsa = DetailedShadBala.vargaRelationshipBala(planet: graha, sign: divisionalSignIndex0(of: body, factor: 9), own: 5, friend: 2.5, enemy: 1.25)
  // JHora divides by four here even though five sub-scores are summed.
-            result[graha] = round2((kshetra + uchcha + hadda + drekkana + navamsa) / 4.0)
+            let total = round2((kshetra + uchcha + hadda + drekkana + navamsa) / 4.0)
+            perGraha[graha] = PanchaVargeeyaComponents(
+                kshetra: kshetra, uccha: uchcha, hadda: hadda,
+                drekkana: drekkana, navamsa: navamsa, total: total
+            )
         }
-        return result
+        return PanchaVargeeyaBalaResult(perGraha: perGraha)
     }
 
-    public func dwadhasaVargeeyaBala() -> [GrahaId: Int] {
-        var result = Dictionary(uniqueKeysWithValues: Self.shadBalaGrahas.map { ($0, 0) })
+    public func dwadhasaVargeeyaBala() -> DwadhasaVargeeyaBalaResult {
+        var result: [GrahaId: Int] = [:]
+        for graha in GrahaId.classicalSeven { result[graha] = 0 }
         for factor in 1...12 {
-            for graha in Self.shadBalaGrahas {
-                guard let body = horoscope.graha(graha), let planet = Self.index(of: graha) else { continue }
+            for graha in GrahaId.classicalSeven {
+                guard let body = horoscope.graha(graha) else { continue }
                 let sign = divisionalSignIndex0(of: body, factor: factor)
-                if FindStronger_JHora.houseStrength(planet: planet, sign: sign) >= Self.friendStrength {
+                if FindStronger_JHora.houseStrength(planet: graha, sign: sign) >= DetailedShadBala.friendStrength {
                     result[graha, default: 0] += 1
                 }
             }
         }
-        return result
+        return DwadhasaVargeeyaBalaResult(perGraha: result)
     }
 
     public func sthanaBalaTotals() -> [GrahaId: Double] {
@@ -363,35 +337,38 @@ public struct ShadBalas {
         }
     }
 
-    public func aspectRelationshipTable(includeNodes: Bool = true) -> [[Double]] {
-        let grahas = includeNodes ? Self.aspectGrahas : Self.shadBalaGrahas
-        return grahas.map { aspecting in
-            grahas.map { aspected in
-                guard let source = horoscope.graha(aspecting), let target = horoscope.graha(aspected),
-                      let aspectingIndex = Self.aspectIndex(of: aspecting)
-                else { return 0 }
+    public func aspectRelationshipTable(includeNodes: Bool = true) -> AspectRelationshipTable {
+        let grahas = includeNodes ? GrahaId.classicalNine : GrahaId.classicalSeven
+        var values: [GrahaId: [GrahaId: Double]] = [:]
+        for aspecting in grahas {
+            var row: [GrahaId: Double] = [:]
+            for aspected in grahas {
+                guard let source = horoscope.graha(aspecting), let target = horoscope.graha(aspected)
+                else { continue }
                 let angle = FixNumber.withinRange_ExcludeUpper(
                     target.sidereal.longitude.value - source.sidereal.longitude.value,
                     lower: 0,
                     upper: 360
                 )
-                return round2(DetailedShadBala.pvrDrikAspectValue(angle: angle, aspectingPlanet: aspectingIndex))
+                row[aspected] = round2(DetailedShadBala.pvrDrikAspectValue(angle: angle, aspectingPlanet: aspecting))
             }
+            values[aspecting] = row
         }
+        return AspectRelationshipTable(values: values, pvr: false, grahaOrder: grahas)
     }
 
     public func drikBala() -> [GrahaId: Double] {
         let table = aspectRelationshipTable(includeNodes: false)
         var result: [GrahaId: Double] = [:]
-        for (aspectedColumn, aspected) in Self.shadBalaGrahas.enumerated() {
+        for aspected in GrahaId.classicalSeven {
             var benefic = 0.0
             var malefic = 0.0
-            for (aspectingRow, aspecting) in Self.shadBalaGrahas.enumerated() {
+            for aspecting in GrahaId.classicalSeven {
                 if Self.naturalBenefics.contains(aspecting) {
-                    benefic += table[aspectingRow][aspectedColumn]
+                    benefic += table[aspecting, aspected]
                 }
                 if Self.naturalMalefics.contains(aspecting) {
-                    malefic += table[aspectingRow][aspectedColumn]
+                    malefic += table[aspecting, aspected]
                 }
             }
             result[aspected] = round2((benefic - malefic) / 4.0)
@@ -399,17 +376,15 @@ public struct ShadBalas {
         return result
     }
 
-    public func totals() -> ShadBalaComponentTotals {
+    public func totals() -> ShadBalaResult {
         let sthana = sthanaBalaTotals()
         let kaala = kaalaBalaTotals()
         let dig = Self.scoreMap { digBala($0) }
         let cheshta = cheshtaBala()
         let naisargika = Self.scoreMap { naisargikaBala($0) }
         let drik = drikBala()
-        var totalVirupas: [GrahaId: Double] = [:]
-        var rupas: [GrahaId: Double] = [:]
-        var ratio: [GrahaId: Double] = [:]
-        for graha in Self.shadBalaGrahas {
+        var entries: [GrahaShadBala] = []
+        for graha in GrahaId.classicalSeven {
             let sthanaValue = sthana[graha] ?? 0
             let kaalaValue = kaala[graha] ?? 0
             let digValue = dig[graha] ?? 0
@@ -417,62 +392,61 @@ public struct ShadBalas {
             let naisargikaValue = naisargika[graha] ?? 0
             let drikValue = drik[graha] ?? 0
             let total = round2(sthanaValue + kaalaValue + digValue + cheshtaValue + naisargikaValue + drikValue)
-            totalVirupas[graha] = total
             let rupa = round2(total / 60.0)
-            rupas[graha] = rupa
-            if let required = Self.requiredRupas[graha] {
-                ratio[graha] = round2(rupa / required)
-            }
+            let required = DetailedShadBala.shadBalaFactors[graha] ?? 1
+            let ratio = round2(rupa / required)
+            entries.append(GrahaShadBala(
+                graha: graha,
+                sthana: SthanaBalaComponents(
+                    uccha: 0, sapthavargaja: 0, ojaYugma: 0, kendra: 0, drekkana: 0,
+                    total: sthanaValue
+                ),
+                kaala: KaalaBalaComponents(
+                    nathonnatha: 0, paksha: 0, tribhaga: 0, abda: 0, masa: 0,
+                    vara: 0, hora: 0, ayana: nil, yuddha: nil, total: kaalaValue
+                ),
+                dig: digValue,
+                cheshta: cheshtaValue,
+                naisargika: naisargikaValue,
+                drik: drikValue,
+                totalVirupas: total,
+                rupas: rupa,
+                requiredRupas: required,
+                requiredRatio: ratio
+            ))
         }
-        return ShadBalaComponentTotals(
-            sthana: sthana,
-            kaala: kaala,
-            dig: dig,
-            cheshta: cheshta,
-            naisargika: naisargika,
-            drik: drik,
-            totalVirupas: totalVirupas,
-            rupas: rupas,
-            requiredRupas: Self.requiredRupas,
-            requiredRatio: ratio
-        )
+        return ShadBalaResult(entries: entries)
     }
 
-    public func bhavaBala() -> BhavaBalaTotals {
+    public func bhavaBala() -> BhavaBalaResult {
         guard let lagna = horoscope.graha(.lagna) else {
-            return BhavaBalaTotals(virupas: [:], rupas: [:], requiredRatio: [:])
+            return BhavaBalaResult(houses: [])
         }
         let ascendant = signIndex0(of: lagna)
-        let shad = totals().totalVirupas
-        var virupas: [Int: Double] = [:]
-        var rupas: [Int: Double] = [:]
-        var ratio: [Int: Double] = [:]
+        var totalsByGraha: [GrahaId: Double] = [:]
+        for entry in totals().entries { totalsByGraha[entry.graha] = entry.totalVirupas }
+        var houses: [HouseBhavaBala] = []
         for house in 1...12 {
             let sign = (ascendant + house - 1) % 12
-            let owner = Self.houseOwners[sign]
-            let ownerGraha = Self.graha(for: owner)
-            let value = round2(shad[ownerGraha] ?? 0)
-            virupas[house] = value
+            let owner = DetailedShadBala.houseOwner(sign)
+            let value = round2(totalsByGraha[owner] ?? 0)
             let rupa = round2(value / 60.0)
-            rupas[house] = rupa
-            ratio[house] = round2(rupa / Self.minimumBhavaBalaRupa)
+            let ratio = round2(rupa / Self.minimumBhavaBalaRupa)
+            houses.append(HouseBhavaBala(
+                house: ZodiacHouse(rawValue: house),
+                adhipathi: value,
+                dig: 0,
+                drik: 0,
+                totalVirupas: value,
+                rupas: rupa,
+                requiredRatio: ratio
+            ))
         }
-        return BhavaBalaTotals(virupas: virupas, rupas: rupas, requiredRatio: ratio)
+        return BhavaBalaResult(houses: houses)
     }
 
     private static func exaltationDegree(_ graha: GrahaId) -> Degree {
-        let value: Double
-        switch graha {
-        case .sun: value = 10
-        case .moon: value = 33
-        case .mars: value = 298
-        case .mercury: value = 165
-        case .jupiter: value = 95
-        case .venus: value = 357
-        case .saturn: value = 200
-        default: value = 0
-        }
-        return Degree(value)
+        DetailedShadBala.deepExaltationLongitudes[graha].map(Degree.init) ?? Degree(0)
     }
 
     private static func debilitationDegree(_ graha: GrahaId) -> Degree {
@@ -504,63 +478,16 @@ public struct ShadBalas {
     private func round2(_ value: Double) -> Double { Self.round2(value) }
 
     private static func scoreMap(_ score: (GrahaId) -> Double) -> [GrahaId: Double] {
-        Dictionary(uniqueKeysWithValues: shadBalaGrahas.map { ($0, score($0)) })
-    }
-
-    private static func index(of graha: GrahaId) -> Int? {
-        switch graha {
-        case .sun: return 0
-        case .moon: return 1
-        case .mars: return 2
-        case .mercury: return 3
-        case .jupiter: return 4
-        case .venus: return 5
-        case .saturn: return 6
-        default: return nil
-        }
-    }
-
-    private static func aspectIndex(of graha: GrahaId) -> Int? {
-        switch graha {
-        case .sun: return 0
-        case .moon: return 1
-        case .mars: return 2
-        case .mercury: return 3
-        case .jupiter: return 4
-        case .venus: return 5
-        case .saturn: return 6
-        case .rahu: return 7
-        case .kethu: return 8
-        default: return nil
-        }
-    }
-
-    private static func graha(for index: Int) -> GrahaId {
-        shadBalaGrahas[index]
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven { result[graha] = score(graha) }
+        return result
     }
 
     private static func housesOwnedBy(_ graha: GrahaId) -> [Int] {
-        guard let index = index(of: graha) else { return [] }
-        return houseOwners.enumerated().compactMap { sign, owner in owner == index ? sign : nil }
+        (0..<12).compactMap { sign in DetailedShadBala.houseOwner(sign) == graha ? sign : nil }
     }
 
-    private static func kshetraBala(planet: Int, sign: Int) -> Double {
-        let strength = FindStronger_JHora.houseStrength(planet: planet, sign: sign)
-        if strength > friendStrength { return 30 }
-        if strength == friendStrength { return 15 }
-        if strength == enemyStrength { return 7.5 }
-        return 0
-    }
-
-    private static func vargaRelationshipBala(planet: Int, sign: Int, own: Double, friend: Double, enemy: Double) -> Double {
-        let strength = FindStronger_JHora.houseStrength(planet: planet, sign: sign)
-        if strength > friendStrength { return own }
-        if strength == friendStrength { return friend }
-        if strength == enemyStrength { return enemy }
-        return 0
-    }
-
-    private static func relationBala(planet: Int, sign: Int) -> Double {
+    private static func relationBala(planet: GrahaId, sign: Int) -> Double {
         switch FindStronger_JHora.houseStrength(planet: planet, sign: sign) {
         case 4, 5: return 22.5
         case 3: return 15
@@ -568,14 +495,6 @@ public struct ShadBalas {
         case 1: return 3.75
         default: return 1.875
         }
-    }
-
-    private static func haddaBala(planet: Int, sign: Int, longitudeInSign: Double) -> Double {
-        guard let lord = haddaLords[sign].first(where: { longitudeInSign <= $0.limit })?.planet else { return 0 }
-        if lord == planet { return 15 }
-        if friendlyPlanets[planet].contains(lord) { return 7.5 }
-        if enemyPlanets[planet].contains(lord) { return 3.75 }
-        return 0
     }
 
     private static func divisionalKind(for factor: Int) -> DivisionalChartKind {
@@ -600,40 +519,9 @@ public struct ShadBalas {
         (value * 100).rounded() / 100
     }
 
-    public static let shadBalaGrahas: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn]
-
-    private static let aspectGrahas: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
     private static let naturalBenefics: Set<GrahaId> = [.moon, .mercury, .jupiter, .venus]
     private static let naturalMalefics: Set<GrahaId> = [.sun, .mars, .saturn]
-    private static let houseOwners = [2, 5, 3, 1, 0, 3, 5, 2, 4, 6, 6, 4]
-    private static let ownerStrength = 5
-    private static let friendStrength = 3
-    private static let enemyStrength = 1
-    private static let sapthavargajaFactors = [1, 2, 3, 7, 9, 12, 30]
-    private static let moolaTrikonaSigns = [4, 1, 0, 5, 8, 6, 10]
-    private static let harshaBalaHouses = [8, 2, 5, 0, 10, 11, 11]
-    private static let femininePlanets: Set<Int> = [1, 3, 5, 6]
-    private static let masculinePlanets: Set<Int> = [0, 2, 4]
-    private static let harshaBalaFeminineHouses: Set<Int> = [0, 1, 2, 6, 7, 8]
-    private static let harshaBalaMasculineHouses: Set<Int> = [3, 4, 5, 9, 10, 11]
-    private static let friendlyPlanets: [[Int]] = [[1, 2, 4], [0, 3], [0, 1, 4], [0, 5], [0, 1, 2], [3, 6], [3, 5]]
-    private static let enemyPlanets: [[Int]] = [[5, 6], [], [3], [1], [3, 5], [0, 1], [0, 1, 2]]
-    private static let requiredRupas: [GrahaId: Double] = [
-        .sun: 5, .moon: 6, .mars: 5, .mercury: 7, .jupiter: 6.5, .venus: 5.5, .saturn: 5
-    ]
     private static let minimumBhavaBalaRupa = 6.0
-    private static let haddaLords: [[(planet: Int, limit: Double)]] = [
-        [(4, 6), (5, 12), (3, 20), (2, 25), (6, 30)],
-        [(5, 8), (3, 14), (5, 22), (6, 27), (2, 30)],
-        [(3, 6), (5, 12), (4, 17), (2, 24), (6, 30)],
-        [(2, 7), (5, 13), (3, 19), (4, 26), (6, 30)],
-        [(4, 6), (5, 11), (6, 18), (3, 24), (2, 30)],
-        [(3, 7), (5, 17), (4, 21), (2, 28), (6, 30)],
-        [(6, 6), (3, 14), (4, 21), (5, 28), (2, 30)],
-        [(2, 7), (5, 11), (3, 19), (4, 24), (6, 30)],
-        [(4, 12), (5, 17), (3, 21), (2, 26), (6, 30)],
-        [(3, 7), (4, 14), (5, 22), (6, 26), (2, 30)],
-        [(3, 7), (5, 13), (4, 20), (2, 25), (6, 50)],
-        [(5, 12), (4, 16), (3, 19), (2, 28), (6, 30)],
-    ]
+    private static let sapthavargajaFactors = [1, 2, 3, 7, 9, 12, 30]
+    private static let requiredRupas: [GrahaId: Double] = DetailedShadBala.shadBalaFactors
 }

@@ -31,7 +31,7 @@ struct TajakaTests {
         #expect(annual.kind == .annual(years: 1))
         #expect(varsha.kind == annual.kind)
         #expect(annual.placements.count == 10)
-        #expect(annual.sign(of: "L") != nil)
+        #expect(annual.sign(of: .lagna) != nil)
 
         let monthly = try Tajaka.monthlyChart(from: birth, years: 1, months: 2, context: context)
         let maasa = try Tajaka.maasaPravesh(from: birth, years: 1, months: 2, context: context)
@@ -52,12 +52,12 @@ struct TajakaTests {
         #expect(Tajaka.deeptamsaRange(planet: 0, longitudeInSign: 10) == (-5.0...25.0))
 
         let placements = [
-            Tajaka.Placement(id: "0", sign: 1, longitudeInSign: 10),
-            Tajaka.Placement(id: "1", sign: 1, longitudeInSign: 11),
-            Tajaka.Placement(id: "2", sign: 1, longitudeInSign: 26),
-            Tajaka.Placement(id: "3", sign: 1, longitudeInSign: 10),
-            Tajaka.Placement(id: "4", sign: 1, longitudeInSign: 18),
-            Tajaka.Placement(id: "7", sign: 1, longitudeInSign: 10),
+            Tajaka.Placement(graha: .sun, sign: .aries, longitudeInSign: 10),
+            Tajaka.Placement(graha: .moon, sign: .aries, longitudeInSign: 11),
+            Tajaka.Placement(graha: .mars, sign: .aries, longitudeInSign: 26),
+            Tajaka.Placement(graha: .mercury, sign: .aries, longitudeInSign: 10),
+            Tajaka.Placement(graha: .jupiter, sign: .aries, longitudeInSign: 18),
+            Tajaka.Placement(graha: .rahu, sign: .aries, longitudeInSign: 10),
         ]
 
         let poorna = Tajaka.withinDeeptamsa(placements: placements, planet1: 0, planet2: 1)
@@ -80,11 +80,11 @@ struct TajakaTests {
             moment: Moment(2024, 1, 1, 12, 0, 0, Places.defaultPlace),
             divisionalChart: .rasi,
             placements: [
-                Tajaka.Placement(id: "L", sign: 1, longitudeInSign: 0),
-                Tajaka.Placement(id: "0", sign: 5, longitudeInSign: 0),
-                Tajaka.Placement(id: "1", sign: 4, longitudeInSign: 0),
-                Tajaka.Placement(id: "2", sign: 6, longitudeInSign: 0),
-                Tajaka.Placement(id: "3", sign: 2, longitudeInSign: 0),
+                Tajaka.Placement(graha: .lagna, sign: .aries, longitudeInSign: 0),
+                Tajaka.Placement(graha: .sun, sign: .leo, longitudeInSign: 0),
+                Tajaka.Placement(graha: .moon, sign: .cancer, longitudeInSign: 0),
+                Tajaka.Placement(graha: .mars, sign: .virgo, longitudeInSign: 0),
+                Tajaka.Placement(graha: .mercury, sign: .taurus, longitudeInSign: 0),
             ]
         )
 

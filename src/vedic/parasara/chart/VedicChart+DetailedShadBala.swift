@@ -1,37 +1,37 @@
 public extension VedicChart {
-    func shadBala() -> [[Double]] {
+    func shadBala() -> ShadBalaResult {
         DetailedShadBala(horoscope).shadBala()
     }
 
-    func bhavaBala() -> [[Double]] {
+    func bhavaBala() -> BhavaBalaResult {
         DetailedShadBala(horoscope).bhavaBala()
     }
 
-    func bhavaDrishtiBala() -> [Double] {
+    func bhavaDrishtiBala() -> BhavaDrishtiBalaResult {
         DetailedShadBala(horoscope).bhavaDrishtiBala()
     }
 
-    func panchaVargeeyaBala() -> [Int: Double] {
+    func panchaVargeeyaBala() -> PanchaVargeeyaBalaResult {
         DetailedShadBala(horoscope).panchaVargeeyaBala()
     }
 
-    func dwadhasaVargeeyaBala() -> [Int: Int] {
+    func dwadhasaVargeeyaBala() -> DwadhasaVargeeyaBalaResult {
         DetailedShadBala(horoscope).dwadhasaVargeeyaBala()
     }
 
-    func harshaBala() -> [Int: Double] {
+    func harshaBala() -> HarshaBalaResult {
         DetailedShadBala(horoscope).harshaBala()
     }
 
-    func planetAspectRelationshipTable() -> [[Double]] {
+    func planetAspectRelationshipTable() -> AspectRelationshipTable {
         DetailedShadBala(horoscope).aspectRelationshipTable()
     }
 
-    func planetAspectRelationshipTablePVR() -> [[Int]] {
+    func planetAspectRelationshipTablePVR() -> AspectRelationshipTable {
         DetailedShadBala(horoscope).aspectRelationshipTablePVR()
     }
 
-    func bhaavaMadhya(_ houseSystem: HouseSystem) -> [Double] {
+    func bhaavaMadhya(_ houseSystem: HouseSystem) -> BhaavaMadhyas {
         DetailedShadBala(horoscope).bhaavaMadhya(houseSystem)
     }
 

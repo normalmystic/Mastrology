@@ -18,7 +18,7 @@ struct BhavaChartTests {
         let chart = VedicChart(horoscope)
         #expect(chart.bhavaSign(forHouse: 1) == 2)
         #expect(chart.bhavaSign(of: .sun) == 2)
-        #expect(chart.bhavaChart()[.sun] == 2)
-        #expect(BhavaChart(horoscope).sign(of: .sun) == 2)
+        #expect(chart.bhavaChart()[.sun] == .taurus)
+        #expect(BhavaChart(horoscope).sign(of: .sun) == .taurus)
     }
 }

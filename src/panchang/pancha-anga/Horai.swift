@@ -40,7 +40,7 @@ public struct Horai {
         return slots
     }
 
-    public func getHoraCuspsUt() -> [Double] {
+    public func getHoraCuspsUt() -> [JulianDay] {
         divisions.getCuspsUt(dayParts: 12, type: divisions.sunTimings.HoraType)
     }
 

@@ -60,7 +60,7 @@ struct ChartIntegrationGoldenTests {
         ]
         let d9 = chart().divisionalChart(.navamsa)
         for (id, sign0) in expected {
-            #expect(d9[id] == sign0 + 1, "D-9 of \(id): expected \(sign0 + 1), got \(String(describing: d9[id]))")
+            #expect(d9[id]?.rawValue == sign0 + 1, "D-9 of \(id): expected \(sign0 + 1), got \(String(describing: d9[id]))")
         }
     }
 

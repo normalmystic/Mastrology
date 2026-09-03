@@ -85,9 +85,9 @@ struct SudarsanaChakraDasa: DasaTimelineSourceContext {
         let base: (Int, Int, Int)
         if antardhasaFromLord {
             let lords = (
-                RasiDasaSupport.standardHouseOwners[triple.0],
-                RasiDasaSupport.standardHouseOwners[triple.1],
-                RasiDasaSupport.standardHouseOwners[triple.2]
+                RasiDasaSupport.standardHouseOwner(triple.0),
+                RasiDasaSupport.standardHouseOwner(triple.1),
+                RasiDasaSupport.standardHouseOwner(triple.2)
             )
             base = (
                 chart.house(ofPlanet: lords.0) ?? triple.0,

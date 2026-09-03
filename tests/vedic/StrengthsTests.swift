@@ -136,21 +136,21 @@ struct StrengthsTests {
         let h = VedicCalc().generate(for: Moment(2024, 1, 1, 12, 0, 0, Places.defaultPlace))
         let balas = ShadBalas(h)
 
-        #expect(balas.harshaBala().count == 7)
-        #expect(balas.sapthavargajaBala().count == 7)
-        #expect(balas.panchaVargeeyaBala().count == 7)
-        #expect(balas.dwadhasaVargeeyaBala().count == 7)
-        #expect(balas.aspectRelationshipTable().count == 9)
-        #expect(balas.aspectRelationshipTable().allSatisfy { $0.count == 9 })
+        #expect(balas.harshaBala().perGraha.count == 7)
+        #expect(balas.sapthavargajaBala().perGraha.count == 7)
+        #expect(balas.panchaVargeeyaBala().perGraha.count == 7)
+        #expect(balas.dwadhasaVargeeyaBala().perGraha.count == 7)
+        #expect(balas.aspectRelationshipTable().asMatrix.count == 9)
+        #expect(balas.aspectRelationshipTable().asMatrix.allSatisfy { $0.count == 9 })
 
         let totals = balas.totals()
-        #expect(totals.totalVirupas.count == 7)
-        #expect(totals.rupas[.sun].map { $0 > 0 } ?? false)
-        #expect(totals.requiredRatio[.sun].map { $0 > 0 } ?? false)
+        #expect(totals.entries.count == 7)
+        #expect(totals[.sun].map { $0.rupas > 0 } ?? false)
+        #expect(totals[.sun].map { $0.requiredRatio > 0 } ?? false)
 
         let bhava = balas.bhavaBala()
-        #expect(bhava.virupas.count == 12)
-        #expect(bhava.rupas[1].map { $0 > 0 } ?? false)
+        #expect(bhava.houses.count == 12)
+        #expect(bhava[1].map { $0.rupas > 0 } ?? false)
     }
 
     @Test("Default strength options expose co-lord rule ladder")

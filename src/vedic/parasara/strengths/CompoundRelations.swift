@@ -1,42 +1,43 @@
 
 extension DetailedShadBala {
-    func compoundRelationships() -> [[Int]] {
+    func compoundRelationships() -> RelationshipMatrix {
         let hToP = houseToPlanetList()
         let pToH = planetToHouse(hToP: hToP)
         let tempFriends = temporaryRelationships(hToP: hToP, pToH: pToH, offsets: Self.temporaryFriendRasiPositions)
         let tempEnemies = temporaryRelationships(hToP: hToP, pToH: pToH, offsets: Self.temporaryEnemyRasiPositions)
-        var result = Array(repeating: Array(repeating: 0, count: 9), count: 9)
-        for planet in Self.aspectGrahas {
-            for other in Self.aspectGrahas {
-                guard planet != other else { continue }
-                result[planet][other] = Self.compoundRelationshipScore(
-                    planet: planet,
+        var values: [GrahaId: [GrahaId: Int]] = [:]
+        for graha in GrahaId.classicalNine {
+            var row: [GrahaId: Int] = [:]
+            for other in GrahaId.classicalNine where other != graha {
+                row[other] = Self.compoundRelationshipScore(
+                    planet: graha,
                     other: other,
-                    isTemporaryFriend: tempFriends[planet, default: []].contains(other),
-                    isTemporaryEnemy: tempEnemies[planet, default: []].contains(other)
+                    isTemporaryFriend: tempFriends[graha, default: []].contains(other),
+                    isTemporaryEnemy: tempEnemies[graha, default: []].contains(other)
                 )
             }
+            values[graha] = row
         }
-        return result
+        return RelationshipMatrix(values: values, grahaOrder: GrahaId.classicalNine)
     }
 
     private static func compoundRelationshipScore(
-        planet: Int,
-        other: Int,
+        planet: GrahaId,
+        other: GrahaId,
         isTemporaryFriend: Bool,
         isTemporaryEnemy: Bool
     ) -> Int {
-        if friendlyPlanets[planet].contains(other) {
+        if friendlyPlanets[planet]?.contains(other) == true {
             if isTemporaryFriend { return 4 }
             if isTemporaryEnemy { return 2 }
         }
 
-        if neutralPlanets[planet].contains(other) {
+        if neutralPlanets[planet]?.contains(other) == true {
             if isTemporaryFriend { return 3 }
             if isTemporaryEnemy { return 1 }
         }
 
-        if enemyPlanets[planet].contains(other) {
+        if enemyPlanets[planet]?.contains(other) == true {
             if isTemporaryFriend { return 2 }
             if isTemporaryEnemy { return 0 }
         }
@@ -45,97 +46,81 @@ extension DetailedShadBala {
     }
 
     func temporaryRelationships(
-        hToP: [String],
-        pToH: [String: Int],
+        hToP: [[GrahaId]],
+        pToH: [GrahaId: Int],
         offsets: [Int]
-    ) -> [Int: Set<Int>] {
-        var result: [Int: Set<Int>] = [:]
-        for planet in Self.aspectGrahas {
-            guard let graha = DasaLordValue.graha(fromIndex: planet),
-                  let house = pToH[DasaLordValue.grahaWireValue(graha)]
-            else { continue }
-            var values: Set<Int> = []
+    ) -> [GrahaId: Set<GrahaId>] {
+        var result: [GrahaId: Set<GrahaId>] = [:]
+        for graha in GrahaId.classicalNine {
+            guard let house = pToH[graha] else { continue }
+            var values: Set<GrahaId> = []
             for offset in offsets {
-                for other in Self.planetTokens(in: hToP[(house + offset) % 12]) where other != planet {
+                for other in hToP[(house + offset) % 12] where other != graha && other.isGrahaUpToKetu {
                     values.insert(other)
                 }
             }
-            result[planet] = values
+            result[graha] = values
         }
         return result
     }
 
-    func planetHouseAspects(hToP: [String]) -> [[Int]] {
+    func planetHouseAspects(hToP: [[GrahaId]]) -> [GrahaId: [Int]] {
         let pToH = planetToHouse(hToP: hToP)
-        let asc = pToH["L"] ?? ascendantSign()
+        let asc = pToH[.lagna] ?? ascendantSign().zeroBased
         let rasiDrishti = Self.rasiDrishti()
-        return Self.sunToSaturn.map { planet in
-            let house = DasaLordValue.graha(fromIndex: planet)
-                .map { pToH[DasaLordValue.grahaWireValue($0)] ?? 0 }
-                ?? 0
-            let grahaRasis = Self.grahaDrishti[planet].map { ($0 + house - 1) % 12 }
+        var result: [GrahaId: [Int]] = [:]
+        for graha in GrahaId.classicalSeven {
+            let house = pToH[graha] ?? 0
+            let grahaRasis = (Self.grahaDrishti[graha] ?? []).map { ($0 + house - 1) % 12 }
             let grahaHouses = grahaRasis.map { ($0 - asc + 12) % 12 }
             let rasiHouses = (rasiDrishti[house] ?? []).map { ($0 - asc + 12) % 12 }
-            return Self.sortedUnique(grahaHouses + rasiHouses)
+            result[graha] = Self.sortedUnique(grahaHouses + rasiHouses)
         }
+        return result
     }
 
-    func bhavaChartHouses() -> [String: (sign: Int, longitude: Double)] {
-        var result: [String: (Int, Double)] = [:]
+    func bhavaChartHouses() -> [GrahaId: (sign: Int, longitude: Double)] {
+        var result: [GrahaId: (Int, Double)] = [:]
         guard let asc = rasiRows.first else { return result }
-        let ascSign = asc.sign - 1
+        let ascSign = asc.signNumber - 1
         let ascLong = asc.longitudeInSign
         let start = ascLong - 15.0
         let end = ascLong + 15.0
         if start < 0 {
-            result["L"] = ((ascSign - 1 + 12) % 12, ascLong)
+            result[.lagna] = ((ascSign - 1 + 12) % 12, ascLong)
             for row in rasiRows.dropFirst() {
-                var sign = row.sign - 1
+                var sign = row.signNumber - 1
                 if row.longitudeInSign > end { sign = (sign + 1) % 12 }
-                result[row.id] = (sign, row.longitudeInSign)
+                result[row.graha] = (sign, row.longitudeInSign)
             }
         } else {
-            result["L"] = (ascSign, ascLong)
+            result[.lagna] = (ascSign, ascLong)
             for row in rasiRows.dropFirst() {
-                var sign = row.sign - 1
+                var sign = row.signNumber - 1
                 if row.longitudeInSign < start { sign = (sign - 1 + 12) % 12 }
-                result[row.id] = (sign, row.longitudeInSign)
+                result[row.graha] = (sign, row.longitudeInSign)
             }
         }
         return result
     }
 
-    func houseToPlanetList() -> [String] {
-        var result = Array(repeating: "", count: 12)
+    func houseToPlanetList() -> [[GrahaId]] {
+        var result: [[GrahaId]] = Array(repeating: [], count: 12)
         for row in rasiRows {
-            let sign = row.sign - 1
-            result[sign] = Self.appendToken(row.id, to: result[sign])
+            let sign = row.signNumber - 1
+            result[sign].append(row.graha)
         }
         return result
     }
 
-    func planetToHouse(hToP: [String]) -> [String: Int] {
-        var result: [String: Int] = [:]
-        for (house, contents) in hToP.enumerated() {
-            for token in Self.tokens(in: contents) {
-                result[token] = house
+    func planetToHouse(hToP: [[GrahaId]]) -> [GrahaId: Int] {
+        var result: [GrahaId: Int] = [:]
+        for (house, grahas) in hToP.enumerated() {
+            for graha in grahas {
+                result[graha] = house
             }
         }
         return result
-    }
-
-    private static func appendToken(_ token: String, to contents: String) -> String {
-        contents.isEmpty ? token : "\(contents)/\(token)"
-    }
-
-    private static func tokens(in contents: String) -> [String] {
-        contents.split(separator: "/").map(String.init)
-    }
-
-    private static func planetTokens(in contents: String) -> [Int] {
-        tokens(in: contents)
-            .compactMap(DasaLordValue.graha(fromWireValue:))
-            .compactMap(DasaLordValue.grahaIndex)
     }
 
     private static func sortedUnique(_ values: [Int]) -> [Int] {

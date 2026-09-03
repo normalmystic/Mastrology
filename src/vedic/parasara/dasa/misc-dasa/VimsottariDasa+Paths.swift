@@ -74,7 +74,7 @@ extension VimsottariDasa: MixedDasaTimelineSource {
             var lord = start.lord
             for _ in orderedLords {
                 let mahaDuration = ring.length(of: lord)
-                if let lordRasi = rows.first(where: { $0.id == DasaLordValue.grahaWireValue(lord) })?.sign {
+                if let lordRasi = rows.first(where: { $0.graha == lord })?.signNumber {
                     let duration = mahaDuration / 12.0
                     var childCursor = cursor
                     let zeroBasedRasi = lordRasi - 1

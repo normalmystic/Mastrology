@@ -10,10 +10,10 @@ import Foundation
 public enum FindStronger_JHora {
     public static func charaKarakas(from rows: [RasiChartRow]) -> [GrahaId] {
         grahaRows(from: rows).sorted { left, right in
-            let leftLongitude = left.id == "8" ? 30.0 - left.longitudeInSign : left.longitudeInSign
-            let rightLongitude = right.id == "8" ? 30.0 - right.longitudeInSign : right.longitudeInSign
+            let leftLongitude = left.graha == .kethu ? 30.0 - left.longitudeInSign : left.longitudeInSign
+            let rightLongitude = right.graha == .kethu ? 30.0 - right.longitudeInSign : right.longitudeInSign
             return leftLongitude > rightLongitude
-        }.compactMap { DasaLordValue.graha(fromWireValue:$0.id) }
+        }.map(\.graha)
     }
 
     public static func houseOwner(
@@ -47,7 +47,7 @@ public enum FindStronger_JHora {
     }
 
     public static func brahmaGraha(from rows: [RasiChartRow]) -> GrahaId? {
-        guard let ascendant = rows.first(where: { $0.id == "L" })?.sign else { return nil }
+        guard let ascendant = rows.first(where: { $0.graha == .lagna })?.signNumber else { return nil }
         let seventh = addSign(ascendant, 6)
         let strongerBase = strongerRasi(from: rows, ascendant, seventh)
         let lordSigns = [5, 7, 11].map { addSign(strongerBase, $0) }
@@ -108,6 +108,12 @@ public enum FindStronger_JHora {
         return houseStrengthsOfPlanets[planet][sign]
     }
 
+    /// Typed overload: graha identity → 0-based sign index → strength score.
+    static func houseStrength(planet: GrahaId, sign: Int) -> Int {
+        guard let idx = planet.grahaIndex else { return 0 }
+        return houseStrength(planet: idx, sign: sign)
+    }
+
     static let exaltedUccham = 4
     static let debilitatedNeecham = 0
     private static let friendStrength = 3
@@ -157,7 +163,7 @@ public enum FindStronger_JHora {
     private static func ruleTwoCount(rows: [RasiChartRow], planetHouse house: Int) -> Int {
         let mercuryHouse = planetHouse(rows: rows, 3)
         let jupiterHouse = planetHouse(rows: rows, 4)
-        let dispositor = RasiDasaSupport.standardHouseOwners[house]
+        let dispositor = RasiDasaSupport.standardHouseOwner(house)
 
  // Conjunction part: JHora compares [mercuryHouse, jupiterHouse,
  // dispositorPlanetId] against the planet's house (the dispositor entry is a
@@ -200,13 +206,12 @@ public enum FindStronger_JHora {
     }
 
     private static func occupantsIncludingLagna(rows: [RasiChartRow], house: Int) -> Int {
-        rows.filter { row in
-            (row.id == "L" || (Int(row.id).map { (0...8).contains($0) } ?? false)) && (row.sign - 1) == house
-        }.count
+        rows.filter { $0.isLagnaOrGrahaUpToKetu && ($0.signNumber - 1) == house }.count
     }
 
     private static func planetHouse(rows: [RasiChartRow], _ planet: Int) -> Int? {
-        rows.first { $0.id == String(planet) }.map { $0.sign - 1 }
+        guard let graha = DasaLordValue.graha(fromIndex: planet) else { return nil }
+        return rows.first { $0.graha == graha }.map { $0.signNumber - 1 }
     }
 
  // MARK: - strongerRasi rules
@@ -227,8 +232,8 @@ public enum FindStronger_JHora {
     }
 
     private static func strongerByOwnerParity(rows: [RasiChartRow], _ first: Int, _ second: Int) -> Int? {
-        let firstOwnerSign = row(for: houseOwner(from: rows, sign: first), in: rows)?.sign
-        let secondOwnerSign = row(for: houseOwner(from: rows, sign: second), in: rows)?.sign
+        let firstOwnerSign = row(for: houseOwner(from: rows, sign: first), in: rows)?.signNumber
+        let secondOwnerSign = row(for: houseOwner(from: rows, sign: second), in: rows)?.signNumber
         let firstScore = firstOwnerSign.map { parity($0) != parity(first) ? 1 : 0 } ?? 0
         let secondScore = secondOwnerSign.map { parity($0) != parity(second) ? 1 : 0 } ?? 0
         return compare(firstScore, secondScore).map { $0 ? first : second }
@@ -245,18 +250,18 @@ public enum FindStronger_JHora {
     }
 
     private static func occupantCount(rows: [RasiChartRow], sign: Int) -> Int {
-        grahaRows(from: rows).filter { $0.sign == sign }.count
+        grahaRows(from: rows).filter { $0.signNumber == sign }.count
     }
 
     private static func beneficDristiScore(rows: [RasiChartRow], sign: Int) -> Int {
         var score = 0
         for graha in [GrahaId.jupiter, .mercury] {
-            if let row = row(for: graha, in: rows), row.sign == sign || rasiDristi(from: row.sign, to: sign) {
+            if let row = row(for: graha, in: rows), row.signNumber == sign || rasiDristi(from: row.signNumber, to: sign) {
                 score += 1
             }
         }
         let lord = VedicLookup.SimpleLordOfZodiacHouse(signName(sign))
-        if let row = row(for: lord, in: rows), row.sign == sign || rasiDristi(from: row.sign, to: sign) {
+        if let row = row(for: lord, in: rows), row.signNumber == sign || rasiDristi(from: row.signNumber, to: sign) {
             score += 1
         }
         return score
@@ -264,8 +269,7 @@ public enum FindStronger_JHora {
 
     private static func hasExaltedOccupant(rows: [RasiChartRow], sign: Int) -> Bool {
         grahaRows(from: rows).contains { row in
-            guard let graha = DasaLordValue.graha(fromWireValue:row.id) else { return false }
-            return exaltationSign(of: graha) == sign
+            exaltationSign(of: row.graha) == sign
         }
     }
 
@@ -296,11 +300,11 @@ public enum FindStronger_JHora {
     }
 
     private static func grahaRows(from rows: [RasiChartRow]) -> [RasiChartRow] {
-        rows.filter { Int($0.id).map { (0...8).contains($0) } ?? false }
+        rows.filter(\.isGrahaUpToKetu)
     }
 
     private static func row(for graha: GrahaId, in rows: [RasiChartRow]) -> RasiChartRow? {
-        rows.first { $0.id == DasaLordValue.grahaWireValue(graha) }
+        rows.first { $0.graha == graha }
     }
 
     private static func signName(_ sign: Int) -> ZodiacSign.Name {

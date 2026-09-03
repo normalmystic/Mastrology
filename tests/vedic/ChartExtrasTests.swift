@@ -41,12 +41,12 @@ struct ChartExtrasTests {
     func mixedAndCustomDivisionalCharts() {
         let chart = VedicChart(Moment(2024, 1, 1, 12, 0, 0, Places.defaultPlace))
         let mixed = chart.mixedDivisionalChart(first: .navamsa, second: .navamsa)
-        let d81 = chart.divisionalChart(.navamsaNavamsa)
+        let d81 = chart.divisionalChart(.navamsaNavamsa).asSignNumbers
         let custom = chart.customDivisionalChart(divisions: 9, baseSign: 1)
 
-        #expect(mixed[.sun] == d81[.sun])
+        #expect(mixed[.sun]?.rawValue == d81[.sun])
         #expect(custom.count == VedicChart.standardBodies.count)
-        #expect(custom.values.allSatisfy { (1...12).contains($0) })
+        #expect(custom.values.allSatisfy { (1...12).contains($0.rawValue) })
     }
 
     @Test("Varga bala helpers return scores and qualifying charts")
@@ -68,7 +68,7 @@ struct ChartExtrasTests {
         for method in VarnadaMethod.allCases {
             let signs = chart.varnadaSigns(method: method)
             #expect(signs.count == 12)
-            #expect(signs.values.allSatisfy { (1...12).contains($0) })
+            #expect(signs.values.allSatisfy { (1...12).contains($0.rawValue) })
             #expect(chart.varnadaSign(method: method, houseIndex: 1) == signs[1])
         }
     }

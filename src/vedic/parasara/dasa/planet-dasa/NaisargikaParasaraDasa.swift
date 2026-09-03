@@ -21,11 +21,10 @@ public struct NaisargikaParasaraDasa: GrahaDasaTimelineSource {
         var signByLord: [GrahaId: Int] = [:]
         var housePlanetList: [Int: [GrahaId]] = [:]
         for row in rows {
-            guard let lord = DasaLordValue.graha(fromWireValue: row.id),
-                  Self.includedLords.contains(lord) else { continue }
-            let sign0 = row.sign - 1
-            signByLord[lord] = sign0
-            housePlanetList[sign0, default: []].append(lord)
+            guard Self.includedLords.contains(row.graha) else { continue }
+            let sign0 = row.signNumber - 1
+            signByLord[row.graha] = sign0
+            housePlanetList[sign0, default: []].append(row.graha)
         }
         guard signByLord[.lagna] != nil else { throw DasaCalculationError.missingBody("Lagna") }
 
@@ -85,7 +84,7 @@ public struct NaisargikaParasaraDasa: GrahaDasaTimelineSource {
     }
 
     private static let includedLords: Set<GrahaId> = [.lagna, .sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn]
-    private static let bhukthiHouseList = [0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11]
+    private static let bhukthiHouseList = RasiDasaSupport.kendraOffsets
     private static let exemptList1 = [2, 9]
     private static let exemptList2 = [1, 5, 10, 11]
 

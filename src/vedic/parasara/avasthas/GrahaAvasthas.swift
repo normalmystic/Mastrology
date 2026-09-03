@@ -73,30 +73,29 @@ public extension DetailedShadBala {
         let combust = Set(conditions.combust)
         let benefics = Set(conditions.benefics)
         let malefics = Set(conditions.malefics)
-        let ascSign = ascendantSign()           // 0-based
-        let moonNak = nakshatraNumber(ofPlanet: 1)
+        let ascSign = ascendantSign().zeroBased
+        let moonNak = nakshatraNumber(of: .moon)
         let birthGhatis = birthGhatisFromSunrise()
 
         var result: [GrahaId: GrahaAvasthaResult] = [:]
         for graha in GrahaAvasthaTables.allGrahas {
-            guard let planet = DasaLordValue.grahaIndex(graha) else { continue }
-            let age = baladiAvastha(planet: planet)
-            let alertness = jagradadiAvastha(planet: planet)
+            let age = baladiAvastha(of: graha)
+            let alertness = jagradadiAvastha(of: graha)
             let deeptadi = deeptadiAvastha(
-                planet: planet,
+                of: graha,
                 compound: compound,
                 combust: combust,
                 malefics: malefics
             )
             let lajjitadi = lajjitadiAvasthas(
-                planet: planet,
+                of: graha,
                 compound: compound,
                 benefics: benefics,
                 malefics: malefics,
                 ascSign: ascSign
             )
             let activity = sayanadiAvastha(
-                planet: planet,
+                of: graha,
                 moonNak: moonNak,
                 birthGhatis: birthGhatis,
                 ascSign: ascSign
@@ -122,13 +121,13 @@ public extension DetailedShadBala {
     /// BPHS 45.3: "In odd Rāśis, the first 6 degrees are Bala, the second 6
     /// Kumara, the third 6 Yuva, the fourth 6 Vriddha, and the last 6 Mrita.
     /// In even Rāśis, these are counted in the reverse order."
-    func baladiAvastha(planet: Int) -> BaladiAvastha {
-        let lon = longitudeInSign(planet)
-        let sign = sign(ofPlanet: planet)
+    func baladiAvastha(of graha: GrahaId) -> BaladiAvastha {
+        let lon = longitudeInSign(graha)
+        let sign = self.sign(of: graha)
         let segment = min(Int(lon / 6.0), 4)
-        // 0-based: Aries=0 is the 1st (odd) sign.  Odd signs (sign % 2 == 0)
-        // count forward; even signs (sign % 2 == 1) count in reverse.
-        let signIsOdd = sign % 2 == 0
+        // 0-based: Aries=0 is the 1st (odd) sign.  Odd signs (zeroBased % 2 == 0)
+        // count forward; even signs (zeroBased % 2 == 1) count in reverse.
+        let signIsOdd = sign.zeroBased % 2 == 0
         let states: [BaladiAvastha] = [.baala, .kumara, .yuva, .vriddha, .mrita]
         return signIsOdd ? states[segment] : states[4 - segment]
     }
@@ -145,14 +144,12 @@ public extension DetailedShadBala {
     /// Exaltation/debilitation clauses override the lordship clauses when
     /// both apply (the verse does not resolve the overlap; this is the
     /// declared interpretive doctrine, matching the moira-astro reference).
-    func jagradadiAvastha(planet: Int) -> JagradadiAvastha {
-        guard let graha = DasaLordValue.graha(fromIndex: planet),
-              let signName = ZodiacSign.Name(rawValue: sign(ofPlanet: planet) + 1)
-        else { return .sushupta }
+    func jagradadiAvastha(of graha: GrahaId) -> JagradadiAvastha {
+        let planetSign = sign(of: graha)
 
-        let inExalt = VedicPlanetAttributes.isExalted(graha, in: signName)
-        let inOwn = VedicPlanetAttributes.isInOwnHouse(graha, in: signName)
-        let inDebil = VedicPlanetAttributes.isDebilitated(graha, in: signName)
+        let inExalt = VedicPlanetAttributes.isExalted(graha, in: planetSign)
+        let inOwn = VedicPlanetAttributes.isInOwnHouse(graha, in: planetSign)
+        let inDebil = VedicPlanetAttributes.isDebilitated(graha, in: planetSign)
 
         if inOwn || inExalt {
             return .jaagrita
@@ -164,7 +161,7 @@ public extension DetailedShadBala {
         // For Rahu/Ketu, signRelationship returns nil (no natural relationship
         // defined); treat nil as neutral → Swapna, matching JHora fixture
         // (Rahu in Cancer → Sushupta, Ketu in Capricorn → Swapna).
-        if let rel = VedicPlanetAttributes.signRelationship(of: graha, in: signName) {
+        if let rel = VedicPlanetAttributes.signRelationship(of: graha, in: planetSign) {
             switch rel {
             case .friend: return .swapna
             case .neutral: return .swapna
@@ -172,7 +169,7 @@ public extension DetailedShadBala {
             }
         }
         // Nodes: use the JHora house_strengths_of_planets table to decide.
-        let houseStrength = FindStronger_JHora.houseStrength(planet: planet, sign: sign(ofPlanet: planet))
+        let houseStrength = FindStronger_JHora.houseStrength(planet: graha, sign: planetSign.zeroBased)
         if houseStrength >= 3 { return .swapna }   // friend or better
         if houseStrength >= 2 { return .swapna }   // neutral
         return .sushupta                            // enemy or debilitated
@@ -233,14 +230,12 @@ public extension DetailedShadBala {
     ///   • FindStronger_JHora.swift: houseStrengthsOfPlanets table
     ///   • CompoundRelations.swift: Panchadha Maitri compound scores
     func deeptadiAvastha(
-        planet: Int,
-        compound: [[Int]],
+        of graha: GrahaId,
+        compound: RelationshipMatrix,
         combust: Set<GrahaId>,
         malefics: Set<GrahaId>
     ) -> DeeptadiAvastha {
-        guard let graha = DasaLordValue.graha(fromIndex: planet),
-              let signName = ZodiacSign.Name(rawValue: sign(ofPlanet: planet) + 1)
-        else { return .deena }
+        let planetSign = sign(of: graha)
 
         // 1. Combust → Kopa (anger from proximity to Sun's heat)
         if combust.contains(graha) {
@@ -248,25 +243,23 @@ public extension DetailedShadBala {
         }
 
         // 2. Exaltation → Deepta (radiant / brilliant)
-        if VedicPlanetAttributes.isExalted(graha, in: signName) {
+        if VedicPlanetAttributes.isExalted(graha, in: planetSign) {
             return .deepta
         }
 
         // 3. Own sign → Swastha (content / comfortable at home)
-        if VedicPlanetAttributes.isInOwnHouse(graha, in: signName) {
+        if VedicPlanetAttributes.isInOwnHouse(graha, in: planetSign) {
             return .swastha
         }
 
-        let planetSign = sign(ofPlanet: planet)
-
         // 4a. Nodes (Rahu=7, Ketu=8): use JHora dignity table directly.
         // Nodes have no traditional sign-lord compound relationship.
-        if planet >= 7 {
+        if !graha.isLagnaOrSunToSaturn {
             // Ketu-in-Capricorn override: JHora fixture reports "Khala"
             // despite the dignity table marking it as "friend" (3).
             // See function doc comment for details.
-            if graha == .kethu && planetSign == 9 { return .khala }
-            let houseStrength = FindStronger_JHora.houseStrength(planet: planet, sign: planetSign)
+            if graha == .kethu && planetSign == .capricorn { return .khala }
+            let houseStrength = FindStronger_JHora.houseStrength(planet: graha, sign: planetSign.zeroBased)
             switch houseStrength {
             case 4: return .deepta       // exalted
             case 5: return .swastha      // own/ruler
@@ -282,9 +275,9 @@ public extension DetailedShadBala {
         // the sign lord.  The compound score combines natural friendship
         // (naisargika) and temporary friendship (tatkalika) into a 0–4
         // scale: 0=adhi-shatru, 1=shatru, 2=sama, 3=mitra, 4=adhi-mitra.
-        let signLord = Self.houseOwners[planetSign]
-        if signLord < 9 && planet != signLord {
-            let score = compound[planet][signLord]
+        let signLord = Self.houseOwner(planetSign.zeroBased)
+        if signLord.isGrahaUpToKetu && graha != signLord {
+            let score = compound[graha, signLord]
             switch score {
             case 4: return .pramudita   // adhi-mitra (great friend)
             case 3: return .shanta      // mitra (friend)
@@ -313,51 +306,39 @@ public extension DetailedShadBala {
     ///   • Kshobhita — conjunct Sun AND (aspected by malefic or conjunct
     ///                 malefic or aspected by an enemy)
     func lajjitadiAvasthas(
-        planet: Int,
-        compound: [[Int]],
+        of graha: GrahaId,
+        compound: RelationshipMatrix,
         benefics: Set<GrahaId>,
         malefics: Set<GrahaId>,
         ascSign: Int
     ) -> [LajjitadiAvastha] {
-        guard let graha = DasaLordValue.graha(fromIndex: planet),
-              let signName = ZodiacSign.Name(rawValue: sign(ofPlanet: planet) + 1)
-        else { return [] }
+        let planetSign = sign(of: graha)
 
-        let planetSign = sign(ofPlanet: planet)
-        let lon = planetLongitude(planet)
         var active: [LajjitadiAvastha] = []
 
         // House from lagna (1-based): (planetSign - ascSign + 12) % 12 + 1
-        let house = (planetSign - ascSign + 12) % 12 + 1
+        let house = (planetSign.zeroBased - ascSign + 12) % 12 + 1
 
         // Conjunction helper: other graha in the same sign.
         func conjunct(_ other: GrahaId) -> Bool {
-            guard other != graha,
-                  let otherIndex = DasaLordValue.grahaIndex(other),
-                  otherIndex < 9
-            else { return false }
-            return sign(ofPlanet: otherIndex) == planetSign
+            guard other != graha, other.isGrahaUpToKetu else { return false }
+            return sign(of: other) == planetSign
         }
 
         // Graha drishti (sign aspect) helper.
         func aspectedBy(_ other: GrahaId) -> Bool {
-            guard other != graha,
-                  let otherIndex = DasaLordValue.grahaIndex(other),
-                  otherIndex < 9,
+            guard other != graha, other.isGrahaUpToKetu,
                   let distances = GrahaAvasthaTables.grahaDrishtiDistances[other]
             else { return false }
-            let otherSign = sign(ofPlanet: otherIndex)
-            let dist = (planetSign - otherSign + 12) % 12 + 1
+            let otherSign = sign(of: other)
+            let dist = (planetSign.zeroBased - otherSign.zeroBased + 12) % 12 + 1
             return distances.contains(dist)
         }
 
         // Enemy planets (compound relationship == 1 or 0).
         let enemies = GrahaAvasthaTables.sevenGrahas.filter { other in
-            guard other != graha,
-                  let otherIndex = DasaLordValue.grahaIndex(other),
-                  otherIndex < 9
-            else { return false }
-            return compound[planet][otherIndex] <= 1
+            guard other != graha else { return false }
+            return compound[graha, other] <= 1
         }
 
         // Lajjita: 5th house AND conjunct a Lajjita afflictor.
@@ -367,17 +348,17 @@ public extension DetailedShadBala {
         }
 
         // Garvita: exaltation or moolatrikona.
-        let inExalt = VedicPlanetAttributes.isExalted(graha, in: signName)
-        let inMoolatrikona = VedicPlanetAttributes.moolaTrikonaSign(of: graha) == signName
+        let inExalt = VedicPlanetAttributes.isExalted(graha, in: planetSign)
+        let inMoolatrikona = VedicPlanetAttributes.moolaTrikonaSign(of: graha) == planetSign
         if inExalt || inMoolatrikona {
             active.append(.garvita)
         }
 
         // Kshudhita: enemy sign OR conjunct enemy OR aspected by enemy OR with Saturn.
-        let signLord = Self.houseOwners[planetSign]
+        let signLord = Self.houseOwner(planetSign.zeroBased)
         let inEnemySign: Bool
-        if planet < 9 && signLord < 9 && planet != signLord {
-            inEnemySign = compound[planet][signLord] <= 1
+        if signLord.isGrahaUpToKetu && graha != signLord {
+            inEnemySign = compound[graha, signLord] <= 1
         } else {
             inEnemySign = false
         }
@@ -389,7 +370,7 @@ public extension DetailedShadBala {
         }
 
         // Trushita: watery sign AND aspected by malefic AND NOT by benefic.
-        let inWatery = GrahaAvasthaTables.waterySigns.contains(planetSign)
+        let inWatery = GrahaAvasthaTables.waterySigns.contains(planetSign.zeroBased)
         let aspMalefic = malefics.contains { aspectedBy($0) }
         let aspBenefic = benefics.contains { aspectedBy($0) }
         if inWatery && aspMalefic && !aspBenefic {
@@ -398,8 +379,8 @@ public extension DetailedShadBala {
 
         // Mudita: friendly sign OR conjunct benefic OR aspected by benefic OR with Jupiter.
         let inFriendSign: Bool
-        if planet < 9 && signLord < 9 && planet != signLord {
-            inFriendSign = compound[planet][signLord] >= 3
+        if signLord.isGrahaUpToKetu && graha != signLord {
+            inFriendSign = compound[graha, signLord] >= 3
         } else {
             inFriendSign = false
         }
@@ -449,23 +430,22 @@ public extension DetailedShadBala {
     ///   • JHora Gandhi fixture `avasthas.*.activity` for state ordering and
     ///     the opposite-node position convention
     func sayanadiAvastha(
-        planet: Int,
+        of graha: GrahaId,
         moonNak: Int,
         birthGhatis: Int,
         ascSign: Int
     ) -> SayanadiAvastha {
-        guard let graha = DasaLordValue.graha(fromIndex: planet),
-              let planetNum = GrahaAvasthaTables.planetNumbers[graha]
-        else { return .sayana }
+        guard let planetNum = GrahaAvasthaTables.planetNumbers[graha] else { return .sayana }
 
-        let positionPlanet: Int
+        // JHora node compatibility: Rahu uses Ketu's position, Ketu uses Rahu's.
+        let positionGraha: GrahaId
         switch graha {
-        case .rahu: positionPlanet = 8
-        case .kethu: positionPlanet = 7
-        default: positionPlanet = planet
+        case .rahu: positionGraha = .kethu
+        case .kethu: positionGraha = .rahu
+        default: positionGraha = graha
         }
-        let nak = nakshatraNumber(ofPlanet: positionPlanet)
-        let navamsa = navamsaNumberInSign(ofPlanet: positionPlanet)
+        let nak = nakshatraNumber(of: positionGraha)
+        let navamsa = navamsaNumberInSign(of: positionGraha)
         let ascSign1Based = ascSign + 1
 
         // BPHS 45.31–33: nak × planetNum × navamsa + birthNak + birthGhatis + ascSign
@@ -482,15 +462,14 @@ public extension DetailedShadBala {
     // MARK: - Helpers
 
     /// Nakshatra number (1–27) of a planet from its sidereal longitude.
-    func nakshatraNumber(ofPlanet planet: Int) -> Int {
-        let lon = planetLongitude(planet)
-        return Degree(lon).toNakshatra27Number()
+    func nakshatraNumber(of graha: GrahaId) -> Int {
+        Degree(planetLongitude(graha)).toNakshatra27Number()
     }
 
     /// Navamsa number within the planet's sign (1–9).
     /// This is the pada number within the sign, not the navamsa sign number.
-    func navamsaNumberInSign(ofPlanet planet: Int) -> Int {
-        let lon = longitudeInSign(planet)
+    func navamsaNumberInSign(of graha: GrahaId) -> Int {
+        let lon = longitudeInSign(graha)
         return Int(floor(lon / (30.0 / 9.0))) + 1
     }
 

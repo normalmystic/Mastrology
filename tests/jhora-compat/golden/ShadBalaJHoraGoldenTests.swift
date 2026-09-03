@@ -64,34 +64,34 @@ struct ShadBalaJHoraGoldenTests {
     func houseCuspModesMatchGolden() throws {
         let fixture = try loadFixture()
         let chart = try chart(from: fixture)
-        try expect(chart.bhaavaMadhya(.placidus), matchesArrayCall: "bhaava_madhya_kp", in: fixture, tolerance: 0.001)
-        try expect(chart.bhaavaMadhya(.sripathi), matchesArrayCall: "bhaava_madhya_sripathi", in: fixture, tolerance: 0.001)
+        try expect(chart.bhaavaMadhya(.placidus).asDoubleArray, matchesArrayCall: "bhaava_madhya_kp", in: fixture, tolerance: 0.001)
+        try expect(chart.bhaavaMadhya(.sripathi).asDoubleArray, matchesArrayCall: "bhaava_madhya_sripathi", in: fixture, tolerance: 0.001)
     }
 
     @Test("Aspect relationship tables match golden")
     func aspectRelationshipTablesMatchGolden() throws {
         let fixture = try loadFixture()
         let chart = try chart(from: fixture)
-        try expect(chart.planetAspectRelationshipTable(), matchesMatrixCall: "planet_aspect_relationship_table", in: fixture, tolerance: 0.011)
-        try expect(chart.planetAspectRelationshipTablePVR().map { $0.map(Double.init) }, matchesMatrixCall: "planet_aspect_relationship_table_pvr", in: fixture, tolerance: 0.0)
+        try expect(chart.planetAspectRelationshipTable().asMatrix, matchesMatrixCall: "planet_aspect_relationship_table", in: fixture, tolerance: 0.011)
+        try expect(chart.planetAspectRelationshipTablePVR().asIntMatrix.map { $0.map(Double.init) }, matchesMatrixCall: "planet_aspect_relationship_table_pvr", in: fixture, tolerance: 0.0)
     }
 
     @Test("ShadBala component rows match golden")
     func shadBalaRowsMatchGolden() throws {
         let fixture = try loadFixture()
         let chart = try chart(from: fixture)
-        try expect(chart.shadBala(), matchesMatrixCall: "shad_bala", in: fixture, tolerance: 0.5)
+        try expect(chart.shadBala().asMatrix, matchesMatrixCall: "shad_bala", in: fixture, tolerance: 0.5)
     }
 
     @Test("ShadBala extra calls match golden")
     func extraCallsMatchGolden() throws {
         let fixture = try loadFixture()
         let chart = try chart(from: fixture)
-        try expect(chart.bhavaBala(), matchesMatrixCall: "bhava_bala", in: fixture, tolerance: 0.5)
-        try expect(chart.bhavaDrishtiBala(), matchesArrayCall: "bhava_drishti_bala", in: fixture, tolerance: 0.5)
-        try expect(chart.panchaVargeeyaBala(), matchesObjectCall: "pancha_vargeeya_bala", in: fixture, tolerance: 0.01)
-        try expect(chart.dwadhasaVargeeyaBala().mapValues(Double.init), matchesObjectCall: "dwadhasa_vargeeya_bala", in: fixture, tolerance: 0.0)
-        try expect(chart.harshaBala(), matchesObjectCall: "harsha_bala", in: fixture, tolerance: 0.0)
+        try expect(chart.bhavaBala().asMatrix, matchesMatrixCall: "bhava_bala", in: fixture, tolerance: 0.5)
+        try expect(chart.bhavaDrishtiBala().asDoubleArray, matchesArrayCall: "bhava_drishti_bala", in: fixture, tolerance: 0.5)
+        try expect(chart.panchaVargeeyaBala().asObject, matchesObjectCall: "pancha_vargeeya_bala", in: fixture, tolerance: 0.01)
+        try expect(chart.dwadhasaVargeeyaBala().asObject.mapValues(Double.init), matchesObjectCall: "dwadhasa_vargeeya_bala", in: fixture, tolerance: 0.0)
+        try expect(chart.harshaBala().asObject, matchesObjectCall: "harsha_bala", in: fixture, tolerance: 0.0)
     }
 
     private func loadFixture() throws -> Fixture {

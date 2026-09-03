@@ -48,7 +48,7 @@ public enum CandidatePairPolicy: Sendable {
     }
 
     private static func allPairs() -> [(GrahaId, GrahaId)] {
-        let bodies: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+        let bodies: [GrahaId] = GrahaId.classicalNine
         var pairs: [(GrahaId, GrahaId)] = []
         for i in bodies.indices {
             for j in bodies.indices where j > i {

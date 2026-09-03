@@ -556,31 +556,23 @@ enum JHoraChartReport {
     /// not by positional array index. Returns empty if the underlying
     /// calculation is unavailable for the given chart.
     private static func shadBalaRows(_ chart: VedicChart) -> [ShadBalaRow] {
-        let grahaOrder: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn]
+        let grahaOrder: [GrahaId] = GrahaId.classicalSeven
         let grahaNames: [String] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
 
         let sb = chart.shadBala()
-        // shadBala() returns 6 component rows + totals + rupas + strength = 9 rows.
-        // Each row has 7 entries (Sun…Saturn). Access defensively.
-        guard sb.count >= 9,
-              sb[6].count >= 7,
-              sb[7].count >= 7,
-              sb[8].count >= 7
-        else { return [] }
+        guard sb.entries.count >= 7 else { return [] }
 
         let ishtaKashta = chart.ishtaKashtaPhalaJHora()
         guard ishtaKashta.count >= 7 else { return [] }
 
         var rows: [ShadBalaRow] = []
         for i in 0..<7 {
-            let total = sb[6][i]
-            let rupas = sb[7][i]
-            let strength = sb[8][i]
+            let entry = sb.entries[i]
             let ishta = ishtaKashta[i].ishta
             let kashta = ishtaKashta[i].kashta
             rows.append(ShadBalaRow(
                 graha: grahaOrder[i], name: grahaNames[i],
-                total: total, rupas: rupas, strength: strength,
+                total: entry.totalVirupas, rupas: entry.rupas, strength: entry.requiredRatio,
                 ishta: ishta, kashta: kashta
             ))
         }
@@ -604,7 +596,7 @@ enum JHoraChartReport {
     private static func vaiseshikamsaSection(_ chart: VedicChart) -> [String] {
         let entries = chart.vaiseshikamsaBala(.shodhasavarga)
         let dasaEntries = chart.vaiseshikamsaBala(.dasavarga)
-        let grahaOrder: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+        let grahaOrder: [GrahaId] = GrahaId.classicalNine
         let grahaNames: [String] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
 
         var lines: [String] = [
@@ -636,7 +628,7 @@ enum JHoraChartReport {
         let sv = chart.vimsopakaBala(.shodhasavarga)
         let sapta = chart.vimsopakaBala(.sapthavarga)
         let shad = chart.vimsopakaBala(.shadvarga)
-        let grahaOrder: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+        let grahaOrder: [GrahaId] = GrahaId.classicalNine
         let grahaNames: [String] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
 
         var lines: [String] = [
@@ -663,7 +655,7 @@ enum JHoraChartReport {
 
     private static func avasthasSection(_ chart: VedicChart) -> [String] {
         let avasthas = chart.grahaAvasthas()
-        let grahaOrder: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+        let grahaOrder: [GrahaId] = GrahaId.classicalNine
         let grahaNames: [String] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
 
         var lines: [String] = [
@@ -681,7 +673,7 @@ enum JHoraChartReport {
 
     private static func activitySection(_ chart: VedicChart) -> [String] {
         let avasthas = chart.grahaAvasthas()
-        let grahaOrder: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+        let grahaOrder: [GrahaId] = GrahaId.classicalNine
         let grahaNames: [String] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
 
         var lines: [String] = ["Planet  Activity", ""]

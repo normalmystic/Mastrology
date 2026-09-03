@@ -190,7 +190,7 @@ struct PipelineJHoraGoldenTests {
         let chart = try chart(for: scenario)
         let actual = chart.divisionalChart(.navamsa)
         for id in VedicChart.standardBodies {
-            #expect(actual[id] == scenario.navamsa[id], "\(scenario.id) D-9 \(id): expected \(String(describing: scenario.navamsa[id])), got \(String(describing: actual[id]))")
+            #expect(actual[id]?.rawValue == scenario.navamsa[id], "\(scenario.id) D-9 \(id): expected \(String(describing: scenario.navamsa[id])), got \(String(describing: actual[id]))")
         }
     }
 

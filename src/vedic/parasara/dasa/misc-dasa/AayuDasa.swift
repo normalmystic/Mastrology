@@ -44,15 +44,11 @@ struct AayuDasa: MixedDasaTimelineSource {
             return (value * scale).rounded() / scale
         }
 
-        func lordValue(_ lord: String) -> DasaLordValue {
-            DasaLordValue.fromWireValue(lord, shape: .grahaLord)
-        }
-
         func expand(level: Int, start: Double, years: Double, stack: [DasaLordValue]) {
             let childYears = years / Double(order.count)
             var cursor = start
             for lord in order {
-                let nextStack = stack + [lordValue(lord)]
+                let nextStack = stack + [DasaLordValue.graha(lord)]
                 if level >= depth {
                     rows.append(MixedDasaPeriod(
                         lords: nextStack,
@@ -69,9 +65,9 @@ struct AayuDasa: MixedDasaTimelineSource {
         for lord in order {
             let years = durations[lord] ?? 0.0
             if depth == 1 {
-                rows.append(MixedDasaPeriod(lords: [lordValue(lord)], startOffset: offset, durationYears: rounded(years)))
+                rows.append(MixedDasaPeriod(lords: [DasaLordValue.graha(lord)], startOffset: offset, durationYears: rounded(years)))
             } else {
-                expand(level: 2, start: offset, years: years, stack: [lordValue(lord)])
+                expand(level: 2, start: offset, years: years, stack: [DasaLordValue.graha(lord)])
             }
             offset += years
         }
@@ -90,7 +86,7 @@ struct AayuDasa: MixedDasaTimelineSource {
         type: VedicCalculationOptions.DasaCalcOptions.AayurType,
         explicitType: VedicCalculationOptions.DasaCalcOptions.AayurType?,
         rasi: RasiDasaChart
-    ) -> [String] {
+    ) -> [GrahaId] {
         let seedLord: String
         switch explicitType ?? type {
         case .pinda:
@@ -105,9 +101,10 @@ struct AayuDasa: MixedDasaTimelineSource {
 
         let seedHouse = house(of: seedLord, in: rasi) ?? rasi.ascendantHouse
         var order = orderPlanetsFromKendras(of: seedHouse, in: rasi, includeLagna: true)
-        if ["0", "1", "L"].contains(seedLord) {
-            order.removeAll { $0 == seedLord }
-            order.insert(seedLord, at: 0)
+        if ["0", "1", "L"].contains(seedLord),
+           let seedGraha = DasaLordValue.graha(fromWireValue: seedLord) {
+            order.removeAll { $0 == seedGraha }
+            order.insert(seedGraha, at: 0)
         }
         return order
     }
@@ -116,8 +113,8 @@ struct AayuDasa: MixedDasaTimelineSource {
         type: VedicCalculationOptions.DasaCalcOptions.AayurType,
         horoscope: Horoscope,
         rasi: RasiDasaChart
-    ) throws -> [String: Double] {
-        var result: [String: Double]
+    ) throws -> [GrahaId: Double] {
+        var result: [GrahaId: Double]
         switch type {
         case .pinda:
             result = applyHaranas(base: pindaBase(rasi: rasi), horoscope: horoscope, rasi: rasi, isAmsayu: false)
@@ -131,23 +128,24 @@ struct AayuDasa: MixedDasaTimelineSource {
                 (key, value * (bharana[key] ?? 1.0))
             })
         }
-        result["L"] = try lagnaLongevity(
+        result[.lagna] = try lagnaLongevity(
             horoscope: horoscope,
             rasi: rasi
         )
         return result
     }
 
-    private static func pindaBase(rasi: RasiDasaChart) -> [String: Double] {
+    private static func pindaBase(rasi: RasiDasaChart) -> [GrahaId: Double] {
         longevityBase(rasi: rasi, full: pindaFullLongevity)
     }
 
-    private static func nisargaBase(rasi: RasiDasaChart) -> [String: Double] {
+    private static func nisargaBase(rasi: RasiDasaChart) -> [GrahaId: Double] {
         longevityBase(rasi: rasi, full: nisargaFullLongevity)
     }
 
-    private static func longevityBase(rasi: RasiDasaChart, full: [Double]) -> [String: Double] {
-        Dictionary(uniqueKeysWithValues: (0...6).map { planet in
+    private static func longevityBase(rasi: RasiDasaChart, full: [Double]) -> [GrahaId: Double] {
+        Dictionary(uniqueKeysWithValues: (0...6).compactMap { planet in
+            guard let graha = DasaLordValue.graha(fromIndex: planet) else { return nil }
             let longitude = rasi.absoluteLongitude(ofPlanet: planet) ?? 0.0
             let arc = FixNumber.withinRange_ExcludeUpper(
                 360.0 + longitude - deepExaltation[planet],
@@ -157,44 +155,46 @@ struct AayuDasa: MixedDasaTimelineSource {
             let years = arc > 180.0
                 ? full[planet] * arc / 360.0
                 : full[planet] - full[planet] * arc / 360.0
-            return (String(planet), years)
+            return (graha, years)
         })
     }
 
-    private static func amsaBase(rasi: RasiDasaChart) -> [String: Double] {
-        Dictionary(uniqueKeysWithValues: (0...6).map { planet in
+    private static func amsaBase(rasi: RasiDasaChart) -> [GrahaId: Double] {
+        Dictionary(uniqueKeysWithValues: (0...6).compactMap { planet in
+            guard let graha = DasaLordValue.graha(fromIndex: planet) else { return nil }
             let longitude = rasi.absoluteLongitude(ofPlanet: planet) ?? 0.0
-            return (String(planet), (longitude * 60.0 / 200.0).truncatingRemainder(dividingBy: 12.0))
+            return (graha, (longitude * 60.0 / 200.0).truncatingRemainder(dividingBy: 12.0))
         })
     }
 
     private static func applyHaranas(
-        base: [String: Double],
+        base: [GrahaId: Double],
         horoscope: Horoscope,
         rasi: RasiDasaChart,
         isAmsayu: Bool
-    ) -> [String: Double] {
+    ) -> [GrahaId: Double] {
         let chart = VedicChart(horoscope)
-        let combust = Set(pyJHoraCombustPlanets(rasi: rasi).map(String.init))
-        let retrograde = Set(pyJHoraRetrogradePlanets(rasi: rasi).map(String.init))
-        let benefics = Set(chart.conditions().benefics.map(DasaLordValue.grahaWireValue))
-        let malefics = Set(chart.conditions().malefics.map(DasaLordValue.grahaWireValue))
+        let combust = Set(pyJHoraCombustPlanets(rasi: rasi).compactMap(DasaLordValue.graha(fromIndex:)))
+        let retrograde = Set(pyJHoraRetrogradePlanets(rasi: rasi).compactMap(DasaLordValue.graha(fromIndex:)))
+        let benefics = Set(chart.conditions().benefics)
+        let malefics = Set(chart.conditions().malefics)
 
-        return Dictionary(uniqueKeysWithValues: base.map { key, value in
-            guard let planet = Int(key), (0...6).contains(planet) else { return (key, value) }
+        return Dictionary(uniqueKeysWithValues: base.map { graha, value in
+            guard let planet = graha.grahaIndex, (0...6).contains(planet) else { return (graha, value) }
             let factors = [
                 astangataFactor(planet: planet, combust: combust, retrograde: retrograde),
                 shatruKshetraFactor(planet: planet, rasi: rasi, retrograde: retrograde),
                 chakrapataFactor(planet: planet, rasi: rasi, benefics: benefics, malefics: malefics),
                 isAmsayu ? 1.0 : krurodayaFactor(planet: planet, rasi: rasi, benefics: benefics, malefics: malefics),
             ]
-            return (key, value * (factors.min() ?? 1.0))
+            return (graha, value * (factors.min() ?? 1.0))
         })
     }
 
-    private static func astangataFactor(planet: Int, combust: Set<String>, retrograde: Set<String>) -> Double {
+    private static func astangataFactor(planet: Int, combust: Set<GrahaId>, retrograde: Set<GrahaId>) -> Double {
         guard ![5, 6].contains(planet) else { return 1.0 }
-        return combust.contains(String(planet)) || retrograde.contains(String(planet)) ? 0.5 : 1.0
+        guard let graha = DasaLordValue.graha(fromIndex: planet) else { return 1.0 }
+        return combust.contains(graha) || retrograde.contains(graha) ? 0.5 : 1.0
     }
 
     private static func pyJHoraRetrogradePlanets(rasi: RasiDasaChart) -> [Int] {
@@ -221,11 +221,12 @@ struct AayuDasa: MixedDasaTimelineSource {
         }
     }
 
-    private static func shatruKshetraFactor(planet: Int, rasi: RasiDasaChart, retrograde: Set<String>) -> Double {
+    private static func shatruKshetraFactor(planet: Int, rasi: RasiDasaChart, retrograde: Set<GrahaId>) -> Double {
         guard planet != 2,
               let sign = rasi.house(ofPlanet: planet),
               FindStronger_JHora.houseStrength(planet: planet, sign: sign) == 1,
-              !retrograde.contains(String(planet))
+              let graha = DasaLordValue.graha(fromIndex: planet),
+              !retrograde.contains(graha)
         else { return 1.0 }
         return 2.0 / 3.0
     }
@@ -233,25 +234,26 @@ struct AayuDasa: MixedDasaTimelineSource {
     private static func chakrapataFactor(
         planet: Int,
         rasi: RasiDasaChart,
-        benefics: Set<String>,
-        malefics: Set<String>
+        benefics: Set<GrahaId>,
+        malefics: Set<GrahaId>
     ) -> Double {
         guard let sign = rasi.house(ofPlanet: planet) else { return 1.0 }
         let relative = ((sign - rasi.ascendantHouse + 12) % 12) + 1
         guard relative > 6, let factors = subhaAsubhaFactors[relative] else { return 1.0 }
-        let code = String(planet)
-        if benefics.contains(code) { return factors.benefic }
-        if malefics.contains(code) { return factors.malefic }
+        guard let graha = DasaLordValue.graha(fromIndex: planet) else { return 1.0 }
+        if benefics.contains(graha) { return factors.benefic }
+        if malefics.contains(graha) { return factors.malefic }
         return 1.0
     }
 
     private static func krurodayaFactor(
         planet: Int,
         rasi: RasiDasaChart,
-        benefics: Set<String>,
-        malefics: Set<String>
+        benefics: Set<GrahaId>,
+        malefics: Set<GrahaId>
     ) -> Double {
-        guard malefics.contains(String(planet)),
+        guard let graha = DasaLordValue.graha(fromIndex: planet),
+              malefics.contains(graha),
               rasi.house(ofPlanet: planet) == rasi.ascendantHouse,
               let ascendantLongitude = rasi.ascendantLongitude
         else { return 1.0 }
@@ -259,42 +261,46 @@ struct AayuDasa: MixedDasaTimelineSource {
         return beneficAspectingAscendant(rasi: rasi, benefics: benefics) ? 0.5 * base : base
     }
 
-    private static func beneficAspectingAscendant(rasi: RasiDasaChart, benefics: Set<String>) -> Bool {
-        benefics.compactMap(Int.init).contains { planet in
+    private static func beneficAspectingAscendant(rasi: RasiDasaChart, benefics: Set<GrahaId>) -> Bool {
+        benefics.compactMap(DasaLordValue.grahaIndex).contains { planet in
             guard let sign = rasi.house(ofPlanet: planet) else { return false }
             return grahaAspectTargets(from: sign, planet: planet).contains(rasi.ascendantHouse)
         }
     }
 
-    private static func bharanaFactors(horoscope: Horoscope, rasi: RasiDasaChart) throws -> [String: Double] {
-        let retrograde = Set(pyJHoraRetrogradePlanets(rasi: rasi).map(String.init))
-        var result = Dictionary(uniqueKeysWithValues: (0...6).map { (String($0), 1.0) })
+    private static func bharanaFactors(horoscope: Horoscope, rasi: RasiDasaChart) throws -> [GrahaId: Double] {
+        let retrograde = Set(pyJHoraRetrogradePlanets(rasi: rasi).compactMap(DasaLordValue.graha(fromIndex:)))
+        var result: [GrahaId: Double] = Dictionary(uniqueKeysWithValues: (0...6).compactMap { planet in
+            DasaLordValue.graha(fromIndex: planet).map { ($0, 1.0) }
+        })
         for planet in 0...6 {
-            let key = String(planet)
+            guard let graha = DasaLordValue.graha(fromIndex: planet) else { continue }
             let sign = rasi.house(ofPlanet: planet) ?? 0
-            if retrograde.contains(key) || [4, 5].contains(FindStronger_JHora.houseStrength(planet: planet, sign: sign)) {
-                result[key] = 3.0
+            if retrograde.contains(graha) || [4, 5].contains(FindStronger_JHora.houseStrength(planet: planet, sign: sign)) {
+                result[graha] = 3.0
             }
             let navamsaSign = pyJHoraNavamsaSign(planet: planet, rasi: rasi) ?? sign
             let drekkanaSign = pyJHoraDrekkanaSign(planet: planet, rasi: rasi) ?? sign
             if sign == navamsaSign
                 || FindStronger_JHora.houseStrength(planet: planet, sign: navamsaSign) == 5
                 || FindStronger_JHora.houseStrength(planet: planet, sign: drekkanaSign) == 5 {
-                result[key] = 2.0
+                result[graha] = 2.0
             }
         }
         return result
     }
 
     private static func pyJHoraDrekkanaSign(planet: Int, rasi: RasiDasaChart) -> Int? {
-        guard let row = rasi.rows.first(where: { $0.id == String(planet) }) else { return nil }
+        guard let graha = DasaLordValue.graha(fromIndex: planet),
+              let row = rasi.rows.first(where: { $0.graha == graha }) else { return nil }
         let segment = Int(row.longitudeInSign / 10.0)
-        return (row.sign - 1 + segment * 4) % 12
+        return (row.signNumber - 1 + segment * 4) % 12
     }
 
     private static func pyJHoraNavamsaSign(planet: Int, rasi: RasiDasaChart) -> Int? {
-        guard let row = rasi.rows.first(where: { $0.id == String(planet) }) else { return nil }
-        let sign = row.sign - 1
+        guard let graha = DasaLordValue.graha(fromIndex: planet),
+              let row = rasi.rows.first(where: { $0.graha == graha }) else { return nil }
+        let sign = row.signNumber - 1
         let segment = Int(row.longitudeInSign / (30.0 / 9.0))
         let seed: Int
         switch sign {
@@ -327,25 +333,26 @@ struct AayuDasa: MixedDasaTimelineSource {
         return longitude / 30.0
     }
 
-    private static func orderPlanetsFromKendras(of baseHouse: Int, in rasi: RasiDasaChart, includeLagna: Bool) -> [String] {
-        let offsets = [0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11]
-        var result: [String] = []
+    private static func orderPlanetsFromKendras(of baseHouse: Int, in rasi: RasiDasaChart, includeLagna: Bool) -> [GrahaId] {
+        let offsets = RasiDasaSupport.kendraOffsets
+        var result: [GrahaId] = []
         for offset in offsets {
             let house = (baseHouse + offset) % 12
             let rows = rasi.rows
                 .filter { row in
-                    row.sign - 1 == house
-                        && (includeLagna || row.id != "L")
-                        && (row.id == "L" || (Int(row.id).map { (0...6).contains($0) } ?? false))
+                    row.signNumber - 1 == house
+                        && (includeLagna || row.graha != .lagna)
+                        && row.isLagnaOrSunToSaturn
                 }
                 .sorted { $0.longitudeInSign > $1.longitudeInSign }
-            result.append(contentsOf: rows.map(\.id))
+            result.append(contentsOf: rows.map(\.graha))
         }
         return result
     }
 
     private static func house(of id: String, in rasi: RasiDasaChart) -> Int? {
-        rasi.rows.first { $0.id == id }.map { $0.sign - 1 }
+        guard let graha = DasaLordValue.graha(fromWireValue: id) else { return nil }
+        return rasi.rows.first { $0.graha == graha }.map { $0.signNumber - 1 }
     }
 
     private static func grahaAspectTargets(from sign: Int, planet: Int) -> Set<Int> {

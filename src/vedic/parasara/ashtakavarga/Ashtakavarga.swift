@@ -53,7 +53,7 @@ public struct Ashtakavarga {
     }
 
  /// The signs (1…12) that receive a bindu from `contributor` reckoned from
- /// `reference`'s position. 
+ /// `reference`'s position.
     public func bindus(from contributor: AshtakavargaBody, reckonedBy reference: AshtakavargaBody) -> [Int] {
         let referenceSign = sign(of: reference)
         return AshtakavargaTables.offsets(contributor: contributor, reference: reference)
@@ -61,41 +61,43 @@ public struct Ashtakavarga {
     }
 
  /// Bhinnashtakavarga (BAV) of `contributor`: bindus per sign (12 entries).
-    public func bav(of contributor: AshtakavargaBody) -> [Int] {
+    public func bav(of contributor: AshtakavargaBody) -> BAV {
         var result = Array(repeating: 0, count: 12)
         for reference in Self.bodies {
             for signNumber in bindus(from: contributor, reckonedBy: reference) {
                 result[signNumber - 1] += 1
             }
         }
-        return result
+        return BAV(contributor: contributor, counts: BinduCounts(result))
     }
 
  /// Prastara Ashtakavarga (PAV) of `contributor`: one row per reference body,
  /// each containing 12 booleans for Aries ... Pisces.
-    public func prastara(of contributor: AshtakavargaBody) -> [[Bool]] {
-        Self.bodies.map { reference in
+    public func prastara(of contributor: AshtakavargaBody) -> PAV {
+        var rows: [AshtakavargaBody: BinduBools] = [:]
+        for reference in Self.bodies {
             var row = Array(repeating: false, count: 12)
             for signNumber in bindus(from: contributor, reckonedBy: reference) {
                 row[signNumber - 1] = true
             }
-            return row
+            rows[reference] = BinduBools(row)
         }
+        return PAV(contributor: contributor, rows: rows)
     }
 
  /// Sarvashtakavarga: sum of the seven planets' BAV (Lagna excluded).
-    public func sav() -> [Int] {
+    public func sav() -> SAV {
         var result = Array(repeating: 0, count: 12)
         for body in Self.bodies where body != .lagna {
-            for (i, count) in bav(of: body).enumerated() {
+            for (i, count) in bav(of: body).counts.enumerated() {
                 result[i] += count
             }
         }
-        return result
+        return SAV(BinduCounts(result))
     }
 
- /// Rao's SAV, reckoned from the lagna sign. 
-    public func savRao() -> [Int] {
+ /// Rao's SAV, reckoned from the lagna sign.
+    public func savRao() -> SAV {
         var result = Array(repeating: 0, count: 12)
         let lagnaSign = sign(of: .lagna)
         for body in Self.bodies {
@@ -108,22 +110,22 @@ public struct Ashtakavarga {
                 result[rasi - 1] += bav[i]
             }
         }
-        return result
+        return SAV(BinduCounts(result))
     }
 
-    public func bavRows() -> [[Int]] {
-        Self.planetBodies.map { bav(of: $0) }
+    public func bavRows() -> SodhitaBAV {
+        SodhitaBAV(rows: Self.planetBodies.map { bav(of: $0) })
     }
 
-    public func trikonaSodhana() -> [[Int]] {
+    public func trikonaSodhana() -> SodhitaBAV {
         Self.trikonaSodhana(bavRows())
     }
 
-    public func ekadhipatyaSodhana() -> [[Int]] {
+    public func ekadhipatyaSodhana() -> SodhitaBAV {
         Self.ekadhipatyaSodhana(trikonaSodhana(), occupiedSigns: occupiedSigns)
     }
 
-    public func shodhitaAshtakavarga() -> [[Int]] {
+    public func shodhitaAshtakavarga() -> SodhitaBAV {
         ekadhipatyaSodhana()
     }
 
@@ -159,15 +161,15 @@ public struct Ashtakavarga {
     }
 
     public func bavDisplayRow(of contributor: AshtakavargaBody) -> DisplayRow {
-        DisplayRow(bindus: bav(of: contributor))
+        DisplayRow(bindus: bav(of: contributor).asArray)
     }
 
     public func savDisplayRow() -> DisplayRow {
-        DisplayRow(bindus: sav())
+        DisplayRow(bindus: sav().asArray)
     }
 
-    private static func trikonaSodhana(_ rows: [[Int]]) -> [[Int]] {
-        var bav = rows
+    private static func trikonaSodhana(_ sodhita: SodhitaBAV) -> SodhitaBAV {
+        var bav = sodhita.asMatrix
         for planet in bav.indices {
             for base in 0..<4 {
                 let trines = [base, base + 4, base + 8]
@@ -181,11 +183,11 @@ public struct Ashtakavarga {
                 }
             }
         }
-        return bav
+        return SodhitaBAV(rows: zip(Self.planetBodies, bav).map { BAV(contributor: $0, counts: BinduCounts($1)) })
     }
 
-    private static func ekadhipatyaSodhana(_ rows: [[Int]], occupiedSigns: Set<Int>) -> [[Int]] {
-        var bav = rows
+    private static func ekadhipatyaSodhana(_ sodhita: SodhitaBAV, occupiedSigns: Set<Int>) -> SodhitaBAV {
+        var bav = sodhita.asMatrix
         for planet in 2...6 {
             let signs = ekadhipatyaOwnedSigns[planet]
             let first = signs.0
@@ -210,7 +212,7 @@ public struct Ashtakavarga {
                 bav[planet][first] = bav[planet][first] < bav[planet][second] ? 0 : bav[planet][second]
             }
         }
-        return bav
+        return SodhitaBAV(rows: zip(Self.planetBodies, bav).map { BAV(contributor: $0, counts: BinduCounts($1)) })
     }
 
     private static let planetBodies: [AshtakavargaBody] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn]

@@ -33,11 +33,11 @@ struct AshtakavargaGoldenTests {
     }
 
     private func bav(_ chart: [String], _ body: AshtakavargaBody) throws -> [Int] {
-        try Ashtakavarga(signs: signs(chart)).bav(of: body)
+        try Ashtakavarga(signs: signs(chart)).bav(of: body).asArray
     }
 
     private func sav(_ chart: [String]) throws -> [Int] {
-        try Ashtakavarga(signs: signs(chart)).sav()
+        try Ashtakavarga(signs: signs(chart)).sav().asArray
     }
 
  // chart_6 = ['8/5','','2/0/3','','6/4','L','7','','','','','1']

@@ -38,7 +38,7 @@ struct MandookaWaveDasa: RasiDasaTimelineSource {
 
  /// _dhasa_duration_kn_rao: standard lord distance, with conjunction/7th rules.
     static func knRaoDuration(chart: RasiDasaChart, sign: Int) -> Int {
-        let lord = RasiDasaSupport.standardHouseOwners[sign]
+        let lord = RasiDasaSupport.standardHouseOwner(sign)
         let houseOfLord = chart.house(ofPlanet: lord) ?? sign
         var period = RasiDasaSupport.evenSigns.contains(sign)
             ? mod12(sign - houseOfLord + 1)

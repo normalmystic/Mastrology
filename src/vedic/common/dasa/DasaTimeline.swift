@@ -10,7 +10,7 @@ public enum DasaLordValue: Sendable, Equatable {
     public var wireValue: String {
         switch self {
         case .graha(let graha):
-            return DasaLordValue.grahaWireValue(graha)
+            return graha.wireValue
         case .rasi(let sign):
             return "\(sign.rawValue - 1)"
         case .nakshatra(let nakshatra):
@@ -25,7 +25,7 @@ public enum DasaLordValue: Sendable, Equatable {
     public static func fromWireValue(_ value: String, shape: DasaResultShape) -> DasaLordValue {
         switch shape {
         case .grahaLord:
-            if let graha = graha(fromWireValue: value) { return .graha(graha) }
+            if let graha = GrahaId(wireValue: value) { return .graha(graha) }
         case .rasiLord:
             if let index = Int(value),
                let sign = ZodiacSign.Name(rawValue: index + 1) {
@@ -46,67 +46,12 @@ public enum DasaLordValue: Sendable, Equatable {
         return .label(value)
     }
 
-    public static func grahaWireValue(_ graha: GrahaId) -> String {
-        switch graha {
-        case .sun: return "0"
-        case .moon: return "1"
-        case .mars: return "2"
-        case .mercury: return "3"
-        case .jupiter: return "4"
-        case .venus: return "5"
-        case .saturn: return "6"
-        case .rahu: return "7"
-        case .kethu: return "8"
-        case .lagna: return "L"
-        default: return graha.rawValue
-        }
-    }
+    // MARK: - GrahaId wire-format bridges (delegating to GrahaId)
 
-    public static func graha(fromWireValue value: String) -> GrahaId? {
-        switch value {
-        case "0": return .sun
-        case "1": return .moon
-        case "2": return .mars
-        case "3": return .mercury
-        case "4": return .jupiter
-        case "5": return .venus
-        case "6": return .saturn
-        case "7": return .rahu
-        case "8": return .kethu
-        case "L": return .lagna
-        default: return nil
-        }
-    }
-
-    public static func grahaIndex(_ graha: GrahaId) -> Int? {
-        switch graha {
-        case .sun: return 0
-        case .moon: return 1
-        case .mars: return 2
-        case .mercury: return 3
-        case .jupiter: return 4
-        case .venus: return 5
-        case .saturn: return 6
-        case .rahu: return 7
-        case .kethu: return 8
-        default: return nil
-        }
-    }
-
-    public static func graha(fromIndex index: Int) -> GrahaId? {
-        switch index {
-        case 0: return .sun
-        case 1: return .moon
-        case 2: return .mars
-        case 3: return .mercury
-        case 4: return .jupiter
-        case 5: return .venus
-        case 6: return .saturn
-        case 7: return .rahu
-        case 8: return .kethu
-        default: return nil
-        }
-    }
+    public static func grahaWireValue(_ graha: GrahaId) -> String { graha.wireValue }
+    public static func graha(fromWireValue value: String) -> GrahaId? { GrahaId(wireValue: value) }
+    public static func grahaIndex(_ graha: GrahaId) -> Int? { graha.grahaIndex }
+    public static func graha(fromIndex index: Int) -> GrahaId? { GrahaId.graha(atIndex: index) }
 
     public static func == (lhs: DasaLordValue, rhs: DasaLordValue) -> Bool {
         switch (lhs, rhs) {

@@ -17,13 +17,20 @@ enum RasiDasaSupport {
     static let dualSigns: Set<Int> = [2, 5, 8, 11]
     static let evenFootedSigns: Set<Int> = [3, 4, 5, 9, 10, 11]
 
+    /// Kendra-first house offset sequence (0-based): 1st, 4th, 7th, 10th,
+    /// then 2nd, 5th, 8th, 11th, then 3rd, 6th, 9th, 12th.
+    /// Shared by AayuDasa, NaisargikaParasaraDasa, KendradhiDasa, SudasaDasa.
+    static let kendraOffsets: [Int] = [0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11]
+
     static let moonId = 1
     static let rahuId = 7
     static let ketuId = 8
     static let saturnId = 6
 
  /// const._house_owners_list — sign 0…11 → owning planet id (standard lords).
-    static let standardHouseOwners = [2, 5, 3, 1, 0, 3, 5, 2, 4, 6, 6, 4]
+    static func standardHouseOwner(_ signIndex: Int) -> Int {
+        VedicLookup.lord(ofSignIndex: signIndex).grahaIndex ?? 0
+    }
 
  /// utils.count_rasis(from, to) = ((12 + dir*(to-from)) % 12) + 1.
     static func countRasis(_ from: Int, _ to: Int, direction: Int = 1) -> Int {

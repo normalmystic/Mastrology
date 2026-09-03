@@ -139,7 +139,7 @@ public struct PanchangDinaDivisions {
         return suntime.isDayTime()
     }
 
-    public func getCuspsUt(dayParts: Int, type: DivisionType) -> [Double] {
+    public func getCuspsUt(dayParts: Int, type: DivisionType) -> [JulianDay] {
         switch type {
         case .Sunriset:
             return sunrisetCuspsUt(dayParts: dayParts)
@@ -152,8 +152,8 @@ public struct PanchangDinaDivisions {
         }
     }
 
-    public func sunrisetCuspsUt(dayParts: Int) -> [Double] {
-        var ret = Array(repeating: 0.0, count: dayParts * 2 + 1)
+    public func sunrisetCuspsUt(dayParts: Int) -> [JulianDay] {
+        var ret = Array(repeating: JulianDay(0), count: dayParts * 2 + 1)
         let ephemeris = suntime.ephemeris
 
         let srUT = ephemeris.julianDayUT(when) - (suntime.hoursAfterSunrise() / 24.0)
@@ -163,16 +163,16 @@ public struct PanchangDinaDivisions {
         let nightSpan = (srNextUT - ssUT) / Double(dayParts)
 
         for i in 0..<dayParts {
-            ret[i] = srUT + (daySpan * Double(i))
+            ret[i] = JulianDay(srUT + (daySpan * Double(i)))
         }
         for i in 0...dayParts {
-            ret[i + dayParts] = ssUT + (nightSpan * Double(i))
+            ret[i + dayParts] = JulianDay(ssUT + (nightSpan * Double(i)))
         }
         return ret
     }
 
-    public func sunrisetEqualCuspsUt(dayParts: Int) -> [Double] {
-        var ret = Array(repeating: 0.0, count: dayParts * 2 + 1)
+    public func sunrisetEqualCuspsUt(dayParts: Int) -> [JulianDay] {
+        var ret = Array(repeating: JulianDay(0), count: dayParts * 2 + 1)
         let ephemeris = suntime.ephemeris
 
         let srUT = ephemeris.julianDayUT(when) - (suntime.hoursAfterSunrise() / 24.0)
@@ -180,13 +180,13 @@ public struct PanchangDinaDivisions {
         let span = (srNextUT - srUT) / Double(dayParts * 2)
 
         for i in 0...(dayParts * 2) {
-            ret[i] = srUT + (span * Double(i))
+            ret[i] = JulianDay(srUT + (span * Double(i)))
         }
         return ret
     }
 
-    public func lmtCuspsUt(dayParts: Int) -> [Double] {
-        var ret = Array(repeating: 0.0, count: dayParts * 2 + 1)
+    public func lmtCuspsUt(dayParts: Int) -> [JulianDay] {
+        var ret = Array(repeating: JulianDay(0), count: dayParts * 2 + 1)
         let ephemeris = suntime.ephemeris
 
         var srLmtUT = ephemeris.julianDayUT(when) - (suntime.hoursAfterSunrise() / 24.0) - (suntime.sunrise / 24.0) + (6.0 / 24.0)
@@ -202,15 +202,15 @@ public struct PanchangDinaDivisions {
 
         let span = (srLmtNextUT - srLmtUT) / Double(dayParts * 2)
         for i in 0...(dayParts * 2) {
-            ret[i] = srLmtUT + (span * Double(i))
+            ret[i] = JulianDay(srLmtUT + (span * Double(i)))
         }
         return ret
     }
 
-    public func sunrisetLocalHourCuspsUt(dayParts: Int) -> [Double] {
+    public func sunrisetLocalHourCuspsUt(dayParts: Int) -> [JulianDay] {
         let ephemeris = suntime.ephemeris
         return sunrisetLocalHourSlotStartMoments(dayParts: dayParts).map {
-            ephemeris.julianDayUT($0)
+            JulianDay(ephemeris.julianDayUT($0))
         }
     }
 

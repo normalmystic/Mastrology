@@ -19,198 +19,218 @@ public struct DetailedShadBala {
         (horoscope.ctx.calcOptions as? VedicCalculationOptions)?.calcBehavior ?? .traditional
     }
 
-    public func shadBala() -> [[Double]] {
+    public func shadBala() -> ShadBalaResult {
         let sthana = sthanaBala()
         let kaala = kaalaBala()
         let dig = digBala()
         let cheshta = cheshtaBala()
         let naisargika = Self.naisargikaBala
         let drik = drikBala()
-        let rows = [sthana, kaala, dig, cheshta, naisargika, drik]
-        let totals = Self.sunToSaturn.map { p in Self.round2(rows.reduce(0) { $0 + $1[p] }) }
-        let rupas = totals.map { Self.round2($0 / 60.0) }
-        let strength = Self.sunToSaturn.map { p in Self.round2(rupas[p] / Self.shadBalaFactors[p]) }
-        return rows + [totals, rupas, strength]
+        let sthanaSub = sthanaSubComponents()
+        let kaalaSub = kaalaSubComponents()
+        let entries: [GrahaShadBala] = GrahaId.classicalSeven.map { graha in
+            let s = sthana[graha] ?? 0
+            let k = kaala[graha] ?? 0
+            let d = dig[graha] ?? 0
+            let c = cheshta[graha] ?? 0
+            let n = naisargika[graha] ?? 0
+            let dr = drik[graha] ?? 0
+            let total = Self.round2(s + k + d + c + n + dr)
+            let rupa = Self.round2(total / 60.0)
+            let required = Self.shadBalaFactors[graha] ?? 5.0
+            let strength = Self.round2(rupa / required)
+            return GrahaShadBala(
+                graha: graha,
+                sthana: sthanaSub[graha]!,
+                kaala: kaalaSub[graha]!,
+                dig: d,
+                cheshta: c,
+                naisargika: n,
+                drik: dr,
+                totalVirupas: total,
+                rupas: rupa,
+                requiredRupas: required,
+                requiredRatio: strength
+            )
+        }
+        return ShadBalaResult(entries: entries)
     }
 
-    public func bhavaBala() -> [[Double]] {
+    public func bhavaBala() -> BhavaBalaResult {
         let adhipathi = bhavaAdhipathiBala()
         let dig = bhavaDigBala()
-        let drik = bhavaDrishtiBala()
-        let total = (0..<12).map { Self.round2(adhipathi[$0] + dig[$0] + drik[$0]) }
-        let rupas = total.map { Self.round2($0 / 60.0) }
-        let strength = rupas.map { Self.round2($0 / Self.minimumBhavaBalaRupa) }
-        return [total, rupas, strength]
+        let drik = bhavaDrishtiBala().asDoubleArray
+        let houses = (0..<12).map { house in
+            let total = Self.round2(adhipathi[house] + dig[house] + drik[house])
+            let rupas = Self.round2(total / 60.0)
+            let strength = Self.round2(rupas / Self.minimumBhavaBalaRupa)
+            return HouseBhavaBala(
+                house: ZodiacHouse(rawValue: house + 1),
+                adhipathi: adhipathi[house],
+                dig: dig[house],
+                drik: drik[house],
+                totalVirupas: total,
+                rupas: rupas,
+                requiredRatio: strength
+            )
+        }
+        return BhavaBalaResult(houses: houses)
     }
 
-    public func bhavaDrishtiBala() -> [Double] {
+    public func bhavaDrishtiBala() -> BhavaDrishtiBalaResult {
         let hToP = houseToPlanetList()
         let planetHouseAspects = planetHouseAspects(hToP: hToP)
-        let mids = bhaavaMadhya(.placidus)
-        var dk = Array(repeating: Array(repeating: 0.0, count: 7), count: 12)
-        for house in 0..<12 {
-            for planet in Self.sunToSaturn where planetHouseAspects[planet].contains(house + 1) {
-                let angle = Self.round2(Self.normalized(mids[house] - planetLongitude(planet)))
-                dk[house][planet] = Self.round2(Self.bhavaDrikAspectValue(angle: angle, aspectingPlanet: planet))
+        let mids = bhaavaMadhya(.placidus).asDoubleArray
+        var dk: [GrahaId: [Int: Double]] = [:]
+        for graha in GrahaId.classicalSeven {
+            var houseScores: [Int: Double] = [:]
+            guard let aspects = planetHouseAspects[graha] else { continue }
+            for house in 0..<12 where aspects.contains(house + 1) {
+                let angle = Self.round2(Self.normalized(mids[house] - planetLongitude(graha)))
+                houseScores[house] = Self.round2(Self.bhavaDrikAspectValue(angle: angle, aspectingPlanet: graha))
             }
+            dk[graha] = houseScores
         }
 
         var benefic = Array(repeating: 0.0, count: 12)
         var malefic = Array(repeating: 0.0, count: 12)
-        var result = Array(repeating: 0.0, count: 12)
+        var perHouse: [Int: Double] = [:]
         for row in 0..<12 {
-            for col in Self.sunToSaturn {
-                if Self.bhavaNaturalBenefics.contains(col) { benefic[row] += dk[row][col] }
- // JHora has a row/planet-index typo here; preserve it for fixture parity.
-                if Self.bhavaNaturalMalefics.contains(row) { malefic[row] += dk[row][col] }
-                result[row] = Self.round2((benefic[row] - malefic[row]) / 4.0)
+            for graha in GrahaId.classicalSeven {
+                let val = dk[graha]?[row] ?? 0
+                if Self.bhavaNaturalBenefics.contains(graha) { benefic[row] += val }
+                if Self.bhavaDrishtiMaleficHouses.contains(row) { malefic[row] += val }
+                perHouse[row + 1] = Self.round2((benefic[row] - malefic[row]) / 4.0)
             }
         }
-        return result
+        return BhavaDrishtiBalaResult(perHouse: perHouse)
     }
 
-    public func panchaVargeeyaBala() -> [Int: Double] {
-        Dictionary(uniqueKeysWithValues: Self.sunToSaturn.map { planet in
-            let rasiSign = sign(ofPlanet: planet)
-            let kshetra = Self.kshetraBala(planet: planet, sign: rasiSign)
-            let uchcha = uchchaBala()[planet]
-            let hadda = Self.haddaBala(planet: planet, sign: rasiSign, longitudeInSign: longitudeInSign(planet))
-            let drekkana = Double(planet)
-            let navamsa = Double(planet)
-            return (planet, Self.round2((kshetra + uchcha + hadda + drekkana + navamsa) / 4.0))
-        })
+    public func panchaVargeeyaBala() -> PanchaVargeeyaBalaResult {
+        let ub = uchchaBala()
+        var perGraha: [GrahaId: PanchaVargeeyaComponents] = [:]
+        for graha in GrahaId.classicalSeven {
+            let rasiSign = sign(of: graha).zeroBased
+            let kshetra = Self.kshetraBala(planet: graha, sign: rasiSign)
+            let uchcha = ub[graha] ?? 0
+            let hadda = Self.haddaBala(planet: graha, sign: rasiSign, longitudeInSign: longitudeInSign(graha))
+            let drekkana = Double(graha.grahaIndex ?? 0)
+            let navamsa = Double(graha.grahaIndex ?? 0)
+            let total = Self.round2((kshetra + uchcha + hadda + drekkana + navamsa) / 4.0)
+            perGraha[graha] = PanchaVargeeyaComponents(
+                kshetra: kshetra, uccha: uchcha, hadda: hadda,
+                drekkana: drekkana, navamsa: navamsa, total: total
+            )
+        }
+        return PanchaVargeeyaBalaResult(perGraha: perGraha)
     }
 
-    public func dwadhasaVargeeyaBala() -> [Int: Int] {
-        var result = Dictionary(uniqueKeysWithValues: Self.sunToSaturn.map { ($0, 0) })
+    public func dwadhasaVargeeyaBala() -> DwadhasaVargeeyaBalaResult {
+        var counts: [GrahaId: Int] = [:]
+        for graha in GrahaId.classicalSeven { counts[graha] = 0 }
         for chart in Self.dwadhasaVargeeyaCharts {
-            for planet in Self.sunToSaturn {
-                let sign = divisionalSign(ofPlanet: planet, chart: chart, d2Method: .parivrittiEvenReverse)
-                if FindStronger_JHora.houseStrength(planet: planet, sign: sign) >= Self.friendStrength {
-                    result[planet, default: 0] += 1
+            for graha in GrahaId.classicalSeven {
+                let sign = divisionalSign(of: graha, chart: chart, d2Method: .parivrittiEvenReverse)
+                if FindStronger_JHora.houseStrength(planet: graha, sign: sign) >= Self.friendStrength {
+                    counts[graha, default: 0] += 1
                 }
             }
         }
-        return result
+        return DwadhasaVargeeyaBalaResult(perGraha: counts)
     }
 
-    public func harshaBala() -> [Int: Double] {
-        let ascendant = ascendantSign()
+    public func harshaBala() -> HarshaBalaResult {
+        let ascendant = ascendantSign().zeroBased
         let dayTiming = jhoraSunTime()
         let dayTime = horoscope.moment.doubleValue >= dayTiming.sunrise && horoscope.moment.doubleValue <= dayTiming.sunset
-        return Dictionary(uniqueKeysWithValues: Self.sunToSaturn.map { planet in
-            let relativeHouse = (sign(ofPlanet: planet) - ascendant + 12) % 12
+        var perGraha: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            let relativeHouse = (sign(of: graha).zeroBased - ascendant + 12) % 12
             var score = 0.0
-            if Self.harshaBalaHouses[planet] == relativeHouse { score += 5 }
-            let sign = sign(ofPlanet: planet)
-            if FindStronger_JHora.houseStrength(planet: planet, sign: sign) > Self.friendStrength
-                || Self.houseOwners.enumerated().contains(where: { $0.offset == sign && $0.element == planet }) {
+            if Self.harshaBalaHouses[graha] == relativeHouse { score += 5 }
+            let signVal = sign(of: graha).zeroBased
+            if FindStronger_JHora.houseStrength(planet: graha, sign: signVal) > Self.friendStrength
+                || Self.houseOwner(signVal) == graha {
                 score += 5
             }
-            if Self.femininePlanets.contains(planet), Self.harshaBalaFeminineHouses.contains(relativeHouse) {
+            if Self.femininePlanets.contains(graha), Self.harshaBalaFeminineHouses.contains(relativeHouse) {
                 score += 5
-            } else if Self.masculinePlanets.contains(planet), Self.harshaBalaMasculineHouses.contains(relativeHouse) {
-                score += 5
-            }
-            if dayTime, Self.masculinePlanets.contains(planet) {
-                score += 5
-            } else if !dayTime, Self.femininePlanets.contains(planet) {
+            } else if Self.masculinePlanets.contains(graha), Self.harshaBalaMasculineHouses.contains(relativeHouse) {
                 score += 5
             }
-            return (planet, score)
-        })
+            if dayTime, Self.masculinePlanets.contains(graha) {
+                score += 5
+            } else if !dayTime, Self.femininePlanets.contains(graha) {
+                score += 5
+            }
+            perGraha[graha] = score
+        }
+        return HarshaBalaResult(perGraha: perGraha)
     }
 
-    public func aspectRelationshipTable() -> [[Double]] {
-        Self.aspectGrahas.map { aspecting in
-            Self.aspectGrahas.map { aspected in
+    public func aspectRelationshipTable() -> AspectRelationshipTable {
+        var values: [GrahaId: [GrahaId: Double]] = [:]
+        for aspecting in GrahaId.classicalNine {
+            var row: [GrahaId: Double] = [:]
+            for aspected in GrahaId.classicalNine {
                 let angle = Self.round2(Self.normalized(planetLongitude(aspected) - planetLongitude(aspecting)))
                 let value = calculationBehavior == .jhora
                     ? Self.legacyDrikAspectValue(angle: angle, aspectingPlanet: aspecting)
                     : Self.pvrDrikAspectValue(angle: angle, aspectingPlanet: aspecting)
-                return Self.round2(value)
+                row[aspected] = Self.round2(value)
             }
+            values[aspecting] = row
         }
+        return AspectRelationshipTable(values: values, pvr: false, grahaOrder: GrahaId.classicalNine)
     }
 
-    public func aspectRelationshipTablePVR() -> [[Int]] {
-        aspectRelationshipTablePVR(includeHouses: false)
+    public func aspectRelationshipTablePVR() -> AspectRelationshipTable {
+        var values: [GrahaId: [GrahaId: Double]] = [:]
+        for aspecting in GrahaId.classicalNine {
+            var row: [GrahaId: Double] = [:]
+            for aspected in GrahaId.classicalNine {
+                let value = Self.pvrDrikAspectValue(
+                    angle: Self.normalized(planetLongitude(aspected) - planetLongitude(aspecting)),
+                    aspectingPlanet: aspecting
+                )
+                row[aspected] = Double(Int(floor(value * (100.0 / 60.0) + 0.5)))
+            }
+            values[aspecting] = row
+        }
+        return AspectRelationshipTable(values: values, pvr: true, grahaOrder: GrahaId.classicalNine)
     }
 
-    public func bhaavaMadhya(_ houseSystem: HouseSystem) -> [Double] {
+    public func bhaavaMadhya(_ houseSystem: HouseSystem) -> BhaavaMadhyas {
         var options = horoscope.ctx.calcOptions.toEphemerisOptions()
         options.houseSystem = houseSystem
         let eph = SwissEphemeris(config: options)
-        return Array(eph.houses(at: horoscope.moment).prefix(12).map(\.position.longitude.value))
+        let midpoints = Array(eph.houses(at: horoscope.moment).prefix(12).map(\.position.longitude))
+        return BhaavaMadhyas(houseSystem: houseSystem, midpoints: midpoints)
     }
 
-    private func sthanaBala() -> [Double] {
+    private func sthanaSubComponents() -> [GrahaId: SthanaBalaComponents] {
         let ub = uchchaBala()
         let svb = sapthavargajaBala()
         let ob = ojaYugmaBala()
         let kb = kendraBala()
         let db = dreshkonBala()
-        return Self.sunToSaturn.map { Self.round2(ub[$0] + svb[$0] + ob[$0] + kb[$0] + db[$0]) }
-    }
-
-    func uchchaBala() -> [Double] {
-        Self.sunToSaturn.map { planet in
-            var distance = Self.normalized(planetLongitude(planet) - Self.deepDebilitationLongitudes[planet])
-            if distance > 180 { distance = 360 - distance }
-            return Self.round2(distance / 3.0)
+        var result: [GrahaId: SthanaBalaComponents] = [:]
+        for graha in GrahaId.classicalSeven {
+            let u = ub[graha] ?? 0
+            let s = svb[graha] ?? 0
+            let o = ob[graha] ?? 0
+            let k = kb[graha] ?? 0
+            let d = db[graha] ?? 0
+            result[graha] = SthanaBalaComponents(
+                uccha: u, sapthavargaja: s, ojaYugma: o,
+                kendra: k, drekkana: d,
+                total: Self.round2(u + s + o + k + d)
+            )
         }
+        return result
     }
 
-    private func sapthavargajaBala() -> [Double] {
-        let compound = compoundRelationships()
-        return Self.sunToSaturn.map { planet in
-            var score = 0.0
-            for chart in Self.sapthavargajaCharts {
-                let sign = divisionalSign(ofPlanet: planet, chart: chart)
-                let owner = Self.houseOwners[sign]
-                if sign == Self.moolaTrikonaSigns[planet], chart == .rasi {
-                    score += 45
-                } else if FindStronger_JHora.houseStrength(planet: planet, sign: sign) == Self.ownerStrength {
-                    score += 30
-                } else {
-                    score += Self.sapthavargajaScore[compound[planet][owner], default: 0]
-                }
-            }
-            return Self.round2(score)
-        }
-    }
-
-    private func ojaYugmaBala() -> [Double] {
-        Self.sunToSaturn.map { planet in
-            var score = 0.0
-            let rasi = sign(ofPlanet: planet)
-            let navamsa = divisionalSign(ofPlanet: planet, chart: .navamsa)
-            let wantsEven = [1, 5].contains(planet)
-            if wantsEven == Self.evenSigns.contains(rasi) { score += 15 }
-            if wantsEven == Self.evenSigns.contains(navamsa) { score += 15 }
-            return score
-        }
-    }
-
-    private func kendraBala() -> [Double] {
-        let asc = ascendantSign()
-        return Self.sunToSaturn.map { planet in
-            let sign = sign(ofPlanet: planet)
-            let relative = (sign - asc + 12) % 12
-            if [0, 3, 6, 9].contains(relative) { return 60 }
-            if [1, 4, 7, 10].contains(relative) { return 30 }
-            return 15
-        }
-    }
-
-    private func dreshkonBala() -> [Double] {
-        Self.sunToSaturn.map { planet in
-            let part = Int(longitudeInSign(planet) / 10.0)
-            return Self.dreshkonBalaList[part].contains(planet) ? 15.0 : 0.0
-        }
-    }
-
-    private func kaalaBala() -> [Double] {
+    private func kaalaSubComponents() -> [GrahaId: KaalaBalaComponents] {
         let nb = nathonnathaBala()
         let pb = pakshaBala()
         let tb = tribhagaBala()
@@ -220,57 +240,184 @@ public struct DetailedShadBala {
         let hb = horaBala()
         let ayb = ayanaBala()
         let yb = yuddhaBala()
-        return Self.sunToSaturn.map { p in
-            Self.round2(nb[p] + pb[p] + tb[p] + ab[p] + mb[p] + vb[p] + hb[p] + ayb[p] + yb[p])
+        var result: [GrahaId: KaalaBalaComponents] = [:]
+        for graha in GrahaId.classicalSeven {
+            let n = nb[graha] ?? 0, p = pb[graha] ?? 0, t = tb[graha] ?? 0
+            let a = ab[graha] ?? 0, m = mb[graha] ?? 0, v = vb[graha] ?? 0
+            let h = hb[graha] ?? 0, ay = ayb[graha] ?? 0, y = yb[graha] ?? 0
+            result[graha] = KaalaBalaComponents(
+                nathonnatha: n, paksha: p, tribhaga: t,
+                abda: a, masa: m, vara: v, hora: h,
+                ayana: ay, yuddha: y,
+                total: Self.round2(n + p + t + a + m + v + h + ay + y)
+            )
         }
+        return result
     }
 
-    private func nathonnathaBala() -> [Double] {
+    private func sthanaBala() -> [GrahaId: Double] {
+        let ub = uchchaBala()
+        let svb = sapthavargajaBala()
+        let ob = ojaYugmaBala()
+        let kb = kendraBala()
+        let db = dreshkonBala()
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            let u = ub[graha] ?? 0
+            let s = svb[graha] ?? 0
+            let o = ob[graha] ?? 0
+            let k = kb[graha] ?? 0
+            let d = db[graha] ?? 0
+            result[graha] = Self.round2(u + s + o + k + d)
+        }
+        return result
+    }
+
+    func uchchaBala() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            var distance = Self.normalized(planetLongitude(graha) - (Self.deepDebilitationLongitudes[graha] ?? 0))
+            if distance > 180 { distance = 360 - distance }
+            result[graha] = Self.round2(distance / 3.0)
+        }
+        return result
+    }
+
+    private func sapthavargajaBala() -> [GrahaId: Double] {
+        let compound = compoundRelationships()
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            var score = 0.0
+            for chart in Self.sapthavargajaCharts {
+                let sign = divisionalSign(of: graha, chart: chart)
+                let owner = Self.houseOwner(sign)
+                if sign == (Self.moolaTrikonaSigns[graha] ?? -1), chart == .rasi {
+                    score += 45
+                } else if FindStronger_JHora.houseStrength(planet: graha, sign: sign) == Self.ownerStrength {
+                    score += 30
+                } else {
+                    score += Self.sapthavargajaScore[compound[graha, owner], default: 0]
+                }
+            }
+            result[graha] = Self.round2(score)
+        }
+        return result
+    }
+
+    private func ojaYugmaBala() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            var score = 0.0
+            let rasi = sign(of: graha).zeroBased
+            let navamsa = divisionalSign(of: graha, chart: .navamsa)
+            let wantsEven = [GrahaId.moon, .venus].contains(graha)
+            if wantsEven == Self.evenSigns.contains(rasi) { score += 15 }
+            if wantsEven == Self.evenSigns.contains(navamsa) { score += 15 }
+            result[graha] = score
+        }
+        return result
+    }
+
+    private func kendraBala() -> [GrahaId: Double] {
+        let asc = ascendantSign().zeroBased
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            let signVal = sign(of: graha).zeroBased
+            let relative = (signVal - asc + 12) % 12
+            let val: Double
+            if [0, 3, 6, 9].contains(relative) { val = 60 }
+            else if [1, 4, 7, 10].contains(relative) { val = 30 }
+            else { val = 15 }
+            result[graha] = val
+        }
+        return result
+    }
+
+    private func dreshkonBala() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            let part = Int(longitudeInSign(graha) / 10.0)
+            let val = Self.dreshkonBalaList[part].contains(graha) ? 15.0 : 0.0
+            result[graha] = val
+        }
+        return result
+    }
+
+    private func kaalaBala() -> [GrahaId: Double] {
+        let nb = nathonnathaBala()
+        let pb = pakshaBala()
+        let tb = tribhagaBala()
+        let ab = abdadhipathi()
+        let mb = masadhipathi()
+        let vb = vaaradhipathi()
+        let hb = horaBala()
+        let ayb = ayanaBala()
+        let yb = yuddhaBala()
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            let n = nb[graha] ?? 0, p = pb[graha] ?? 0, t = tb[graha] ?? 0
+            let a = ab[graha] ?? 0, m = mb[graha] ?? 0, v = vb[graha] ?? 0
+            let h = hb[graha] ?? 0, ay = ayb[graha] ?? 0, y = yb[graha] ?? 0
+            result[graha] = Self.round2(n + p + t + a + m + v + h + ay + y)
+        }
+        return result
+    }
+
+    private func nathonnathaBala() -> [GrahaId: Double] {
         let time = horoscope.moment.doubleValue
         let midnight = pyJHoraMidnight()
         let tDiff = time < 12.0 ? (time - midnight) * 60.0 / 12.0 : (24.0 + midnight - time) * 60.0 / 12.0
-        var result = Array(repeating: 0.0, count: 7)
-        for p in [0, 4, 5] { result[p] = Self.round2(tDiff) }
-        for p in [1, 2, 6] { result[p] = Self.round2(60 - tDiff) }
-        result[3] = 60
+        var result: [GrahaId: Double] = [:]
+        for graha in [GrahaId.sun, .jupiter, .venus] { result[graha] = Self.round2(tDiff) }
+        for graha in [GrahaId.moon, .mars, .saturn] { result[graha] = Self.round2(60 - tDiff) }
+        result[.mercury] = 60
         return result
     }
 
-    private func pakshaBala() -> [Double] {
-        let pb = Self.round2(abs(planetLongitude(0) - planetLongitude(1)) / 3.0)
-        var result = Array(repeating: pb, count: 7)
+    private func pakshaBala() -> [GrahaId: Double] {
+        let pb = Self.round2(abs(planetLongitude(.sun) - planetLongitude(.moon)) / 3.0)
+        var result: [GrahaId: Double] = [:]
         let conditions = chart.conditions()
-        for graha in conditions.benefics.compactMap(DasaLordValue.grahaIndex).filter({ $0 < 7 }) { result[graha] = pb }
-        for graha in conditions.malefics.compactMap(DasaLordValue.grahaIndex).filter({ $0 < 7 }) { result[graha] = Self.round2(60.0 - pb) }
-        result[1] *= 2
+        let benefics = Set(conditions.benefics)
+        let malefics = Set(conditions.malefics)
+        for graha in GrahaId.classicalSeven {
+            if benefics.contains(graha) {
+                result[graha] = pb
+            } else if malefics.contains(graha) {
+                result[graha] = Self.round2(60.0 - pb)
+            } else {
+                result[graha] = pb
+            }
+        }
+        result[.moon] = (result[.moon] ?? pb) * 2
         return result
     }
 
-    private func tribhagaBala() -> [Double] {
+    private func tribhagaBala() -> [GrahaId: Double] {
         let st = jhoraSunTime()
         let time = horoscope.moment.doubleValue
-        var result = Array(repeating: 0.0, count: 7)
-        result[4] = 60
+        var result: [GrahaId: Double] = [:]
+        result[.jupiter] = 60
         let dayThird = st.dayLength / 3.0
         let nightThird = st.nightLength / 3.0
         if time >= st.sunrise && time < st.sunrise + dayThird {
-            result[3] = 60
+            result[.mercury] = 60
         } else if time >= st.sunrise + dayThird && time < st.sunrise + 2 * dayThird {
-            result[0] = 60
+            result[.sun] = 60
         } else if time >= st.sunrise + 2 * dayThird && time < st.sunset {
-            result[6] = 60
+            result[.saturn] = 60
         } else if time > st.sunset && time < st.sunset + nightThird {
-            result[1] = 60
+            result[.moon] = 60
         } else if (time >= st.sunset + nightThird && time < 24) || (time >= 0 && time < st.sunrise - nightThird) {
-            result[5] = 60
+            result[.venus] = 60
         } else if time >= st.sunrise - nightThird && time < st.sunrise {
-            result[2] = 60
+            result[.mars] = 60
         }
         return result
     }
 
-    private func abdadhipathi() -> [Double] {
-        var result = Array(repeating: 0.0, count: 7)
+    private func abdadhipathi() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
         let year = horoscope.moment.year
         let elapsed = Int(localJD - localJulianDay(year: year, month: 1, day: 1) + 1)
         let ahargana = Self.daysElapsedSinceBase(year: year - 1) + elapsed
@@ -279,8 +426,8 @@ public struct DetailedShadBala {
         return result
     }
 
-    private func masadhipathi() -> [Double] {
-        var result = Array(repeating: 0.0, count: 7)
+    private func masadhipathi() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
         let year = horoscope.moment.year
         let elapsed = Int(localJD - localJulianDay(year: year, month: 1, day: 1) + 1)
         let ahargana = Self.daysElapsedSinceBase(year: year - 1) + elapsed
@@ -289,8 +436,8 @@ public struct DetailedShadBala {
         return result
     }
 
-    private func vaaradhipathi() -> [Double] {
-        var result = Array(repeating: 0.0, count: 7)
+    private func vaaradhipathi() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
         let year = horoscope.moment.year
         let elapsed = Int(localJD - localJulianDay(year: year, month: 1, day: 1) + 1)
         var ahargana = Self.daysElapsedSinceBase(year: year - 1, baseYear: 1827, baseDays: 244) + elapsed
@@ -299,8 +446,8 @@ public struct DetailedShadBala {
         return result
     }
 
-    private func horaBala() -> [Double] {
-        var result = Array(repeating: 0.0, count: 7)
+    private func horaBala() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
         var day = Self.rawVaara(localJD)
         var time = horoscope.moment.doubleValue
         let sunrise = jhoraSunTime().sunrise
@@ -313,17 +460,20 @@ public struct DetailedShadBala {
         return result
     }
 
-    func ayanaBala() -> [Double] {
-        declinations().enumerated().map { planet, declination in
-            var value = Self.round2((24.0 + declination) * 1.25)
-            if planet == 0 { value *= 2 }
-            return value
+    func ayanaBala() -> [GrahaId: Double] {
+        let decl = declinations()
+        var result: [GrahaId: Double] = [:]
+        for (i, graha) in GrahaId.classicalSeven.enumerated() {
+            var value = Self.round2((24.0 + decl[i]) * 1.25)
+            if graha == .sun { value *= 2 }
+            result[graha] = value
         }
+        return result
     }
 
-    private func yuddhaBala() -> [Double] {
-        var result = Array(repeating: 0.0, count: 7)
-        let longs = Self.sunToSaturn.map(planetLongitude)
+    private func yuddhaBala() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
+        let longs = GrahaId.classicalSeven.map(planetLongitude)
         let pair = Self.closestElements(longs)
         guard !pair.contains(0), !pair.contains(1) else { return result }
         let sthana = sthanaBala()
@@ -332,30 +482,35 @@ public struct DetailedShadBala {
         let paksha = pakshaBala()
         let trib = tribhagaBala()
         let hora = horaBala()
-        let totals: [Double] = pair.map { p in
-            let sthanaValue = sthana[p]
-            let digValue = dig[p]
-            let nathValue = nath[p]
-            let pakshaValue = paksha[p]
-            let tribValue = trib[p]
-            let horaValue = hora[p]
-            return sthanaValue + digValue + nathValue + pakshaValue + tribValue + horaValue
+        let grahas = GrahaId.classicalSeven
+        var totals: [Double] = []
+        for p in pair {
+            let g = grahas[p]
+            let s = sthana[g] ?? 0
+            let d = dig[g] ?? 0
+            let n = nath[g] ?? 0
+            let pk = paksha[g] ?? 0
+            let tr = trib[g] ?? 0
+            let h = hora[g] ?? 0
+            totals.append(s + d + n + pk + tr + h)
         }
         let diff = abs(totals[0] - totals[1])
-        let diameterDiff = abs(Self.planetsDiscDiameters[pair[0]] - Self.planetsDiscDiameters[pair[1]])
+        let diameterDiff = abs(Self.planetsDiscDiameters[grahas[pair[0]]]! - Self.planetsDiscDiameters[grahas[pair[1]]]!)
         guard diameterDiff != 0 else { return result }
         let bala = Self.round2(diff / diameterDiff)
-        result[pair[0]] = 0.0 - bala
-        result[pair[1]] = bala
+        result[grahas[pair[0]]] = 0.0 - bala
+        result[grahas[pair[1]]] = bala
         return result
     }
 
-    private func digBala() -> [Double] {
-        let mids = bhaavaMadhya(.placidus)
-        return Self.sunToSaturn.map { planet in
-            let powerless = Self.digBalaPowerlessHouses[planet]
-            return Self.round2(abs(mids[powerless] - planetLongitude(planet)) / 3.0)
+    private func digBala() -> [GrahaId: Double] {
+        let mids = bhaavaMadhya(.placidus).asDoubleArray
+        var result: [GrahaId: Double] = [:]
+        for graha in GrahaId.classicalSeven {
+            let powerless = Self.digBalaPowerlessHouses[graha] ?? 0
+            result[graha] = Self.round2(abs(mids[powerless] - planetLongitude(graha)) / 3.0)
         }
+        return result
     }
 
     /// General (BPHS / Raman) Cheshta Bala for Mars–Saturn.
@@ -400,20 +555,20 @@ public struct DetailedShadBala {
     /// longitude tables.  This function preserves the original Mastrology
     /// behaviour and should NOT be modified to force JHora parity.
     /// JHora parity is handled by the separate `cheshtaBalaJHora()`.
-    func cheshtaBala() -> [Double] {
-        var result = Array(repeating: 0.0, count: 7)
-        let sunMean = meanLongitude(planet: 0, epochTable: false)
-        for planet in [2, 3, 4, 5, 6] {
-            var mean = meanLongitude(planet: planet, epochTable: true)
+    func cheshtaBala() -> [GrahaId: Double] {
+        var result: [GrahaId: Double] = [:]
+        let sunMean = meanLongitude(planet: .sun, epochTable: false)
+        for graha in [GrahaId.mars, .mercury, .jupiter, .venus, .saturn] {
+            var mean = meanLongitude(planet: graha, epochTable: true)
             var seegrocha = sunMean
-            if [3, 5].contains(planet) {
+            if [GrahaId.mercury, .venus].contains(graha) {
                 // Inferior planets: swap so the planet's own mean longitude
                 // becomes the Seeghrochcha and the Sun's mean is the "mean".
                 seegrocha = mean
                 mean = sunMean
             }
-            let average = 0.5 * (planetLongitude(planet) + mean)
-            result[planet] = Self.round2(abs(seegrocha - average) / 3.0)
+            let average = 0.5 * (planetLongitude(graha) + mean)
+            result[graha] = Self.round2(abs(seegrocha - average) / 3.0)
         }
         return result
     }
@@ -486,59 +641,64 @@ public struct DetailedShadBala {
     ///    are fixed per planet.
     ///   • JHora's exact internal algorithm is not publicly documented;
     ///     this is a reverse-engineered fit, not an authoritative formula.
-    func cheshtaBalaJHora() -> [Double] {
+    func cheshtaBalaJHora() -> [GrahaId: Double] {
         // Per-planet speed normalizers (degrees/day), derived from the
         // Gandhi fixture by inverting Ishta = √(Uchcha × Cheshta).
         // See function doc comment above for the derivation.
         let grahas: [GrahaId] = [.sun, .mars, .mercury, .jupiter, .venus, .saturn]
         let normalizers = [2.2150117811, 3.3359086209, 3.3215149327, 0.3882418535, 1.5018087069, 0.1793497131]
-        var result = Array(repeating: 0.0, count: 7)
+        var result: [GrahaId: Double] = [:]
 
         // Sun, Mars, Mercury, Jupiter, Venus, Saturn (indices 0, 2–6).
         // Use absolute daily speed so retrograde planets are not penalized
         // or forced to 60; the magnitude of motion is what matters.
-        for (offset, planet) in [0, 2, 3, 4, 5, 6].enumerated() {
+        for (offset, graha) in [GrahaId.sun, .mars, .mercury, .jupiter, .venus, .saturn].enumerated() {
             let speed = abs(chart.speed(of: grahas[offset]) ?? 0)
-            result[planet] = Self.round2(min(60.0, speed / normalizers[offset] * 60.0))
+            result[graha] = Self.round2(min(60.0, speed / normalizers[offset] * 60.0))
         }
 
         // Moon: angular distance from mean lunar apogee (mandoccha).
         // The `+180` / `−180` idiom implements circular reduction to [0, 180).
-        let moonLongitude = planetLongitude(1)
+        let moonLongitude = planetLongitude(.moon)
         let moonApogee = horoscope.ctx.siderealEphemeris.position(for: .meanApog, at: horoscope.moment).longitude.value
         let moonDistance = abs(Self.normalized(moonLongitude - moonApogee + 180.0) - 180.0)
-        result[1] = Self.round2(moonDistance / 3.0)
+        result[.moon] = Self.round2(moonDistance / 3.0)
         return result
     }
 
-    private func drikBala() -> [Double] {
-        let table = aspectRelationshipTable().map { Array($0.prefix(7)) }
+    private func drikBala() -> [GrahaId: Double] {
+        let table = aspectRelationshipTable()
         let conditions = chart.conditions()
-        let benefics = Set(conditions.benefics.compactMap(DasaLordValue.grahaIndex).filter { $0 < 7 })
-        let malefics = Set(conditions.malefics.compactMap(DasaLordValue.grahaIndex).filter { $0 < 7 })
-        return Self.sunToSaturn.map { aspected in
+        let benefics = Set(conditions.benefics)
+        let malefics = Set(conditions.malefics)
+        var result: [GrahaId: Double] = [:]
+        for aspected in GrahaId.classicalSeven {
             var benefic = 0.0
             var malefic = 0.0
-            for aspecting in Self.sunToSaturn {
-                if benefics.contains(aspecting) { benefic += table[aspecting][aspected] }
-                if malefics.contains(aspecting) { malefic += table[aspecting][aspected] }
+            for aspecting in GrahaId.classicalSeven {
+                if benefics.contains(aspecting) { benefic += table[aspecting, aspected] }
+                if malefics.contains(aspecting) { malefic += table[aspecting, aspected] }
             }
-            return Self.round2((benefic - malefic) / 4.0)
+            result[aspected] = Self.round2((benefic - malefic) / 4.0)
         }
+        return result
     }
 
     private func bhavaAdhipathiBala() -> [Double] {
         let bhava = bhavaChartHouses()
-        let asc = bhava["L"]?.sign ?? ascendantSign()
-        let totals = shadBala()[6]
+        let asc = bhava[.lagna]?.sign ?? ascendantSign().zeroBased
+        let entries = shadBala().entries
+        var totalsByGraha: [GrahaId: Double] = [:]
+        for entry in entries { totalsByGraha[entry.graha] = entry.totalVirupas }
         return (0..<12).map { house in
             let sign = (house + asc) % 12
-            return totals[Self.houseOwners[sign]]
+            let owner = Self.houseOwner(sign)
+            return totalsByGraha[owner] ?? 0
         }
     }
 
     private func bhavaDigBala() -> [Double] {
-        let mids = bhaavaMadhya(.sripathi)
+        let mids = bhaavaMadhya(.sripathi).asDoubleArray
         let groups: [(base: Int, ranges: [(Double, Double)])] = [
             (0, Self.naraRasiLongitudes),
             (3, Self.jalacharaRasiLongitudes),
@@ -555,32 +715,6 @@ public struct DetailedShadBala {
             }
         }
         return (0..<12).map { values[$0] ?? 0 }
-    }
-
-    private func aspectRelationshipTablePVR(includeHouses: Bool) -> [[Int]] {
-        var rows = Self.aspectGrahas.map { aspecting in
-            Self.aspectGrahas.map { aspected in
-                let value = Self.pvrDrikAspectValue(
-                    angle: Self.normalized(planetLongitude(aspected) - planetLongitude(aspecting)),
-                    aspectingPlanet: aspecting
-                )
-                return Int(floor(value * (100.0 / 60.0) + 0.5))
-            }
-        }
-        if includeHouses {
-            let mids = bhaavaMadhya(.placidus)
-            for aspecting in Self.aspectGrahas {
-                let extras = (0..<12).map { house in
-                    let value = Self.pvrDrikAspectValue(
-                        angle: Self.normalized(mids[house] - planetLongitude(aspecting)),
-                        aspectingPlanet: aspecting
-                    )
-                    return Int(floor(value * (100.0 / 60.0) + 0.5))
-                }
-                rows[aspecting].append(contentsOf: extras)
-            }
-        }
-        return rows
     }
 
     private func pyJHoraMidnight() -> Double {
@@ -622,24 +756,21 @@ public struct DetailedShadBala {
         return horoscope.ctx.siderealEphemeris.momentFromJulianDay(jd - timezone / 24.0, at: horoscope.moment.place)
     }
 
-    func planetLongitude(_ planet: Int) -> Double {
-        guard let graha = DasaLordValue.graha(fromIndex: planet),
-              let longitude = chart.longitude(of: graha)?.value
-        else { return 0 }
-        return longitude
+    func planetLongitude(_ graha: GrahaId) -> Double {
+        chart.longitude(of: graha)?.value ?? 0
     }
 
-    func sign(ofPlanet planet: Int) -> Int {
-        Int(planetLongitude(planet) / 30.0)
+    func sign(of graha: GrahaId) -> ZodiacSign.Name {
+        ZodiacSign.Name(zeroBased: Int(planetLongitude(graha) / 30.0)) ?? .aries
     }
 
-    func longitudeInSign(_ planet: Int) -> Double {
-        planetLongitude(planet) - Double(sign(ofPlanet: planet)) * 30.0
+    func longitudeInSign(_ graha: GrahaId) -> Double {
+        planetLongitude(graha) - Double(sign(of: graha).zeroBased) * 30.0
     }
 
-    func ascendantSign() -> Int {
-        guard let longitude = chart.longitude(of: .lagna)?.value else { return 0 }
-        return Int(longitude / 30.0)
+    func ascendantSign() -> ZodiacSign.Name {
+        guard let longitude = chart.longitude(of: .lagna)?.value else { return .aries }
+        return ZodiacSign.Name(zeroBased: Int(longitude / 30.0)) ?? .aries
     }
 
     private enum D2Method {
@@ -647,10 +778,10 @@ public struct DetailedShadBala {
         case parivrittiEvenReverse
     }
 
-    private func divisionalSign(ofPlanet planet: Int, chart divisionalChart: DivisionalChart, d2Method: D2Method = .traditionalParasara) -> Int {
+    private func divisionalSign(of graha: GrahaId, chart divisionalChart: DivisionalChart, d2Method: D2Method = .traditionalParasara) -> Int {
         if divisionalChart.kind == .hora {
-            let part = Int(longitudeInSign(planet) / 15.0)
-            let source = sign(ofPlanet: planet)
+            let part = Int(longitudeInSign(graha) / 15.0)
+            let source = sign(of: graha).zeroBased
             switch d2Method {
             case .traditionalParasara:
                 let sunHora = (Self.oddSignsZeroBased.contains(source) && part == 0)
@@ -663,9 +794,8 @@ public struct DetailedShadBala {
                 return (source * 2 + (1 - part)) % 12
             }
         }
-        guard let graha = DasaLordValue.graha(fromIndex: planet),
-              let longitude = chart.longitude(of: graha)
-        else { return sign(ofPlanet: planet) }
+        guard let longitude = chart.longitude(of: graha)
+        else { return sign(of: graha).zeroBased }
         return divisionalChart.sign(of: longitude) - 1
     }
 }

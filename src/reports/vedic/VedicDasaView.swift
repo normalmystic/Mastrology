@@ -163,9 +163,7 @@ public struct VedicDasaView {
         return ReportTimeline(periods: periods, legend: legend, table: table)
     }
 
-    private static let legendGrahas: [GrahaId] = [
-        .sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu,
-    ]
+    private static let legendGrahas: [GrahaId] = GrahaId.classicalNine
 
     private static func colorKey(for graha: GrahaId) -> String {
         switch graha {

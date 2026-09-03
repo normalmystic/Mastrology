@@ -241,9 +241,9 @@ struct PanchangDayTimingTests {
         let cusps = divisions.getCuspsUt(dayParts: 2, type: .SunrisetEqual)
 
         #expect(cusps.count == 5)
-        #expect(abs(cusps[0] - 0.25) < 1e-9)
-        #expect(abs(cusps[1] - 0.50) < 1e-9)
-        #expect(abs(cusps[4] - 1.25) < 1e-9)
+        #expect(abs(cusps[0].value - 0.25) < 1e-9)
+        #expect(abs(cusps[1].value - 0.50) < 1e-9)
+        #expect(abs(cusps[4].value - 1.25) < 1e-9)
     }
 
     @Test("Horai lord returns the current period lord")
@@ -268,13 +268,13 @@ struct PanchangDayTimingTests {
         let cusps = horai.getHoraCuspsUt()
 
         for index in 0..<12 {
-            let midpoint = (cusps[index] + cusps[index + 1]) / 2.0
+            let midpoint = (cusps[index].value + cusps[index + 1].value) / 2.0
             let suntime = SunTime(moment: ephemeris.momentFromJulianDay(midpoint, at: ephemeris.place), ephemeris: ephemeris)
             #expect(Horai(suntime: suntime, sunTimings: options).horaiLord == slots.daySlots[index + 1].lord)
         }
 
         for index in 12..<24 {
-            let midpoint = (cusps[index] + cusps[index + 1]) / 2.0
+            let midpoint = (cusps[index].value + cusps[index + 1].value) / 2.0
             let suntime = SunTime(moment: ephemeris.momentFromJulianDay(midpoint, at: ephemeris.place), ephemeris: ephemeris)
             #expect(Horai(suntime: suntime, sunTimings: options).horaiLord == slots.nightSlots[index - 11].lord)
         }
@@ -300,13 +300,13 @@ struct PanchangDayTimingTests {
         let cusps = kaalam.getKalaCuspsUt()
 
         for index in 0..<8 {
-            let midpoint = (cusps[index] + cusps[index + 1]) / 2.0
+            let midpoint = (cusps[index].value + cusps[index + 1].value) / 2.0
             let suntime = SunTime(moment: ephemeris.momentFromJulianDay(midpoint, at: ephemeris.place), ephemeris: ephemeris)
             #expect(Kaalam(suntime: suntime).kalaLord == slots.daySlots[index + 1].lord)
         }
 
         for index in 8..<16 {
-            let midpoint = (cusps[index] + cusps[index + 1]) / 2.0
+            let midpoint = (cusps[index].value + cusps[index + 1].value) / 2.0
             let suntime = SunTime(moment: ephemeris.momentFromJulianDay(midpoint, at: ephemeris.place), ephemeris: ephemeris)
             #expect(Kaalam(suntime: suntime).kalaLord == slots.nightSlots[index - 7].lord)
         }

@@ -33,15 +33,15 @@ import Foundation
 
 /// Ishta Phala and Kashta Phala result for a single graha (Sun–Saturn).
 public struct IshtaKashtaPhala: Sendable, Equatable {
-    /// Graha index 0…6 (Sun through Saturn).
-    public let planet: Int
+    /// The graha this result applies to.
+    public let graha: GrahaId
     /// Benefic tendency in virupas (0…60).
     public let ishta: Double
     /// Malefic tendency in virupas (0…60).
     public let kashta: Double
 
-    public init(planet: Int, ishta: Double, kashta: Double) {
-        self.planet = planet
+    public init(graha: GrahaId, ishta: Double, kashta: Double) {
+        self.graha = graha
         self.ishta = ishta
         self.kashta = kashta
     }
@@ -86,13 +86,13 @@ public extension DetailedShadBala {
     func ishtaKashtaPhalaBPHS() -> [IshtaKashtaPhala] {
         let ub = uchchaBala()
         let cb = cheshtaBalaJHora()
-        return Self.sunToSaturn.map { planet in
-            let ur = ub[planet] * 7.0 / 60.0
-            let cr = cb[planet] * 7.0 / 60.0
+        return GrahaId.classicalSeven.map { graha in
+            let ur = (ub[graha] ?? 0) * 7.0 / 60.0
+            let cr = (cb[graha] ?? 0) * 7.0 / 60.0
             let ishta = (5.0 * (ur + cr - 2.0)).clamped(to: 0...60)
             let kashta = 60.0 - ishta
             return IshtaKashtaPhala(
-                planet: planet,
+                graha: graha,
                 ishta: Self.round2(ishta),
                 kashta: Self.round2(kashta)
             )
@@ -145,15 +145,15 @@ public extension DetailedShadBala {
         let ub = uchchaBala()
         let cb = cheshtaBalaJHora()
 
-        return Self.sunToSaturn.map { planet in
-            let u = ub[planet]
-            let c = cb[planet]
+        return GrahaId.classicalSeven.map { graha in
+            let u = ub[graha] ?? 0
+            let c = cb[graha] ?? 0
             // Geometric mean: high only when both factors are high.
             let ishta = (u * c).squareRoot()
             // Kashta from deficits: high only when both deficits are large.
             let kashta = ((60.0 - u) * (60.0 - c)).squareRoot()
             return IshtaKashtaPhala(
-                planet: planet,
+                graha: graha,
                 ishta: Self.round2(ishta),
                 kashta: Self.round2(kashta)
             )
@@ -162,13 +162,13 @@ public extension DetailedShadBala {
 
     // MARK: - Convenience: single-planet lookup
 
-    /// BPHS Ishta/Kashta for a single planet index (0…6).
-    func ishtaKashtaPhalaBPHS(planet: Int) -> IshtaKashtaPhala {
-        ishtaKashtaPhalaBPHS()[planet]
+    /// BPHS Ishta/Kashta for a single graha.
+    func ishtaKashtaPhalaBPHS(planet: GrahaId) -> IshtaKashtaPhala {
+        ishtaKashtaPhalaBPHS().first { $0.graha == planet } ?? IshtaKashtaPhala(graha: planet, ishta: 0, kashta: 60)
     }
 
-    /// JHora Ishta/Kashta for a single planet index (0…6).
-    func ishtaKashtaPhalaJHora(planet: Int) -> IshtaKashtaPhala {
-        ishtaKashtaPhalaJHora()[planet]
+    /// JHora Ishta/Kashta for a single graha.
+    func ishtaKashtaPhalaJHora(planet: GrahaId) -> IshtaKashtaPhala {
+        ishtaKashtaPhalaJHora().first { $0.graha == planet } ?? IshtaKashtaPhala(graha: planet, ishta: 0, kashta: 60)
     }
 }

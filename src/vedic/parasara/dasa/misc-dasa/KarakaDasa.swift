@@ -84,7 +84,7 @@ struct KarakaDasa: KarakaDasaTimelineSource {
     private static func karakaIndices(from chart: RasiDasaChart) -> [Int] {
         chart.rows
             .compactMap { row -> (Int, Double)? in
-                guard let index = Int(row.id), (0...7).contains(index) else { return nil }
+                guard let index = row.graha.grahaIndex, (0...7).contains(index) else { return nil }
                 let longitude = index == RasiDasaSupport.rahuId ? 30.0 - row.longitudeInSign : row.longitudeInSign
                 return (index, longitude)
             }

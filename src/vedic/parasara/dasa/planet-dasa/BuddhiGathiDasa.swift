@@ -46,14 +46,14 @@ public struct BuddhiGathiDasa: GrahaDasaTimelineSource {
     }
 
     private func buildProgression(rows: [RasiChartRow]) -> [(lord: GrahaId, duration: Double)] {
-        let ascHouse = (rows.first { $0.id == "L" }?.sign ?? 1) - 1
+        let ascHouse = (rows.first { $0.graha == .lagna }?.signNumber ?? 1) - 1
 
         var signByPlanet: [Int: Int] = [:]
         var longitudeByPlanet: [Int: Double] = [:]
         var planetsBySign: [Int: [Int]] = [:]
         for row in rows {
-            guard let planet = Int(row.id), (0...8).contains(planet) else { continue }
-            let sign0 = row.sign - 1
+            guard let planet = row.graha.grahaIndex, row.isGrahaUpToKetu else { continue }
+            let sign0 = row.signNumber - 1
             signByPlanet[planet] = sign0
             longitudeByPlanet[planet] = row.longitudeInSign
             planetsBySign[sign0, default: []].append(planet)

@@ -1,21 +1,20 @@
 public enum VedicLookup  {
-    public static func SimpleLordOfZodiacHouse(_ zh: ZodiacSign.Name) -> GrahaId   {
-        switch(zh)
-        {
-            case .aries : return .mars
-            case .taurus : return .venus
-            case .gemini : return .mercury
-            case .cancer : return .moon
-            case .leo : return .sun
-            case .virgo : return .mercury
-            case .libra : return .venus
-            case .scorpio : return .mars
-            case .sagittarius : return .jupiter
-            case .capricorn : return .saturn
-            case .aquarius : return .saturn
-            case .pisces : return .jupiter
-            default: return .unknown
-        }
+    /// The canonical sign-lord table: each zodiac sign → its ruling graha.
+    /// This is the single source of truth for sign lordship.
+    public static let lordOfSign: [ZodiacSign.Name: GrahaId] = [
+        .aries: .mars, .taurus: .venus, .gemini: .mercury,
+        .cancer: .moon, .leo: .sun, .virgo: .mercury,
+        .libra: .venus, .scorpio: .mars, .sagittarius: .jupiter,
+        .capricorn: .saturn, .aquarius: .saturn, .pisces: .jupiter
+    ]
+
+    /// Convenience: 0-based sign index → lord graha.
+    public static func lord(ofSignIndex signIndex: Int) -> GrahaId {
+        ZodiacSign.Name(zeroBased: signIndex).flatMap { lordOfSign[$0] } ?? .unknown
+    }
+
+    public static func SimpleLordOfZodiacHouse(_ zh: ZodiacSign.Name) -> GrahaId {
+        lordOfSign[zh] ?? .unknown
     }
         
     public static func LordOfNakshatra28(_ n: Nakshatra28.Name) -> GrahaId  {

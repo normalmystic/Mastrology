@@ -412,7 +412,7 @@ struct CanonicalDasaManifestTests {
         let rows = try RasiDasaChart.rows(from: h)
 
         #expect(rows.map(\.id) == ["L", "0", "1", "2", "3", "4", "5", "6", "7", "8"])
-        #expect(rows.allSatisfy { (1...12).contains($0.sign) })
+        #expect(rows.allSatisfy { (1...12).contains($0.signNumber) })
         #expect(rows.allSatisfy { $0.longitudeInSign >= 0.0 && $0.longitudeInSign < 30.0 })
     }
 
@@ -424,8 +424,8 @@ struct CanonicalDasaManifestTests {
 
         #expect(navamsa.map(\.id) == ["L", "0", "1", "2", "3", "4", "5", "6", "7", "8"])
         #expect(nadiamsa.map(\.id) == navamsa.map(\.id))
-        #expect(navamsa.allSatisfy { (1...12).contains($0.sign) })
-        #expect(nadiamsa.allSatisfy { (1...12).contains($0.sign) })
+        #expect(navamsa.allSatisfy { (1...12).contains($0.signNumber) })
+        #expect(nadiamsa.allSatisfy { (1...12).contains($0.signNumber) })
     }
 
     @Test("Native year duration resolver exposes JHora duration modes")
@@ -487,7 +487,7 @@ struct CanonicalDasaManifestTests {
         let h = generatedHoroscope(moment: Moment(2024, 1, 1, 12, 0, 0, Places.defaultPlace))
         let prastara = try VedicChart(h).ashtakavarga().prastara(of: .sun)
         #expect(prastara.count == Ashtakavarga.bodies.count)
-        #expect(prastara.allSatisfy { $0.count == 12 })
+        #expect(prastara.asMatrix.allSatisfy { $0.count == 12 })
     }
 
     @Test("Native seed resolver supports JHora chart elements")

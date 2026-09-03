@@ -143,12 +143,12 @@ struct AshtakavargaDasa: GrahaDasaTimelineSource, RasiDasaTimelineSource {
             .saturn: (chart.house(ofPlanet: 6) ?? 0) + 1,
             .lagna: chart.ascendantHouse + 1,
         ]
-        let occupiedSigns = Set(chart.rows.map(\.sign))
+        let occupiedSigns = Set(chart.rows.map(\.signNumber))
         let av = try Ashtakavarga(signs: signMap, occupiedSigns: occupiedSigns)
         switch mode {
         case .savSign:
             let sav = av.sav()
-            return Dictionary(uniqueKeysWithValues: sav.enumerated().map { ($0.offset, Double($0.element)) })
+            return Dictionary(uniqueKeysWithValues: sav.asArray.enumerated().map { ($0.offset, Double($0.element)) })
         case .bavPlanet:
             let bodies: [AshtakavargaBody] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn]
             return Dictionary(uniqueKeysWithValues: bodies.enumerated().map { index, body in

@@ -21,7 +21,7 @@ public struct TaraDasa: GrahaDasaTimelineSource {
         guard let mahaLord = startingLord(rows: rows, lords: lords, durations: durations) else { return [] }
 
         let oneStar = Nakshatra27.arcLength
-        let moon = rows.first { $0.id == "1" }?.absoluteLongitude ?? 0.0
+        let moon = rows.first { $0.graha == .moon }?.absoluteLongitude ?? 0.0
         let nak = Int(moon / oneStar)
         let remainder = moon - Double(nak) * oneStar
         let elapsed = remainder / oneStar * (durations[mahaLord] ?? 0.0)
@@ -52,14 +52,14 @@ public struct TaraDasa: GrahaDasaTimelineSource {
     }
 
     private func startingLord(rows: [RasiChartRow], lords: [GrahaId], durations: [GrahaId: Double]) -> GrahaId? {
-        let ascSign = (rows.first { $0.id == "L" }?.sign ?? 1) - 1
-        var housePlanetList: [Int: [String]] = [:]
-        for row in rows where Self.upToKetu.contains(row.id) {
-            housePlanetList[row.sign - 1, default: []].append(row.id)
+        let ascSign = (rows.first { $0.graha == .lagna }?.signNumber ?? 1) - 1
+        var housePlanetList: [Int: [GrahaId]] = [:]
+        for row in rows where Self.upToKetu.contains(row.graha) {
+            housePlanetList[row.signNumber - 1, default: []].append(row.graha)
         }
 
  // Kendra groups from Lagna (1/4/7/10), sorted by occupant count desc (stable).
-        var groups: [[String]] = []
+        var groups: [[GrahaId]] = []
         for offset in [0, 3, 6, 9] {
             let house = FixNumber.withinRange_ExcludeUpper(offset + ascSign, lower: 0, upper: 12)
             let group = housePlanetList[house] ?? []
@@ -70,16 +70,16 @@ public struct TaraDasa: GrahaDasaTimelineSource {
             return left.offset < right.offset
         }
         var ds = sortedGroups.flatMap { $0.element }
-        ds.removeAll { $0 == "L" }
-        guard let firstId = ds.first, var stronger = DasaLordValue.graha(fromWireValue:firstId) else { return nil }
+        ds.removeAll { $0 == .lagna }
+        guard let stronger = ds.first else { return nil }
+        var current = stronger
 
         if ds.count >= 2 {
-            for candidateId in ds.dropFirst() {
-                guard let candidate = DasaLordValue.graha(fromWireValue:candidateId) else { continue }
-                stronger = FindStronger_JHora.strongerPlanet(from: rows, candidate, stronger)
+            for candidate in ds.dropFirst() {
+                current = FindStronger_JHora.strongerPlanet(from: rows, candidate, current)
             }
         }
-        return stronger
+        return current
     }
 
     private func nextLord(after lord: GrahaId, lords: [GrahaId]) -> GrahaId {
@@ -102,7 +102,9 @@ public struct TaraDasa: GrahaDasaTimelineSource {
         }
     }
 
-    private static let upToKetu: Set<String> = ["L", "0", "1", "2", "3", "4", "5", "6", "7", "8"]
+    private static let upToKetu: Set<GrahaId> = [
+        .lagna, .sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu
+    ]
 }
 
 extension TaraDasa: DasaDefinitionProvider { public static var definitions: [any DasaDefinition] { [GrahaDasaDefinition(id: .tara, entrypoint: .getDhasaBhukthi)] } }

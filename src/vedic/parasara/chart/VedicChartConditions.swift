@@ -26,7 +26,7 @@ public enum VarnadaMethod: Int, CaseIterable, Sendable, Equatable {
 
 public struct VargaBalaEntry: Sendable, Equatable {
     public let count: Int
-    public let charts: [Int]
+    public let charts: [VargaFactor]
     public let score: Double
 }
 
@@ -75,13 +75,16 @@ public extension VedicChart {
         )
     }
 
-    func mixedDivisionalChart(first: DivisionalChart, second: DivisionalChart) -> [GrahaId: Int] {
-        var result: [GrahaId: Int] = [:]
+    func mixedDivisionalChart(first: DivisionalChart, second: DivisionalChart) -> [GrahaId: ZodiacSign.Name] {
+        var result: [GrahaId: ZodiacSign.Name] = [:]
         for id in Self.standardBodies {
             guard let longitude = longitude(of: id) else { continue }
             let firstPosition = first.position(of: longitude)
             let projected = Varga.extrapolatedLongitude(from: firstPosition)
-            result[id] = second.sign(of: projected)
+            let signNum = second.sign(of: projected)
+            if let signName = ZodiacSign.Name(rawValue: signNum) {
+                result[id] = signName
+            }
         }
         return result
     }
@@ -90,9 +93,9 @@ public extension VedicChart {
         divisions: Int,
         baseSign: Int? = nil,
         countFromEndOfSign: Bool = false
-    ) -> [GrahaId: Int] {
+    ) -> [GrahaId: ZodiacSign.Name] {
         guard divisions > 0 else { return [:] }
-        var result: [GrahaId: Int] = [:]
+        var result: [GrahaId: ZodiacSign.Name] = [:]
         for id in Self.standardBodies {
             guard let longitude = longitude(of: id) else { continue }
             let sourceSign = longitude.toZodiacSignNumber()
@@ -100,7 +103,10 @@ public extension VedicChart {
             let part = min(Int(offset / (30.0 / Double(divisions))), divisions - 1)
             let base = baseSign ?? sourceSign
             let countedPart = countFromEndOfSign ? (divisions - 1 - part) : part
-            result[id] = Varga.add(base, countedPart + 1)
+            let signNum = Varga.add(base, countedPart + 1)
+            if let signName = ZodiacSign.Name(rawValue: signNum) {
+                result[id] = signName
+            }
         }
         return result
     }
@@ -113,7 +119,7 @@ public extension VedicChart {
         vargaBala(set, weighted: false)
     }
 
-    func varnadaSign(method: VarnadaMethod = .bvRaman, houseIndex: Int = 1) -> Int? {
+    func varnadaSign(method: VarnadaMethod = .bvRaman, houseIndex: Int = 1) -> ZodiacSign.Name? {
         guard let lagnaLongitude = longitude(of: .lagna),
               let horaBody = horoscope.bodies.compactMap({ $0 as? VedicSpecialBody }).first(where: { $0.code == .specialLagna(.hora) })
         else { return nil }
@@ -123,13 +129,14 @@ public extension VedicChart {
         let lagnaOffset = lagnaLongitude.value - lagnaLongitude.toZodiacSignBase()
         let horaOffset = horaBody.sidereal.longitude.value - horaBody.sidereal.longitude.toZodiacSignBase()
 
+        let signNum: Int
         switch method {
         case .bvRaman:
-            return Self.varnadaByRasiCount(lagnaSign: lagnaSign, horaSign: horaSign, finalDirectionByLagna: true)
+            signNum = Self.varnadaByRasiCount(lagnaSign: lagnaSign, horaSign: horaSign, finalDirectionByLagna: true)
         case .sharmaSanthanam:
-            return Self.varnadaByRasiCount(lagnaSign: lagnaSign, horaSign: horaSign, finalDirectionByLagna: false)
+            signNum = Self.varnadaByRasiCount(lagnaSign: lagnaSign, horaSign: horaSign, finalDirectionByLagna: false)
         case .sanjayRath:
-            return Self.varnadaByLongitude(
+            signNum = Self.varnadaByLongitude(
                 lagnaSign: lagnaSign,
                 lagnaLongitude: Double(lagnaSign - 1) * 30.0 + lagnaOffset,
                 horaSign: horaSign,
@@ -137,7 +144,7 @@ public extension VedicChart {
                 finalDirectionByLagna: true
             )
         case .sitaramJha:
-            return Self.varnadaByLongitude(
+            signNum = Self.varnadaByLongitude(
                 lagnaSign: lagnaSign,
                 lagnaLongitude: Double(lagnaSign - 1) * 30.0 + lagnaOffset,
                 horaSign: horaSign,
@@ -145,9 +152,10 @@ public extension VedicChart {
                 finalDirectionByLagna: false
             )
         }
+        return ZodiacSign.Name(rawValue: signNum)
     }
 
-    func varnadaSigns(method: VarnadaMethod = .bvRaman) -> [Int: Int] {
+    func varnadaSigns(method: VarnadaMethod = .bvRaman) -> [Int: ZodiacSign.Name] {
         Dictionary(uniqueKeysWithValues: (1...12).compactMap { house in
             guard let sign = varnadaSign(method: method, houseIndex: house) else { return nil }
             return (house, sign)
@@ -159,7 +167,7 @@ public extension VedicChart {
         var result: [GrahaId: VargaBalaEntry] = [:]
         for graha in Self.conditionGrahas {
             var count = 0
-            var charts: [Int] = []
+            var charts: [VargaFactor] = []
             var score = 0.0
             for (factor, weight) in weights {
                 guard let sign = divisionalSign(factor: factor, of: graha) else { continue }
@@ -174,9 +182,8 @@ public extension VedicChart {
         return result
     }
 
-    private func divisionalSign(factor: Int, of graha: GrahaId) -> Int? {
-        guard let chart = Self.divisionalChart(forFactor: factor) else { return nil }
-        return divisionalSign(chart, of: graha)
+    private func divisionalSign(factor: VargaFactor, of graha: GrahaId) -> Int? {
+        divisionalSign(factor.defaultChart, of: graha)
     }
 
     private func isVargaStrong(_ graha: GrahaId, sign: Int) -> Bool {
@@ -249,60 +256,31 @@ public extension VedicChart {
         return pairs
     }
 
-    private static func vargaWeights(for set: VargaBalaSet, weighted: Bool) -> [Int: Double] {
+    private static func vargaWeights(for set: VargaBalaSet, weighted: Bool) -> [VargaFactor: Double] {
         if !weighted {
             return Dictionary(uniqueKeysWithValues: factors(for: set).map { ($0, 1.0) })
         }
         switch set {
         case .shadvarga:
-            return [1: 6, 2: 2, 3: 4, 9: 5, 12: 2, 30: 1]
+            return [.d1: 6, .d2: 2, .d3: 4, .d9: 5, .d12: 2, .d30: 1]
         case .sapthavarga:
-            return [1: 5, 2: 2, 3: 3, 7: 1, 9: 2.5, 12: 4.5, 30: 2]
+            return [.d1: 5, .d2: 2, .d3: 3, .d7: 1, .d9: 2.5, .d12: 4.5, .d30: 2]
         case .dasavarga:
-            return [1: 3, 2: 1.5, 3: 1.5, 7: 1.5, 9: 1.5, 10: 1.5, 12: 1.5, 16: 1.5, 30: 1.5, 60: 5]
+            return [.d1: 3, .d2: 1.5, .d3: 1.5, .d7: 1.5, .d9: 1.5, .d10: 1.5, .d12: 1.5, .d16: 1.5, .d30: 1.5, .d60: 5]
         case .shodhasavarga:
-            return [1: 3.5, 2: 1, 3: 1, 4: 0.5, 7: 0.5, 9: 3, 10: 0.5, 12: 0.5, 16: 2, 20: 0.5, 24: 0.5, 27: 0.5, 30: 1, 40: 0.5, 45: 0.5, 60: 4]
+            return [.d1: 3.5, .d2: 1, .d3: 1, .d4: 0.5, .d7: 0.5, .d9: 3, .d10: 0.5, .d12: 0.5, .d16: 2, .d20: 0.5, .d24: 0.5, .d27: 0.5, .d30: 1, .d40: 0.5, .d45: 0.5, .d60: 4]
         case .vimsamsavarga:
             return Dictionary(uniqueKeysWithValues: factors(for: set).map { ($0, 1.0) })
         }
     }
 
-    private static func factors(for set: VargaBalaSet) -> [Int] {
+    private static func factors(for set: VargaBalaSet) -> [VargaFactor] {
         switch set {
-        case .shadvarga: return [1, 2, 3, 9, 12, 30]
-        case .sapthavarga: return [1, 2, 3, 7, 9, 12, 30]
-        case .dasavarga: return [1, 2, 3, 7, 9, 10, 12, 16, 30, 60]
-        case .shodhasavarga: return [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60]
-        case .vimsamsavarga: return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81, 108, 144]
-        }
-    }
-
-    private static func divisionalChart(forFactor factor: Int) -> DivisionalChart? {
-        switch factor {
-        case 1: return .rasi
-        case 2: return .horaParasara
-        case 3: return .drekkanaParasara
-        case 4: return .chaturthamsa
-        case 5: return .panchamsa
-        case 6: return .shashthamsa
-        case 7: return .saptamsa
-        case 8: return .ashtamsa
-        case 9: return .navamsa
-        case 10: return .dasamsa
-        case 11: return .rudramsa
-        case 12: return .dwadasamsa
-        case 16: return .shodasamsa
-        case 20: return .vimsamsa
-        case 24: return .chaturvimsamsa
-        case 27: return .nakshatramsa
-        case 30: return .trimsamsa
-        case 40: return .khavedamsa
-        case 45: return .akshavedamsa
-        case 60: return .shashtyamsa
-        case 81: return .navamsaNavamsa
-        case 108: return .ashtottaramsa
-        case 144: return .dwadasamsaDwadasamsa
-        default: return nil
+        case .shadvarga: return [.d1, .d2, .d3, .d9, .d12, .d30]
+        case .sapthavarga: return [.d1, .d2, .d3, .d7, .d9, .d12, .d30]
+        case .dasavarga: return [.d1, .d2, .d3, .d7, .d9, .d10, .d12, .d16, .d30, .d60]
+        case .shodhasavarga: return [.d1, .d2, .d3, .d4, .d7, .d9, .d10, .d12, .d16, .d20, .d24, .d27, .d30, .d40, .d45, .d60]
+        case .vimsamsavarga: return [.d1, .d2, .d3, .d4, .d5, .d6, .d7, .d8, .d9, .d10, .d11, .d12, .d16, .d20, .d24, .d27, .d30, .d40, .d45, .d60, .d81, .d108, .d144]
         }
     }
 
@@ -353,7 +331,7 @@ public extension VedicChart {
         ((12 + direction * (to - from)) % 12) + 1
     }
 
-    private static let conditionGrahas: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+    private static let conditionGrahas: [GrahaId] = GrahaId.classicalNine
     private static let combustionGrahas: [GrahaId] = [.moon, .mars, .mercury, .jupiter, .venus, .saturn]
     private static let combustionOrbs: [GrahaId: Double] = [.moon: 12, .mars: 17, .mercury: 14, .jupiter: 10, .venus: 11, .saturn: 15]
     private static let retrogradeCombustionOrbs: [GrahaId: Double] = [.moon: 12, .mars: 8, .mercury: 12, .jupiter: 11, .venus: 8, .saturn: 16]

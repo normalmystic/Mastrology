@@ -51,9 +51,10 @@ public enum JHoraSolarAndRetrograde {
     }
 
     public static func heuristicRetrogradePlanets(from rows: [RasiChartRow]) -> [GrahaId] {
-        guard let sun = rows.first(where: { $0.id == "0" }) else { return [] }
+        guard let sun = rows.first(where: { $0.graha == .sun }) else { return [] }
         return heuristicRetrogradePlanetIndices(sunLongitude: sun.absoluteLongitude) { planet in
-            rows.first { $0.id == String(planet) }?.absoluteLongitude
+            guard let graha = DasaLordValue.graha(fromIndex: planet) else { return nil }
+            return rows.first { $0.graha == graha }?.absoluteLongitude
         }.compactMap { DasaLordValue.graha(fromIndex: $0) }
     }
 

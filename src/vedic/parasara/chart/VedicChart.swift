@@ -17,9 +17,7 @@ public struct VedicChart {
 
  /// The grahas placed in every divisional chart / panchang readout, in the
  /// conventional display order (Lagna first, then the nine grahas).
-    public static let standardBodies: [GrahaId] = [
-        .lagna, .sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu,
-    ]
+    public static let standardBodies: [GrahaId] = [.lagna] + GrahaId.classicalNine
 
     public let horoscope: Horoscope
 
@@ -106,17 +104,20 @@ public struct VedicChart {
     }
 
  /// The full divisional chart: every present standard body mapped to its
- /// divisional sign (1…12).
-    public func divisionalChart(_ chart: DivisionalChart) -> [GrahaId: Int] {
-        var result: [GrahaId: Int] = [:]
+ /// divisional sign.
+    public func divisionalChart(_ chart: DivisionalChart) -> DivisionalSignChart {
+        var placements: [GrahaId: ZodiacSign.Name] = [:]
         for id in Self.standardBodies {
-            if let sign = divisionalSign(chart, of: id) { result[id] = sign }
+            if let sign = divisionalSign(chart, of: id),
+               let name = ZodiacSign.Name(rawValue: sign) {
+                placements[id] = name
+            }
         }
-        return result
+        return DivisionalSignChart(chart: chart, placements: placements)
     }
 
  /// The full divisional chart using the variant configured for `kind`.
-    public func divisionalChart(kind: DivisionalChartKind) -> [GrahaId: Int] {
+    public func divisionalChart(kind: DivisionalChartKind) -> DivisionalSignChart {
         divisionalChart(divisionalChart(for: kind))
     }
 

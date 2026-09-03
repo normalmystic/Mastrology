@@ -92,9 +92,9 @@ struct FeatureJHoraGoldenTests {
         for (index, body) in bodies.enumerated() {
             let expectedRows = try expectedPrastara[index].arrayValue("prastara[\(index)]")
                 .map { try $0.intArray("prastara row") }
-            let actualRows = av.prastara(of: body).map { $0.map { $0 ? 1 : 0 } }
+            let actualRows = av.prastara(of: body).asMatrix.map { $0.map { $0 ? 1 : 0 } }
             #expect(Array(expectedRows.prefix(actualRows.count)) == actualRows, "Prastara mismatch for \(body)")
-            #expect(expectedRows.last == av.bav(of: body), "Prastara summary BAV mismatch for \(body)")
+            #expect(expectedRows.last == av.bav(of: body).asArray, "Prastara summary BAV mismatch for \(body)")
         }
 
         let expectedPindas = try value.requiredArray("sodhayaPindas")
@@ -354,7 +354,7 @@ struct FeatureJHoraGoldenTests {
             let expectedSign0 = try expectedPosition[0].requiredInt("\(name).\(id).sign")
             let expectedLongitude = try expectedPosition[1].requiredDouble("\(name).\(id).longitude")
             let actual = try #require(actualById[id], "\(name) missing placement \(id)")
-            #expect(actual.sign - 1 == expectedSign0, "\(name) \(id) sign mismatch")
+            #expect(actual.signNumber - 1 == expectedSign0, "\(name) \(id) sign mismatch")
             if let longitudeTolerance {
                 expect(actual.longitudeInSign, matches: expectedLongitude, label: "\(name) \(id) longitude", tolerance: longitudeTolerance)
             } else {

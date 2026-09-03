@@ -18,7 +18,7 @@ public final class SearchChartBuilder: Sendable {
  /// All nine grahas. The enrichment steps resolve each body's sign lord
  /// (7 classical) and nakshatra lord (Vimsottari, which includes Rahu/Ketu)
  /// against the chart, so every graha must be present.
-    static let enrichmentBodies: Set<GrahaId> = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+    static let enrichmentBodies: Set<GrahaId> = Set(GrahaId.classicalNine)
 
     public init(requirements: ChartRequirements, system: AstroSystem = .vedic) {
         self.requirements = requirements

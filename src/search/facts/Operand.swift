@@ -145,12 +145,12 @@ public enum GrahaGroup: String, Sendable, CaseIterable {
  /// The candidate members (group membership for benefics/malefics is chart-dependent
  /// and resolved at evaluation time; `planets` is the fixed set).
     public var members: Set<GrahaId> {
-        [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+        Set(GrahaId.classicalNine)
     }
 
  /// The members of this group at a given moment.
     public func resolve(_ ctx: SearchContext, source: ChartSource = .transit) -> [GrahaId] {
-        let all: [GrahaId] = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu]
+        let all: [GrahaId] = GrahaId.classicalNine
         switch self {
         case .planets:
             return all

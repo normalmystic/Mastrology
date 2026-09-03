@@ -31,7 +31,7 @@ struct HouseExtrasTests {
 
         #expect(!marakas.isEmpty)
         #expect(markers != nil)
-        #expect(markers.map { (1...12).contains($0.rudraSign) } ?? false)
+        #expect(markers.map { (1...12).contains($0.rudraSign.rawValue) } ?? false)
         #expect(markers.map { $0.trishoolaSigns.count == 3 } ?? false)
     }
 }

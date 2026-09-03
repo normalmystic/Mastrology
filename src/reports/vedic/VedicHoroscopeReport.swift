@@ -294,7 +294,7 @@ public struct VedicHoroscopeReport {
 
     public func navamsaChartSVG() -> String {
         ZodiacChartSVG.divisional(
-            chart.divisionalChart(kind: .navamsa),
+            chart.divisionalChart(kind: .navamsa).asSignNumbers,
             horoscope: horoscope,
             display: display,
             centerText: chartLabel(english: "Navamsa", tamil: "நவாம்சம்")
@@ -332,7 +332,7 @@ public struct VedicHoroscopeReport {
             let label = horoscope.graha(id).map {
                 VedicPlanetAttributes.displayAbbr(for: $0, display: display)
             } ?? TextReportFormatting.grahaAbbr(id, display: display)
-            items[sign, default: []].append(label)
+            items[sign.rawValue, default: []].append(label)
         }
         return ZodiacChartSVG(
             signItems: items,

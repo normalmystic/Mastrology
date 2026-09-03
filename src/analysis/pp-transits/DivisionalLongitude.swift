@@ -136,7 +136,7 @@ struct DivisionalLongitudeMethod: Sendable {
         case .shashtyamsa:
             return chart.shashtyamsaVariant == .jhoraAuthor && !Varga.isOdd(sourceSign)
         case .ashtottaramsa:
-            return chart.ashtottaramsaVariant == .jhoraAuthor && !Varga.isOdd(sourceSign)
+            return false
         case .nadiamsa:
             return chart.nadiamsaVariant == .jhoraAuthor && !Varga.isOdd(sourceSign)
         default:

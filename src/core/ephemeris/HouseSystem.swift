@@ -1,4 +1,4 @@
-public enum HouseSystem: Int32, CaseIterable {
+public enum HouseSystem: Int32, CaseIterable, Sendable {
 	case wholeSign, 
 	placidus, //default for western
     koch, //Widely used in the USA

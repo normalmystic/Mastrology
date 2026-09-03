@@ -249,14 +249,10 @@ public enum GrahaAvasthaTables {
     ]
 
     /// Grahas in the standard Sun–Ketu order (indices 0…8).
-    public static let allGrahas: [GrahaId] = [
-        .sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn, .rahu, .kethu,
-    ]
+    public static let allGrahas: [GrahaId] = GrahaId.classicalNine
 
     /// Seven classical grahas (Sun–Saturn), indices 0…6.
-    public static let sevenGrahas: [GrahaId] = [
-        .sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn,
-    ]
+    public static let sevenGrahas: [GrahaId] = GrahaId.classicalSeven
 
     /// Watery signs (Cancer, Scorpio, Pisces) — 0-based sign indices.
     /// Used by the Trushita (Lajjitadi) condition.

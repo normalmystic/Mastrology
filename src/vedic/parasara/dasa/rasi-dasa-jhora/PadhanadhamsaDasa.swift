@@ -30,7 +30,7 @@ struct PadhanadhamsaDasa: RasiDasaTimelineSource {
 
     private static func krishnaMishraNavamsaRows(from rows: [RasiChartRow]) -> [RasiChartRow] {
         rows.map { row in
-            let sourceSign = row.sign - 1
+            let sourceSign = row.signNumber - 1
             let part = Int(row.longitudeInSign / (30.0 / 9.0))
             let seedAndDirection: (seed: Int, direction: Int)
             switch sourceSign {
@@ -45,8 +45,8 @@ struct PadhanadhamsaDasa: RasiDasaTimelineSource {
             }
             let sign = ((seedAndDirection.seed + seedAndDirection.direction * part) % 12 + 12) % 12
             return RasiChartRow(
-                id: row.id,
-                sign: sign + 1,
+                graha: row.graha,
+                sign: ZodiacSign.Name(rawValue: sign + 1) ?? .Unknown,
                 longitudeInSign: (row.longitudeInSign * 9.0).truncatingRemainder(dividingBy: 30.0)
             )
         }

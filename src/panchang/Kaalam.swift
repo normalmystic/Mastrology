@@ -44,7 +44,7 @@ public struct Kaalam {
         return slots
     }
 
-    public func getKalaCuspsUt() -> [Double] {
+    public func getKalaCuspsUt() -> [JulianDay] {
         divisions.getCuspsUt(dayParts: 8, type: divisions.sunTimings.KalaType)
     }
 

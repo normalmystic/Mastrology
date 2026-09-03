@@ -26,12 +26,12 @@ public struct VedicBaadhaka: Sendable, Equatable {
 
 public struct VedicLongevityMarkers: Sendable, Equatable {
     public let rudra: GrahaId
-    public let rudraSign: Int
-    public let trishoolaSigns: [Int]
+    public let rudraSign: ZodiacSign.Name
+    public let trishoolaSigns: [ZodiacSign.Name]
     public let brahma: GrahaId?
     public let maheshwara: GrahaId?
 
-    public init(rudra: GrahaId, rudraSign: Int, trishoolaSigns: [Int], brahma: GrahaId?, maheshwara: GrahaId?) {
+    public init(rudra: GrahaId, rudraSign: ZodiacSign.Name, trishoolaSigns: [ZodiacSign.Name], brahma: GrahaId?, maheshwara: GrahaId?) {
         self.rudra = rudra
         self.rudraSign = rudraSign
         self.trishoolaSigns = trishoolaSigns
@@ -94,15 +94,16 @@ public extension VedicChart {
 
         return VedicLongevityMarkers(
             rudra: rudra,
-            rudraSign: rudraSign0 + 1,
-            trishoolaSigns: [rudraSign0, (rudraSign0 + 4) % 12, (rudraSign0 + 8) % 12].map { $0 + 1 },
+            rudraSign: ZodiacSign.Name(rawValue: rudraSign0 + 1) ?? .Unknown,
+            trishoolaSigns: [rudraSign0, (rudraSign0 + 4) % 12, (rudraSign0 + 8) % 12]
+                .compactMap { ZodiacSign.Name(rawValue: $0 + 1) },
             brahma: FindStronger_JHora.brahmaGraha(from: chart.rows),
             maheshwara: Self.maheshwara(from: chart.rows)
         )
     }
 
     private static func rudra(from rows: [RasiChartRow]) -> GrahaId? {
-        guard let lagna = rows.first(where: { $0.id == "L" })?.sign else { return nil }
+        guard let lagna = rows.first(where: { $0.graha == .lagna })?.signNumber else { return nil }
         let lagna0 = lagna - 1
         let seventh0 = (lagna0 + 6) % 12
         let eighthLord = FindStronger_JHora.houseOwner(from: rows, sign: rudraEighthHouse[lagna0] + 1)
@@ -112,14 +113,13 @@ public extension VedicChart {
 
     private static func maheshwara(from rows: [RasiChartRow]) -> GrahaId? {
         guard let atma = FindStronger_JHora.charaKarakas(from: rows).first,
-              let atmaIndex = DasaLordValue.grahaIndex(atma),
-              var atmaHouse = rows.first(where: { $0.id == String(atmaIndex) }).map({ $0.sign - 1 })
+              var atmaHouse = rows.first(where: { $0.graha == atma }).map({ $0.signNumber - 1 })
         else { return nil }
 
         var maheshwara = FindStronger_JHora.houseOwner(from: rows, sign: ((atmaHouse + 7) % 12) + 1)
         if let maheshwaraIndex = DasaLordValue.grahaIndex(maheshwara),
            let maheshwaraHouse = house(of: maheshwara, rows: rows),
-           standardHouseOwners[maheshwaraIndex] == maheshwaraHouse {
+           standardHouseOwner(maheshwaraIndex) == maheshwaraHouse {
             atmaHouse = maheshwaraHouse
             let eighthLord = FindStronger_JHora.houseOwner(from: rows, sign: ((atmaHouse + 7) % 12) + 1)
             let twelfthLord = FindStronger_JHora.houseOwner(from: rows, sign: ((atmaHouse + 11) % 12) + 1)
@@ -143,14 +143,13 @@ public extension VedicChart {
 
     private static func grahas(in sign: Int, rows: [RasiChartRow]) -> [GrahaId] {
         rows.compactMap { row in
-            guard row.sign == sign + 1, let planet = Int(row.id) else { return nil }
-            return DasaLordValue.graha(fromIndex: planet)
+            guard row.signNumber == sign + 1, row.isGrahaUpToKetu else { return nil }
+            return row.graha
         }
     }
 
     private static func house(of graha: GrahaId, rows: [RasiChartRow]) -> Int? {
-        guard let index = DasaLordValue.grahaIndex(graha) else { return nil }
-        return rows.first { $0.id == String(index) }.map { $0.sign - 1 }
+        return rows.first { $0.graha == graha }.map { $0.signNumber - 1 }
     }
 
     private static func uniqueGrahas(_ grahas: [GrahaId]) -> [GrahaId] {
@@ -160,7 +159,9 @@ public extension VedicChart {
     private static let argalaOffsets = [2, 4, 5, 11]
     private static let virodhargalaOffsets = [12, 10, 9, 3]
     private static let rudraEighthHouse = [7, 2, 9, 8, 3, 10, 1, 8, 3, 2, 9, 4]
-    private static let standardHouseOwners = [2, 5, 3, 1, 0, 3, 5, 2, 4]
+    private static func standardHouseOwner(_ signIndex: Int) -> Int {
+        VedicLookup.lord(ofSignIndex: signIndex).grahaIndex ?? 0
+    }
     private static let baadhakas: [(sign: Int, planets: [Int])] = [
         (10, [6, 7]), (9, [6]), (8, [4]), (1, [5]), (0, [2]), (11, [4]),
         (4, [0]), (3, [1]), (2, [3]), (7, [2, 8]), (6, [5]), (5, [3]),

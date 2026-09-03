@@ -190,10 +190,47 @@ public struct ZodiacSign : ZodiacRegion, Sendable {
 
     public enum Name: Int, CaseIterable, Sendable {
     case Unknown = 0,
-         aries, taurus, gemini, 
-         cancer, leo, virgo, 
-         libra, scorpio, sagittarius, 
+         aries, taurus, gemini,
+         cancer, leo, virgo,
+         libra, scorpio, sagittarius,
          capricorn, aquarius, pisces
+
+        /// 1-based sign number (1 = Aries … 12 = Pisces), same as `rawValue`.
+        public var number: Int { rawValue }
+
+        /// 0-based sign index (0 = Aries … 11 = Pisces).
+        public var zeroBased: Int { rawValue - 1 }
+
+        /// Create from a 1-based sign number (1…12). Returns `nil` for out-of-range.
+        public init?(oneBased value: Int) {
+            self.init(rawValue: value)
+        }
+
+        /// Create from a 0-based sign index (0…11). Returns `nil` for out-of-range.
+        public init?(zeroBased value: Int) {
+            self.init(rawValue: value + 1)
+        }
+
+        /// Advance `houses` signs forward, counting the current sign as the 1st.
+        /// Mirrors `Varga.add(sign, houses)` but returns a typed `Name`.
+        public func advanced(by houses: Int) -> ZodiacSign.Name {
+            let n = FixNumber.withinRange(rawValue + houses - 1, lower: 1, upper: 12)
+            return ZodiacSign.Name(rawValue: n) ?? .Unknown
+        }
+
+        /// Count `houses` signs backward, counting the current sign as the 1st.
+        /// Mirrors `Varga.addReverse(sign, houses)` but returns a typed `Name`.
+        public func reversed(by houses: Int) -> ZodiacSign.Name {
+            let n = FixNumber.withinRange(rawValue - houses + 1, lower: 1, upper: 12)
+            return ZodiacSign.Name(rawValue: n) ?? .Unknown
+        }
+
+        /// Number of houses from `self` to `other` (inclusive, 1…12).
+        public func houses(to other: ZodiacSign.Name) -> Int {
+            FixNumber.withinRange(other.rawValue - rawValue + 1, lower: 1, upper: 12)
+        }
+
+        public var isOdd: Bool { rawValue % 2 == 1 }
     }
-    
+
 }

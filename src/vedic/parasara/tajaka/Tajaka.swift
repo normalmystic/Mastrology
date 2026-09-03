@@ -23,13 +23,19 @@ public enum Tajaka {
     }
 
     public struct Placement: Sendable, Equatable {
-        public let id: String
+        public let graha: GrahaId
  /// 1 = Aries ... 12 = Pisces.
-        public let sign: Int
+        public let sign: ZodiacSign.Name
         public let longitudeInSign: Double
 
-        public init(id: String, sign: Int, longitudeInSign: Double) {
-            self.id = id
+        /// Wire-format graha identity ("L" for Lagna, "0"…"8" for Sun–Ketu).
+        public var id: String { DasaLordValue.grahaWireValue(graha) }
+
+        /// 1-based sign number for arithmetic use.
+        public var signNumber: Int { sign.rawValue }
+
+        public init(graha: GrahaId, sign: ZodiacSign.Name, longitudeInSign: Double) {
+            self.graha = graha
             self.sign = sign
             self.longitudeInSign = longitudeInSign
         }
@@ -48,8 +54,14 @@ public enum Tajaka {
             self.placements = placements
         }
 
-        public func sign(of id: String) -> Int? {
-            placements.first { $0.id == id }?.sign
+        public func sign(of graha: GrahaId) -> Int? {
+            placements.first { $0.graha == graha }?.signNumber
+        }
+
+        /// Wire-format lookup — retained for compatibility with string-keyed callers.
+        public func sign(ofWireId id: String) -> Int? {
+            guard let graha = DasaLordValue.graha(fromWireValue: id) else { return nil }
+            return sign(of: graha)
         }
     }
 
@@ -206,11 +218,11 @@ public enum Tajaka {
         yearsFromBirth: Int,
         nightTimeBirth: Bool
     ) -> [Int] {
-        guard let ascendant = chart.sign(of: "L") else { return [] }
+        guard let ascendant = chart.sign(of: .lagna) else { return [] }
         var candidates: [Int] = []
-        if nightTimeBirth, let moonSign = chart.sign(of: "1") {
+        if nightTimeBirth, let moonSign = chart.sign(of: .moon) {
             candidates.append(houseOwner(of: moonSign))
-        } else if let sunSign = chart.sign(of: "0") {
+        } else if let sunSign = chart.sign(of: .sun) {
             candidates.append(houseOwner(of: sunSign))
         }
         candidates.append(houseOwner(of: natalLagnaSign))
@@ -225,15 +237,17 @@ public enum Tajaka {
         chart: Chart,
         panchaVargeeyaBala: [Int: Double]? = nil
     ) -> Int? {
-        guard let ascendant = chart.sign(of: "L"), !candidates.isEmpty else { return nil }
+        guard let ascendant = chart.sign(of: .lagna), !candidates.isEmpty else { return nil }
         let benefic = candidates.filter { candidate in
-            guard let sign = chart.sign(of: String(candidate)) else { return false }
+            guard let graha = DasaLordValue.graha(fromIndex: candidate),
+                  let sign = chart.sign(of: graha) else { return false }
             return aspectKind(from: sign, to: ascendant) == .benefic
         }
         if benefic.count == 1 { return benefic[0] }
 
         let malefic = candidates.filter { candidate in
-            guard let sign = chart.sign(of: String(candidate)) else { return false }
+            guard let graha = DasaLordValue.graha(fromIndex: candidate),
+                  let sign = chart.sign(of: graha) else { return false }
             return aspectKind(from: sign, to: ascendant) == .malefic
         }
         if benefic.isEmpty, malefic.count == 1 { return malefic[0] }
@@ -260,7 +274,7 @@ public enum Tajaka {
             return try jhoraLordOfYear(from: birth, yearsFromBirth: yearsFromBirth, context: context)
         }
         let natal = try annualChart(from: birth, years: 1, context: context)
-        guard let natalLagna = natal.sign(of: "L") else { return nil }
+        guard let natalLagna = natal.sign(of: .lagna) else { return nil }
         let annual = try annualChart(from: birth, years: yearsFromBirth, context: context)
         let night = isNight(moment: annual.moment, context: context)
         let candidates = lordCandidates(
@@ -288,7 +302,7 @@ public enum Tajaka {
             )
         }
         let natal = try annualChart(from: birth, years: 1, context: context)
-        guard let natalLagna = natal.sign(of: "L") else { return nil }
+        guard let natalLagna = natal.sign(of: .lagna) else { return nil }
         let monthly = try monthlyChart(from: birth, years: yearsFromBirth, months: monthsFromBirth, context: context)
         let night = isNight(moment: monthly.moment, context: context)
         var candidates = lordCandidates(
@@ -314,9 +328,9 @@ public enum Tajaka {
             kind: .annual(years: 1),
             moment: birth,
             divisionalChart: .rasi,
-            placements: natalRows.map { Placement(id: $0.id, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
+            placements: natalRows.map { Placement(graha: $0.graha, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
         )
-        guard let natalLagna = natal.sign(of: "L") else { return nil }
+        guard let natalLagna = natal.sign(of: .lagna) else { return nil }
 
         let annualMoment = jhoraSiderealOffsetMoment(from: birth, years: Double(yearsFromBirth))
         let annualRows = try RasiDasaChart.rows(from: horoscope(at: annualMoment, context: context))
@@ -324,7 +338,7 @@ public enum Tajaka {
             kind: .annual(years: yearsFromBirth),
             moment: annualMoment,
             divisionalChart: .rasi,
-            placements: annualRows.map { Placement(id: $0.id, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
+            placements: annualRows.map { Placement(graha: $0.graha, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
         )
         let night = isNight(moment: annualMoment, context: context)
         let candidates = lordCandidates(
@@ -348,9 +362,9 @@ public enum Tajaka {
             kind: .annual(years: 1),
             moment: birth,
             divisionalChart: .rasi,
-            placements: natalRows.map { Placement(id: $0.id, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
+            placements: natalRows.map { Placement(graha: $0.graha, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
         )
-        guard let natalLagna = natal.sign(of: "L") else { return nil }
+        guard let natalLagna = natal.sign(of: .lagna) else { return nil }
 
         let monthOffset = Double(yearsFromBirth) + Double(monthsFromBirth) / 12.0
         let monthlyMoment = jhoraSiderealOffsetMoment(from: birth, years: monthOffset)
@@ -359,7 +373,7 @@ public enum Tajaka {
             kind: .monthly(years: yearsFromBirth, months: monthsFromBirth),
             moment: monthlyMoment,
             divisionalChart: .rasi,
-            placements: monthlyRows.map { Placement(id: $0.id, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
+            placements: monthlyRows.map { Placement(graha: $0.graha, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
         )
         let night = isNight(moment: monthlyMoment, context: context)
         var candidates = lordCandidates(
@@ -402,7 +416,7 @@ public enum Tajaka {
             kind: kind,
             moment: moment,
             divisionalChart: divisionalChart,
-            placements: rows.map { Placement(id: $0.id, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
+            placements: rows.map { Placement(graha: $0.graha, sign: $0.sign, longitudeInSign: $0.longitudeInSign) }
         )
     }
 
@@ -417,34 +431,22 @@ public enum Tajaka {
     }
 
     private static func placement(for planet: Int, in placements: [Placement]) -> Placement? {
-        placements.first { $0.id == String(planet) }
+        guard let graha = DasaLordValue.graha(fromIndex: planet) else { return nil }
+        return placements.first { $0.graha == graha }
     }
 
     private static func panchaVargeeyaBala(at moment: Moment, context: any Context) -> [Int: Double] {
         let horoscope = horoscope(at: moment, context: context)
-        let values = ShadBalas(horoscope).panchaVargeeyaBala()
-        let pairs = values.compactMap { graha, score -> (Int, Double)? in
-            guard let index = grahaIndex(graha) else { return nil }
-            return (index, score)
+        let result = ShadBalas(horoscope).panchaVargeeyaBala()
+        let pairs = result.perGraha.compactMap { graha, comps -> (Int, Double)? in
+            guard let index = graha.grahaIndex, (0...6).contains(index) else { return nil }
+            return (index, comps.total)
         }
         return Dictionary(uniqueKeysWithValues: pairs)
     }
 
-    private static func grahaIndex(_ graha: GrahaId) -> Int? {
-        switch graha {
-        case .sun: return 0
-        case .moon: return 1
-        case .mars: return 2
-        case .mercury: return 3
-        case .jupiter: return 4
-        case .venus: return 5
-        case .saturn: return 6
-        default: return nil
-        }
-    }
-
     private static func houseOwner(of sign: Int) -> Int {
-        standardHouseOwners[normalizeSign(sign) - 1]
+        standardHouseOwner(normalizeSign(sign) - 1)
     }
 
     private static func isNight(moment: Moment, context: any Context) -> Bool {
@@ -469,7 +471,9 @@ public enum Tajaka {
         abs(value - range.lowerBound) <= 1.0 || abs(value - range.upperBound) <= 1.0
     }
 
-    private static let standardHouseOwners = [2, 5, 3, 1, 0, 3, 5, 2, 4, 6, 6, 4]
+    private static func standardHouseOwner(_ signIndex: Int) -> Int {
+        VedicLookup.lord(ofSignIndex: signIndex).grahaIndex ?? 0
+    }
     private static let triRasiDayLords = [0, 5, 6, 5, 4, 1, 3, 2, 6, 2, 4, 1]
     private static let triRasiNightLords = [4, 1, 3, 2, 0, 5, 6, 5, 6, 2, 4, 1]
     private static let panchaVargeeyaThreshold = 10.0

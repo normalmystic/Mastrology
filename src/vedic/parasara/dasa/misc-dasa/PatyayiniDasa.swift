@@ -70,13 +70,10 @@ struct PatyayiniDasa: GrahaDasaTimelineSource {
         guard let first = rows.first else { return [] }
 
         var arcs: [(GrahaId, Double)] = []
-        if let lord = DasaLordValue.graha(fromWireValue: first.id) {
-            arcs.append((lord, first.longitudeInSign))
-        }
+        arcs.append((first.graha, first.longitudeInSign))
         let ordered = Array(rows)
         for index in ordered.indices.dropFirst() {
-            guard let lord = DasaLordValue.graha(fromWireValue: ordered[index].id) else { continue }
-            arcs.append((lord, ordered[index].longitudeInSign - ordered[index - 1].longitudeInSign))
+            arcs.append((ordered[index].graha, ordered[index].longitudeInSign - ordered[index - 1].longitudeInSign))
         }
         let total = arcs.reduce(0.0) { $0 + $1.1 }
         guard total > 0 else { return [] }

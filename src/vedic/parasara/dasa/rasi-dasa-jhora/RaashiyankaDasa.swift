@@ -39,7 +39,7 @@ struct RaashiyankaDasa: RasiDasaTimelineSource {
         method: VedicCalculationOptions.DasaCalcOptions.RaashiyankaProgressionMethod
     ) -> [Int] {
         let asc = chart.ascendantHouse
-        let lord = RasiDasaSupport.standardHouseOwners[asc]
+        let lord = RasiDasaSupport.standardHouseOwner(asc)
         let lordNavamsa = navamsa.house(ofPlanet: lord) ?? asc
         let seed: Int
         switch method {
@@ -59,7 +59,7 @@ struct RaashiyankaDasa: RasiDasaTimelineSource {
     ) -> Int {
         switch method {
         case .knRao:
-            let lord = RasiDasaSupport.standardHouseOwners[sign]
+            let lord = RasiDasaSupport.standardHouseOwner(sign)
             let lordHouse = chart.house(ofPlanet: lord) ?? sign
             if lordHouse == sign { return 12 }
             if lordHouse == (sign + 6) % 12 { return 10 }

@@ -44,6 +44,16 @@ public struct ZodiacHouse : RawRepresentable, Sendable {
     var degrees: DegreeRange {
         return DegreeRange(lowerBound: self.lowerBound.value, size: self.size)
     }
+}
 
-    
+extension ZodiacHouse: Equatable {
+    public static func == (lhs: ZodiacHouse, rhs: ZodiacHouse) -> Bool {
+        lhs.houseNo == rhs.houseNo
+    }
+}
+
+extension ZodiacHouse: Hashable {
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(houseNo)
+    }
 }

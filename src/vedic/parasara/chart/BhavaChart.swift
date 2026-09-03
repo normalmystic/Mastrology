@@ -6,13 +6,13 @@
 /// A bhava chart projection: each graha is placed in the sign of its occupied
 /// house cusp.
 public struct BhavaChart: Equatable, Sendable {
-    public let placements: [GrahaId: Int]
+    public let placements: [GrahaId: ZodiacSign.Name]
 
     public init(_ horoscope: Horoscope) {
         self.placements = VedicChart(horoscope).bhavaChart()
     }
 
-    public func sign(of id: GrahaId) -> Int? {
+    public func sign(of id: GrahaId) -> ZodiacSign.Name? {
         placements[id]
     }
 }
@@ -41,11 +41,12 @@ public extension VedicChart {
     }
 
  /// Full bhava chart for the present standard bodies.
-    func bhavaChart() -> [GrahaId: Int] {
-        var result: [GrahaId: Int] = [:]
+    func bhavaChart() -> [GrahaId: ZodiacSign.Name] {
+        var result: [GrahaId: ZodiacSign.Name] = [:]
         for id in Self.standardBodies {
-            if let sign = bhavaSign(of: id) {
-                result[id] = sign
+            if let sign = bhavaSign(of: id),
+               let signName = ZodiacSign.Name(rawValue: sign) {
+                result[id] = signName
             }
         }
         return result

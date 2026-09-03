@@ -24,7 +24,7 @@ struct KendradhiDasa: RasiDasaTimelineSource {
     }
 
  // kendras()[:3] flattened (1-based) → offsets (k - 1).
-    private static let kendraOffsets = [0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11]
+    private static let kendraOffsets = RasiDasaSupport.kendraOffsets
 
     func rasiPeriods() throws -> [RasiDasaPeriod] {
 

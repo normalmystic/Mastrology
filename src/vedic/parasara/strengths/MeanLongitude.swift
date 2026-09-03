@@ -9,20 +9,21 @@ extension DetailedShadBala {
         (-1, 3.3, 0.0067), (-1, 5, 0.0001), (1, 5, 0.001),
     ]
 
-    func meanLongitude(planet: Int, epochTable: Bool) -> Double {
-        guard planet != 1 else { return 0.0 }
+    func meanLongitude(planet: GrahaId, epochTable: Bool) -> Double {
+        guard planet != .moon else { return 0.0 }
+        guard let idx = planet.grahaIndex else { return 0.0 }
  // JHora's ShadBala follows the Raman/Jain-style Cheshta Bala path:
  // a traditional Ujjain-epoch mean longitude is averaged with the true
  // longitude. Do not replace this with ephemeris true/apparent longitude.
         let days = localJD - localJulianDay(year: Self.epochYear, month: 1, day: 1)
             + (Self.ujjainLongitude - horoscope.moment.place.longitude.value) / 15.0 / 24.0
         let year = horoscope.moment.year
-        let correction = Self.planetCorrectionFactors[planet]
+        let correction = Self.planetCorrectionFactors[idx]
         let longitudeCorrection = correction.sign * (correction.base + correction.rate * Double(year - Self.epochYear))
         if !epochTable {
-            return Self.normalized(Self.planetMeanPositionsAtEpoch[planet] + days * Self.planetSpeedAtEpoch[planet] + longitudeCorrection)
+            return Self.normalized(Self.planetMeanPositionsAtEpoch[idx] + days * Self.planetSpeedAtEpoch[idx] + longitudeCorrection)
         }
-        let table = Self.ujjainEpochTable[planet]
+        let table = Self.ujjainEpochTable[idx]
         let parts = Self.pyJHoraDayParts(days)
         let whole = parts.whole
         let tenThousands = Self.pyJHoraDigit(whole, divisor: 10_000)
@@ -44,7 +45,7 @@ extension DetailedShadBala {
         let decimalValue = parts.decimal * Self.ujjainTableValue(table, key: 1, index: 0)
         return Self.normalized(
             tenThousandsValue + thousandsValue + hundredsValue + combined + decimalValue
-                + Self.planetMeanPositionsAtEpoch[planet] + longitudeCorrection
+                + Self.planetMeanPositionsAtEpoch[idx] + longitudeCorrection
         )
     }
 

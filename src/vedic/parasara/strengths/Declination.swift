@@ -3,26 +3,25 @@ extension DetailedShadBala {
     func declinations() -> [Double] {
         if calculationBehavior != .jhora {
             let ephemeris = horoscope.ctx.tropicalEphemeris
-            return Self.sunToSaturn.map { planet in
-                guard let graha = DasaLordValue.graha(fromIndex: planet) else { return 0 }
-                return ephemeris.declination(for: graha.toEphemerisBody(), at: horoscope.moment)
+            return GrahaId.classicalSeven.map { graha in
+                ephemeris.declination(for: graha.toEphemerisBody(), at: horoscope.moment)
             }
         }
 
         let ayanamsa = horoscope.ctx.siderealEphemeris.ayanamsa(at: horoscope.moment)
         let declinationDegrees = [0.0, 362.0 / 60.0, 703.0 / 60.0, 1002.0 / 60.0, 1238.0 / 60.0, 1388.0 / 60.0, 1440.0 / 60.0]
-        let bhujaDegrees = Self.sunToSaturn.map { Double($0) * 15.0 }
-        return Self.sunToSaturn.map { planet in
-            var longitude = planetLongitude(planet) + ayanamsa
+        let bhujaDegrees = GrahaId.classicalSeven.map { Double($0.grahaIndex ?? 0) * 15.0 }
+        return GrahaId.classicalSeven.map { graha in
+            var longitude = planetLongitude(graha) + ayanamsa
             var sign = 1.0
             if longitude >= 0.0, longitude < 180.0 {
                 sign = -1.0
-                if [0, 2, 4, 5].contains(planet) { sign = 1.0 }
+                if [GrahaId.sun, .mars, .jupiter, .venus].contains(graha) { sign = 1.0 }
             } else {
                 sign = -1.0
-                if [1, 6].contains(planet) { sign = 1.0 }
+                if [GrahaId.moon, .saturn].contains(graha) { sign = 1.0 }
             }
-            if planet == 3 { sign = 1.0 }
+            if graha == .mercury { sign = 1.0 }
 
             longitude = Self.normalized(longitude)
             let bhuja: Double

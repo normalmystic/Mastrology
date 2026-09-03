@@ -60,7 +60,7 @@ struct AshtakavargaTests {
         let av = try allInAries()
         let row = av.savDisplayRow()
         let sav = av.sav()
-        #expect(row.signs == sav)
+        #expect(row.signs == sav.asArray)
     }
 
     @Test("Sodhana pipeline returns seven reduced BAV rows and pindas")
