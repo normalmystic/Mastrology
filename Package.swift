@@ -54,7 +54,6 @@ let package = Package(
                         exclude: [
                 "main.swift",
                 "main_backup.swift",
-                "core/ephemeris/SwissEphemeris/EphemerisData",
                 "search/README.md",
                 "search/CUSTOMISE.md",
                 "search/AI-CONTEXT.md",
